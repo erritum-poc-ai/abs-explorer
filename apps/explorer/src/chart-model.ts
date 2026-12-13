@@ -11,13 +11,73 @@ export const displayHeight = 260;
 export const plotLeft = 58;
 export const plotRight = 772;
 export const periodLabelY = 255;
+export const nativeTargetSize = 44;
+
+export type ChartMode = 'line' | 'combined';
+export type ChartNavKey = 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End' | 'Escape';
 
 export type ChartProps = {
   observations: Observation[];
   frequency: Frequency;
   unit: string;
-  mode?: 'line' | 'combined';
+  mode?: ChartMode;
 };
+
+export type PlottedPoint = {
+  period: string;
+  value: number;
+  x: number;
+  y: number;
+  percent?: number;
+};
+
+/** Advance or clear keyboard/stepper focus over ordered plotted points. */
+export function nextSelectedPointIndex(
+  current: number | null,
+  total: number,
+  key: ChartNavKey,
+): number | null {
+  if (total <= 0 || key === 'Escape') return null;
+  if (key === 'Home') return 0;
+  if (key === 'End') return total - 1;
+  if (key === 'ArrowLeft') {
+    if (current === null) return total - 1;
+    return Math.max(0, current - 1);
+  }
+  if (current === null) return 0;
+  return Math.min(total - 1, current + 1);
+}
+
+/** Human- and screen-reader-friendly summary for a single selected observation. */
+export function formatPointSummary(
+  point: Pick<PlottedPoint, 'period' | 'value' | 'percent'>,
+  unit: string,
+  mode: ChartMode,
+): string {
+  const base = `${point.period}: ${point.value} ${unit}`;
+  if (mode !== 'combined') return base;
+  if (point.percent === undefined) {
+    return `${base} (first point in segment; no prior-period change)`;
+  }
+  const sign = point.percent > 0 ? '+' : '';
+  return `${base} (${sign}${point.percent.toFixed(1)}% vs previous period)`;
+}
+
+/** Axis and mode labels rendered outside the decorative chart canvas. */
+export function chartAxisLegend(unit: string, mode: ChartMode) {
+  if (mode === 'combined') {
+    return {
+      leftAxis: 'Bars (left axis): period change (%)',
+      rightAxis: `Line (right axis): ${unit}`,
+      modeDescription: `Combined view: level line (${unit}) and period-change bars (%).`,
+    };
+  }
+  return {
+    leftAxis: `Line (left axis): ${unit}`,
+    rightAxis: undefined,
+    modeDescription: `Line view: ${unit}.`,
+  };
+}
 
 /** Describe the same zero-inclusive scale used by chartModel for the visible range. */
 export function chartAxisDescription(observations: Observation[]): string {
