@@ -15,7 +15,7 @@ Every same-repository pull request deploys a throwaway Worker named
 Fork PRs never receive Cloudflare credentials. The Worker is deleted when the PR
 closes (merged or not). The preview token was configured on 2026-12-13 and
 expires on 2027-12-13 (tracked with the other credentials in
-[#84](https://github.com/erritum/test-t3-code-ai/issues/84)). Before enabling, the owner must:
+[#84](https://github.com/erritum-poc-ai/test-t3-code-ai/issues/84)). Before enabling, the owner must:
 
 1. In Cloudflare, create an API token that can edit Workers Scripts on the
    account (previews create and delete Workers, so the staging Worker-scoped
