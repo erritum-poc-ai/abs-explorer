@@ -1,0 +1,9 @@
+{
+  "name": "abs-explorer-prod",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./apps/explorer/dist"
+  }
+}
