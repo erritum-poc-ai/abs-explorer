@@ -6,11 +6,24 @@ const ci = '.github/workflows/ci.yml';
 const pnpmWorkflows = [
   ci,
   '.github/workflows/dependency-updates.yml',
+  '.github/workflows/production.yml',
+  '.github/workflows/production-monitor.yml',
   '.github/workflows/staging-monitor.yml',
 ];
-const wranglerWorkflows = [ci, '.github/workflows/staging-rollback.yml'];
+const wranglerActionWorkflows = [
+  ci,
+  '.github/workflows/production-rollback.yml',
+  '.github/workflows/staging-rollback.yml',
+];
+const wranglerDlxWorkflows = ['.github/workflows/preview.yml', '.github/workflows/production.yml'];
 export const toolchainFiles = [
-  ...new Set(['.nvmrc', 'package.json', ...pnpmWorkflows, ...wranglerWorkflows]),
+  ...new Set([
+    '.nvmrc',
+    'package.json',
+    ...pnpmWorkflows,
+    ...wranglerActionWorkflows,
+    ...wranglerDlxWorkflows,
+  ]),
 ];
 const exact = /^\d+\.\d+\.\d+$/;
 
@@ -69,11 +82,18 @@ export function refreshToolchainPins(files, releases) {
     }
   }
   if (nextWrangler) {
-    for (const path of wranglerWorkflows) {
+    for (const path of wranglerActionWorkflows) {
       updated[path] = replaceOne(
         updated[path],
         `wranglerVersion: '${wrangler}'`,
         `wranglerVersion: '${nextWrangler}'`,
+      );
+    }
+    for (const path of wranglerDlxWorkflows) {
+      updated[path] = replaceOne(
+        updated[path],
+        `wrangler@${wrangler} deploy`,
+        `wrangler@${nextWrangler} deploy`,
       );
     }
   }
