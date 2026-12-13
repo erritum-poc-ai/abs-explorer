@@ -228,7 +228,7 @@ function mockRestore({
     }
     if (program === 'gh' && args[0] === 'attestation') {
       const exact = args.includes('--cert-identity');
-      const bom = args.includes('https://cyclonedx.org/bom');
+      const bom = args[args.indexOf('--predicate-type') + 1] === 'https://cyclonedx.org/bom';
       const certificate =
         signer === 'legacy'
           ? legacyCertificate
