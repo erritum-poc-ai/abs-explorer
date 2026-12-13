@@ -14,7 +14,8 @@ expires on 2027-12-13 (tracked with the other credentials in
 1. In Cloudflare, create an API token that can edit Workers Scripts on the
    account (previews create and delete Workers, so the staging Worker-scoped
    token cannot do this). Store it as `CLOUDFLARE_PREVIEW_API_TOKEN` in the
-   GitHub `preview` environment, with `CLOUDFLARE_ACCOUNT_ID` as its variable.
+   GitHub `preview` environment, with `CLOUDFLARE_ACCOUNT_ID` as a variable
+   there (a secret of the same name also works; the workflow checks both).
 2. Create one Cloudflare Access self-hosted application covering the preview
    Workers (for example the account `workers.dev` preview hostnames) with the
    tester policy, so previews are never public. The static export also sends
