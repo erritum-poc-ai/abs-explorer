@@ -66,7 +66,7 @@ Each fetch uses the official ABS HTTPS host, rejects redirects and enforces the 
 
 The [ABS latest releases sync](docs/abs-release-sync.md) also checks the release calendar, refreshes matching series, and proposes reviewed new mappings through a PR. Unmapped or ambiguous releases are reported rather than guessed.
 
-The catalogue shows six statistics per page. Search filters the full catalogue, and **Sort statistics** orders the results by name or by each series’ latest data period. Data-period sorting uses the observations bundled with the app, not ABS publication dates. Series with no available observations appear last in either direction.
+The catalogue shows six statistics per page and opens with **Latest data period first**. Search filters the full catalogue, and **Sort statistics** lets you switch to an alphabetical order or show the oldest data period first. Data-period sorting uses the observations bundled with the app, not ABS publication dates. Series with no available observations appear last in either direction.
 
 Refreshes use per-series lock files. If a refresh is interrupted, remove the corresponding `apps/explorer/data/*.json.lock` file **only after confirming that no refresh is still running**.
 
