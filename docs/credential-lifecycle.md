@@ -1,6 +1,6 @@
 # Staging credential lifecycle
 
-Tracked in [#38](https://github.com/erritum/test-t3-code-ai/issues/38). This is a metadata-only inventory and a rotation runbook, not evidence that automatic rotation has been implemented.
+The initial rotation was tracked in [#38](https://github.com/erritum/test-t3-code-ai/issues/38); the next rotation and outstanding verification are tracked in [#84](https://github.com/erritum/test-t3-code-ai/issues/84). This is a metadata-only inventory and a rotation runbook, not evidence that automatic rotation has been implemented.
 
 | Credential | Consumer and scope | Storage and owner | Expiry |
 | --- | --- | --- | --- |
@@ -37,6 +37,15 @@ Select **Read status and expiry from Cloudflare** on a manual run from `main`. T
 - Cloudflare confirmed the old deployment and monitoring credentials and both temporary candidates were retired. The staging human allowlist and replacement Service Auth policy remained attached. GitHub secret-name checks confirmed the active environments kept their normal secret names and both candidate environments were empty. The [post-retirement monitor](https://github.com/erritum/test-t3-code-ai/actions/runs/48926815876) passed both signed-out denial and the authenticated chart flow.
 - The expiry dates were recorded, the [manual expiry check](https://github.com/erritum/test-t3-code-ai/actions/runs/48924628025) passed, and the daily check was enabled. A successful check is not evidence that an expiry failure notification reached the operator.
 
-## Remaining automation decision
+## Scheduled verification and next rotation
 
-Cloudflare's [external Workers deployment guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) describes an API-token integration. A supported short-lived replacement for this GitHub Actions deployment has not been verified. Do not grant CI permission to mint Cloudflare credentials or rewrite GitHub secrets without separately reviewing the required bootstrap privileges and recovery procedure. The supervised rotation drill succeeded, but promotion and retirement are still manual. Closing #38 requires a verified automated or managed credential lifecycle, or an owner-approved, time-limited manual exception and tracked follow-up. Verify scheduled expiry-check execution and failure delivery separately.
+The [hosted expiry check](https://github.com/erritum/test-t3-code-ai/actions/runs/48994279507) passed on `schedule` on 2026-12-12. The metadata-only job ran and the provider-status job was skipped. This confirms scheduled execution, not current provider status or delivery of an expiry failure notification. Record a recipient’s confirmation separately if an expiry alert fires; the staging monitor’s manual email drill does not verify this workflow’s notifications.
+
+The current one-off rotation reminder is set for 2027-02-26 00:00 UTC, fourteen days before the recorded expiry and before the supervised manual exception ends on 2027-03-01. Use [#84](https://github.com/erritum/test-t3-code-ai/issues/84) for the current cycle. For subsequent cycles, update the existing rotation tracker and replace its one-off reminder using the earlier of the two verified expiry dates minus 14 days. If that date has already arrived, notify the operator promptly instead. The reminder and tracker need only the dates and run links; they must not read secrets, sign in, or rotate credentials. Do not extend the exception without owner approval.
+
+## Managed alternatives
+
+- **Deployment:** Cloudflare's [external Workers deployment guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) documents an API-token integration. [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#api-token) can generate a token, but it reuses the token across builds and its documented default grant is broader than the current single-Worker scope. A switch would also need to preserve the verified GitHub artifact, approval, and rollback path. No equivalent short-lived replacement has been verified; keep the scoped deployment token for the current approved cycle.
+- **Monitoring:** Cloudflare documents [service-token rotation with overlap and a one-week provider expiry alert](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/#set-a-token-expiration-alert). The alert could supplement the 14-day reminder, but does not rotate the secret or cover the deployment token. API-driven rotation would require a separate permission to manage Access service tokens and a safe handoff to GitHub. Keep the current monitor scoped to authentication and use the supervised rotation procedure.
+
+Do not grant CI permission to mint Cloudflare credentials or rewrite GitHub secrets without separately reviewing the required bootstrap privileges and recovery procedure. No provider configuration has been changed as part of this evaluation.
