@@ -70,7 +70,7 @@ try {
   await page.getByLabel('Search statistics').fill('inflation');
   await page.getByLabel('Open Consumer Price Index, all groups, Australia').click();
   await page
-    .getByLabel(/^Line chart\./)
+    .getByLabel(/^(?:Line|Combined) chart\./)
     .locator('svg polyline, svg circle')
     .first()
     .waitFor();
@@ -81,7 +81,7 @@ try {
   await page.getByLabel('Search statistics').fill('unemployment');
   await page.getByRole('button', { name: 'Open Unemployment rate', exact: true }).click();
   await page
-    .getByLabel(/^Line chart\./)
+    .getByLabel(/^(?:Line|Combined) chart\./)
     .locator('svg polyline, svg circle')
     .first()
     .waitFor();
@@ -93,7 +93,7 @@ try {
   await page.getByRole('button', { name: /Back to discover/ }).click();
   await page.getByLabel('Search statistics').fill('balance on goods');
   await page.getByRole('button', { name: 'Open Balance on goods', exact: true }).click();
-  const balance = page.getByLabel(/^Line chart\./);
+  const balance = page.getByLabel(/^(?:Line|Combined) chart\./);
   await balance.locator('svg polyline, svg circle').first().waitFor();
   await page.getByText(/vertical axis includes negative values/).waitFor();
   const axisLabels = await balance.locator('svg text').allTextContents();
