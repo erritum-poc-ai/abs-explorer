@@ -9,6 +9,8 @@ it('keeps owner-specific jobs restricted to the migrated repository', () => {
     'credential-expiry.yml',
     'dependency-updates.yml',
     'ios-verification.yml',
+    'production-monitor.yml',
+    'production-rollback.yml',
     'production.yml',
     'staging-monitor.yml',
     'staging-rollback.yml',
