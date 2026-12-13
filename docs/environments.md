@@ -21,8 +21,10 @@ expires on 2027-12-13 (tracked with the other credentials in
    tester policy, so previews are never public. The static export also sends
    `X-Robots-Tag: noindex`, but that is not access control.
 
-Without the token, the preview job fails with a message naming the missing
-setting; it never falls back to the staging credential.
+Without the token, the preview job skips with a warning naming the missing
+setting; it never falls back to the staging credential. Preview privacy is
+verified behaviourally in #106: a signed-out request to a preview address
+must redirect to Cloudflare Access rather than return the site.
 
 ## Staging (persistent, private, automatic)
 
