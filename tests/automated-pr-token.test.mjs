@@ -39,6 +39,21 @@ it.each([
   expect(checkout.with).toEqual({ ref: 'main', 'persist-credentials': false });
 });
 
+it('attaches the publisher environment only to canonical main PR jobs', () => {
+  const publishers = jobs.filter(
+    ({ job }) => (job.environment?.name ?? job.environment) === 'automated-pr-publisher',
+  );
+  expect(publishers.map(({ key }) => key).sort()).toEqual([
+    'abs-releases.yml:sync',
+    'dependency-updates.yml:propose',
+  ]);
+  for (const { key, job } of publishers) {
+    expect(job.if, key).toBe(
+      "github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main'",
+    );
+  }
+});
+
 it('restricts App credential references to the two PR step pairs', () => {
   const actual = [];
   for (const { key, job } of jobs) {

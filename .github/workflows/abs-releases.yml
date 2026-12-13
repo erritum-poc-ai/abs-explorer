@@ -11,6 +11,7 @@ concurrency:
 jobs:
   sync:
     if: github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main'
+    environment: automated-pr-publisher
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
