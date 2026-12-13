@@ -1,6 +1,12 @@
 name: Production deployment
 on:
   workflow_dispatch:
+    inputs:
+      staging_run_id:
+        description: Optional verified staging CI run ID for this main commit (auto-discovered if omitted)
+        type: string
+        required: false
+        default: ''
   pull_request:
     types: [closed]
 permissions:
@@ -25,6 +31,7 @@ jobs:
       url: https://abs-explorer-prod.ckwyil.workers.dev/
     permissions:
       contents: read
+      attestations: read
     env:
       RELEASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.merge_commit_sha || github.sha }}
     steps:
@@ -38,11 +45,44 @@ jobs:
             echo 'The checkout does not match the requested release commit.' >&2
             exit 1
           fi
+      - name: Verify signed staging provenance for release commit
+        id: staging_provenance
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_STAGING_RUN_ID: ${{ inputs.staging_run_id }}
+        run: |
+          run_id="$INPUT_STAGING_RUN_ID"
+          if [ -n "$run_id" ]; then
+            if [[ ! "$run_id" =~ ^[1-9][0-9]*$ ]]; then
+              echo 'staging_run_id must be a positive integer.' >&2
+              exit 1
+            fi
+          else
+            for candidate in $(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --commit "$RELEASE_SHA" --status success --limit 10 --json databaseId --jq '.[].databaseId'); do
+              if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$candidate/artifacts" --jq '.artifacts[].name' | grep -q '^staging-web-'; then
+                run_id="$candidate"
+                break
+              fi
+            done
+          fi
+          if [ -z "$run_id" ]; then
+            echo 'No successful staging CI run was found for this commit; deploy and verify staging first.' >&2
+            exit 1
+          fi
+          rm -rf "$RUNNER_TEMP/staging-verified"
+          node tools/restore-staging-archive.mjs "$run_id" "$RUNNER_TEMP/staging-verified"
+          staging_sha=$(sha256sum "$RUNNER_TEMP/staging-verified/staging-web.tar.gz" | cut -d ' ' -f 1)
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "staging_sha256=$staging_sha" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.10
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - name: Verify and build the web export
+        id: build
         env:
           EXPO_PUBLIC_APP_COMMIT: ${{ env.RELEASE_SHA }}
           EXPO_PUBLIC_APP_BRANCH: main
@@ -50,7 +90,22 @@ jobs:
         run: |
           pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
           pnpm test
-          pnpm build
+          pnpm build --source-maps external
+          test -s apps/explorer/dist/index.html
+          node tools/staging-file-sbom.mjs generate > "$RUNNER_TEMP/production-files.cdx.json"
+          node tools/staging-file-sbom.mjs verify "$RUNNER_TEMP/production-files.cdx.json"
+          tar -czf "$RUNNER_TEMP/production-web.tar.gz" -C apps/explorer dist
+          digest=$(sha256sum "$RUNNER_TEMP/production-web.tar.gz" | cut -d ' ' -f 1)
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+      - name: Upload verified production export
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: production-web-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/production-web.tar.gz
+            ${{ runner.temp }}/production-files.cdx.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Require production credentials
         env:
           ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -65,3 +120,24 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm dlx wrangler@4.173.1 deploy --config wrangler.production.json
+      - name: Verify public production health and headers
+        env:
+          EXPECTED_COMMIT: ${{ env.RELEASE_SHA }}
+        run: node tools/check-production-public.mjs
+      - name: Record production deployment
+        env:
+          ARTIFACT_SHA256: ${{ steps.build.outputs.sha256 }}
+          STAGING_RUN_ID: ${{ steps.staging_provenance.outputs.run_id }}
+          STAGING_SHA256: ${{ steps.staging_provenance.outputs.staging_sha256 }}
+        run: |
+          {
+            echo '### Production deployment'
+            echo "Commit: \`$RELEASE_SHA\`"
+            echo "Production export SHA-256: \`$ARTIFACT_SHA256\`"
+            if [ -n "$STAGING_RUN_ID" ]; then
+              echo "Verified staging CI run: \`$STAGING_RUN_ID\` (staging archive SHA-256: \`$STAGING_SHA256\`)"
+            else
+              echo 'Expedited pull-request release path (PR checks and production build/inventory verification passed).'
+            fi
+            echo 'Post-deploy public HTTP 200, security headers, and deployed commit check passed.'
+          } >> "$GITHUB_STEP_SUMMARY"
