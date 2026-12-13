@@ -10,6 +10,7 @@ it('keeps previews same-repo only and production manual or label-expedited', asy
   const previewText = await readFile('.github/workflows/preview.yml', 'utf8');
   expect(previewText).toContain("github.event.action == 'closed'");
   expect(previewText).toContain('CLOUDFLARE_PREVIEW_API_TOKEN');
+  expect(previewText).toContain('echo \'configured=false\' >> "$GITHUB_OUTPUT"');
   expect(previewText).not.toContain('staging');
 
   const production = parse(await readFile('.github/workflows/production.yml', 'utf8'));
