@@ -92,16 +92,18 @@ function Button({
   onPress,
   secondary = false,
   disabled = false,
+  selected,
 }: {
   label: string;
   onPress: () => void;
   secondary?: boolean;
   disabled?: boolean;
+  selected?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
+      accessibilityState={selected === undefined ? { disabled } : { disabled, selected }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
@@ -650,15 +652,17 @@ export default function App() {
                 <Text accessibilityLiveRegion="polite" style={styles.rangeHelp}>
                   Showing: {start} to {end}
                 </Text>
-                <View style={styles.cataloguePager}>
+                <View accessibilityLabel="Chart display mode" style={styles.cataloguePager}>
                   <Button
                     label="Combined chart"
                     secondary={chartMode !== 'combined'}
+                    selected={chartMode === 'combined'}
                     onPress={() => setChartMode('combined')}
                   />
                   <Button
                     label="Line chart"
                     secondary={chartMode !== 'line'}
+                    selected={chartMode === 'line'}
                     onPress={() => setChartMode('line')}
                   />
                 </View>
