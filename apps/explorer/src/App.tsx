@@ -33,6 +33,7 @@ import {
   latestDataPeriodEnds,
   type CatalogueSort,
 } from './catalogue-results';
+import { latestObservation, movementSummary } from './series-summary';
 import { Chart } from './Chart';
 import { chartAxisDescription } from './chart-model';
 import { generatedSnapshots } from './generated-snapshots';
@@ -169,7 +170,14 @@ export default function App() {
   const observations = snapshot.observations;
   const first = observations[0].period;
   const last = observations.at(-1)!.period;
-  const latest = observations.at(-1)!;
+  const latest = latestObservation(observations) ?? observations.at(-1)!;
+  const movement = movementSummary(observations, definition.frequency);
+  const signed = (value: number, decimals: number) =>
+    `${value > 0 ? '+' : ''}${format(value, decimals)}`;
+  const movementText = (item?: { difference: number; percent?: number }) =>
+    item
+      ? `${signed(item.difference, definition.decimals)} ${definition.unitCode === 'PCT' ? 'percentage points' : definition.unit}${item.percent === undefined || definition.unitCode === 'PCT' ? '' : ` (${signed(item.percent, 1)}%)`}`
+      : 'Not available';
   const filtered = selectRange(observations, start, end);
   const flagged = observations.filter(
     (item) => item.status || item.comment || item.value === null,
@@ -413,7 +421,7 @@ export default function App() {
               {catalogue.items.length ? (
                 catalogue.items.map((item) => {
                   const points = snapshots[item.id].observations;
-                  const newest = points.at(-1)!;
+                  const newest = latestObservation(points) ?? points.at(-1)!;
                   return (
                     <Pressable
                       key={item.id}
@@ -450,6 +458,10 @@ export default function App() {
                           <Text style={styles.factSmall}>{item.frequency}</Text>
                         </View>
                       </View>
+                      <Text style={styles.sourceLine}>
+                        Source: Australian Bureau of Statistics · {item.frequency} · data to{' '}
+                        {newest.period}
+                      </Text>
                       <Text style={styles.cardAction}>Explore this statistic →</Text>
                     </Pressable>
                   );
@@ -498,6 +510,24 @@ export default function App() {
                   </Text>
                 </View>
                 <View style={styles.detailFact}>
+                  <Text style={styles.factLabel}>
+                    {movement?.previous && movement.previous.periodsAgo > 1
+                      ? 'CHANGE SINCE PREVIOUS AVAILABLE'
+                      : 'PERIOD CHANGE'}
+                  </Text>
+                  <Text style={styles.metaValue}>{movementText(movement?.previous)}</Text>
+                  <Text style={styles.factSmall}>
+                    vs {movement?.previous?.observation.period ?? 'no earlier value'}
+                  </Text>
+                </View>
+                <View style={styles.detailFact}>
+                  <Text style={styles.factLabel}>ANNUAL CHANGE</Text>
+                  <Text style={styles.metaValue}>{movementText(movement?.annual)}</Text>
+                  <Text style={styles.factSmall}>
+                    vs {movement?.annual?.observation.period ?? 'same period a year earlier'}
+                  </Text>
+                </View>
+                <View style={styles.detailFact}>
                   <Text style={styles.factLabel}>RETURNED COVERAGE</Text>
                   <Text style={styles.metaValue}>
                     {first} – {last}
@@ -513,6 +543,23 @@ export default function App() {
                     <Text style={styles.factSmall}>Index numbers</Text>
                   </View>
                 ) : null}
+              </View>
+              <View style={styles.infoBand}>
+                <Text accessibilityRole="header" style={styles.infoTitle}>
+                  Reading this data
+                </Text>
+                <Text style={styles.infoCopy}>
+                  Latest reference period: {latest.period} · {definition.unit} ·{' '}
+                  {definition.frequency}. This is the period the data covers, not the date ABS
+                  published it. ABS values can be revised; this page shows the last validated
+                  snapshot, retrieved{' '}
+                  {new Date(snapshot.retrievedAt).toLocaleDateString('en-AU', {
+                    timeZone: 'Australia/Sydney',
+                  })}
+                  .
+                </Text>
+                <Link label="ABS release and definitions" url={definition.sourcePage} />
+                <Link label="View source API request" url={snapshot.requestUrl} />
               </View>
               <View style={styles.chartCard}>
                 <View style={styles.chartHeading}>
@@ -879,7 +926,8 @@ const styles = StyleSheet.create({
   factValueSmall: { color: c.ink, fontSize: 17, fontWeight: '700' },
   factUnit: { color: c.muted, fontSize: 12, fontWeight: '400' },
   factSmall: { color: c.muted, fontSize: 13, marginTop: 5 },
-  cardAction: { color: c.primary, fontWeight: '700', marginTop: 24 },
+  sourceLine: { color: c.muted, fontSize: 12, marginTop: 18 },
+  cardAction: { color: c.primary, fontWeight: '700', marginTop: 12 },
   empty: {
     backgroundColor: c.surface,
     padding: 24,

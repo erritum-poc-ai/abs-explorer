@@ -60,13 +60,22 @@ await page.getByText(/^Page 1 of/).waitFor();
 await sort.selectOption('name-asc');
 await search.fill('inflation');
 await page.getByLabel('Open Consumer Price Index, all groups, Australia').click();
+await page.getByText('ANNUAL CHANGE', { exact: true }).waitFor();
+await page.getByText('Reading this data', { exact: true }).waitFor();
+await page.getByText(/values can be revised/).waitFor();
 await page
   .getByLabel(/^Line chart\./)
   .locator('svg polyline')
   .first()
   .waitFor();
-await page.getByRole('link', { name: /ABS release and definitions/ }).waitFor();
-await page.getByRole('link', { name: /View source API request/ }).waitFor();
+await page
+  .getByRole('link', { name: /ABS release and definitions/ })
+  .first()
+  .waitFor();
+await page
+  .getByRole('link', { name: /View source API request/ })
+  .first()
+  .waitFor();
 // Regression: open the To-year list with its arrow and pick a different year.
 await page.getByRole('button', { name: 'Choose to year from list' }).click();
 await page
