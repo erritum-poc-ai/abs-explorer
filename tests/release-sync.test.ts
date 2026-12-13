@@ -142,13 +142,16 @@ it('updates an existing statistic, onboards a reviewed new series, and does not 
         ),
     );
     const options = {
-      entries: [
-        entry(`${cpi.sourcePage}/sep-2026`),
-        entry(`${candidate.sourcePage}/oct-2026`),
-        entry('https://www.abs.gov.au/articles/unknown'),
-        entry(`${candidate.sourcePage}/oct-2026`),
-      ],
-      invalid: 1,
+      discover: async () => ({
+        entries: [
+          entry(`${cpi.sourcePage}/sep-2026`),
+          entry(`${candidate.sourcePage}/oct-2026`),
+          entry('https://www.abs.gov.au/articles/unknown'),
+          entry(`${candidate.sourcePage}/oct-2026`),
+        ],
+        invalid: 1,
+        pages: 1,
+      }),
       existing: [cpi],
       extras: [],
       candidates: [candidate],
@@ -170,6 +173,7 @@ it('updates an existing statistic, onboards a reviewed new series, and does not 
       updated: 1,
       failed: 0,
     });
+    expect(fetcher).toHaveBeenCalledTimes(2);
     const definitions = JSON.parse(await readFile(extraPath, 'utf8'));
     expect(definitions[0]).toMatchObject({ id: candidate.id, seriesKey: 'M14.3.1599.20.AUS.M' });
     expect(
@@ -203,16 +207,19 @@ it('records safe, actionable skipped URLs without including external titles or m
       'https://www.abs.gov.au/statistics/microdata-tablebuilder/available-microdata-tablebuilder/example';
     const future = 'https://www.abs.gov.au/statistics/economy/future/2027';
     const result = await syncReleases({
-      entries: [
-        { ...entry(unknown), title: 'untrusted private text' },
-        entry(unknown),
-        entry(article),
-        entry(media),
-        entry(microdata),
-        { ...entry(future), date: '2027-01-01T00:00:00Z' },
-        entry('https://evil.example/credentials'),
-      ],
-      invalid: 0,
+      discover: async () => ({
+        entries: [
+          { ...entry(unknown), title: 'untrusted private text' },
+          entry(unknown),
+          entry(article),
+          entry(media),
+          entry(microdata),
+          { ...entry(future), date: '2027-01-01T00:00:00Z' },
+          entry('https://evil.example/credentials'),
+        ],
+        invalid: 0,
+        pages: 1,
+      }),
       existing: [],
       extras: [],
       candidates: [],
@@ -267,8 +274,11 @@ it('preserves last-good data if an update fails and refuses an unregistered exis
   try {
     await writeFile(join(root, `${candidate.id}.json`), 'unrelated file');
     const result = await syncReleases({
-      entries: [entry(`${candidate.sourcePage}/oct-2026`)],
-      invalid: 0,
+      discover: async () => ({
+        entries: [entry(`${candidate.sourcePage}/oct-2026`)],
+        invalid: 0,
+        pages: 1,
+      }),
       existing: [],
       extras: [],
       candidates: [candidate],
@@ -288,6 +298,64 @@ it('preserves last-good data if an update fails and refuses an unregistered exis
     await rm(root, { recursive: true, force: true });
   }
 });
+
+it.each(['404', 'timeout', 'layout'])(
+  'preserves a valid historical revision when discovery fails (%s)',
+  async (failure) => {
+    const root = await mkdtemp(join(tmpdir(), 'release-sync-outage-'));
+    const cpiBody = (firstValue: string) =>
+      `${cpiHeader}\n${cpiRow(firstValue)}\n${cpiRow('2.0').replace('2024-Q1', '2024-Q2')}`;
+    const cpiPath = join(root, 'cpi.json');
+    const otherPath = join(root, `${candidate.id}.json`);
+    const fetcher = vi.fn<typeof fetch>(async (input) => {
+      const url = new URL(String(input));
+      if (url.hostname === 'www.abs.gov.au') {
+        if (failure === '404') return new Response(null, { status: 404 });
+        if (failure === 'timeout') throw new DOMException('untrusted detail', 'TimeoutError');
+        return new Response('<html>Unexpected layout</html>');
+      }
+      return url.pathname.includes('ABS,CPI,')
+        ? new Response(cpiBody('1.2'))
+        : new Response(null, { status: 404 });
+    });
+    try {
+      await ingestSeries(cpi, root, async () => new Response(cpiBody('1.0')));
+      await ingestSeries(
+        candidate,
+        root,
+        async () => new Response(`${labourHeader}\n${labourRow}`),
+      );
+      const before = await readFile(otherPath, 'utf8');
+      const result = await syncReleases({
+        existing: [candidate, cpi],
+        extras: [candidate],
+        candidates: [],
+        dataDirectory: root,
+        extraPath: join(root, 'extra.json'),
+        generatedPath: join(root, 'generated.ts'),
+        fetcher,
+        pause: async () => {},
+      });
+      expect(result).toMatchObject({
+        discovery: 'unavailable',
+        pages: null,
+        updated: 1,
+        created: 0,
+        failed: 1,
+        failedSeries: [candidate.id],
+      });
+      expect(fetcher).toHaveBeenCalledTimes(3);
+      expect(JSON.parse(await readFile(cpiPath, 'utf8')).observations).toMatchObject([
+        { period: '2024-Q1', value: 1.2 },
+        { period: '2024-Q2', value: 2 },
+      ]);
+      expect(await readFile(otherPath, 'utf8')).toBe(before);
+      expect(JSON.stringify(result)).not.toContain('untrusted detail');
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  },
+);
 
 it('keeps automatic writes on trusted main and limits the proposed files', async () => {
   const workflow = parse(await readFile('.github/workflows/abs-releases.yml', 'utf8'));

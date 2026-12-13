@@ -27,7 +27,7 @@ jobs:
           node-version-file: .nvmrc
       - name: Install pinned tools without package scripts
         run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
-      - name: Check ABS latest releases
+      - name: Refresh ABS series and discover releases
         env:
           ABS_SKIPPED_REPORT: ${{ runner.temp }}/abs-skipped-releases.json
         run: pnpm exec tsx tools/sync-releases.ts > "$RUNNER_TEMP/abs-release-report.json"

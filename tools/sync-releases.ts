@@ -7,7 +7,7 @@ import {
   type SeriesDefinition,
 } from '../packages/core/src/catalog';
 import { ingestSeries } from './ingest-series';
-import { readAllReleases, safeReleaseUrl, type ReleaseEntry } from './release-calendar';
+import { readAllReleases, safeReleaseUrl } from './release-calendar';
 import { releaseCandidates } from './release-candidates';
 
 function isSafeId(id: string): boolean {
@@ -100,8 +100,7 @@ export function classifySkippedRelease(url: string, future: boolean): Omit<Skipp
 }
 
 type SyncOptions = {
-  entries: ReleaseEntry[];
-  invalid: number;
+  discover?: typeof readAllReleases;
   existing: SeriesDefinition[];
   extras: SeriesDefinition[];
   candidates: SeriesDefinition[];
@@ -123,12 +122,12 @@ async function readOptional(path: string): Promise<string | undefined> {
 }
 
 export async function syncReleases(options: SyncOptions) {
-  const { entries, existing, candidates, dataDirectory, extraPath, generatedPath } = options;
+  const { existing, candidates, dataDirectory, extraPath, generatedPath } = options;
   const extras = [...options.extras];
   const pause = options.pause ?? (() => new Promise<void>((resolve) => setTimeout(resolve, 1_000)));
   const stats = {
-    releases: entries.length + options.invalid,
-    invalid: options.invalid,
+    releases: 0,
+    invalid: 0,
     duplicates: 0,
     matched: 0,
     skipped: 0,
@@ -141,6 +140,44 @@ export async function syncReleases(options: SyncOptions) {
   const seen = new Set<string>();
   const completed = new Set<string>();
   const definitions = [...existing];
+  const failedSeries: string[] = [];
+  async function refresh(definition: SeriesDefinition, known: boolean) {
+    if (completed.has(definition.id)) return;
+    completed.add(definition.id);
+    const file = definition.id === '1.10001.10.50.Q' ? 'cpi' : definition.id;
+    try {
+      if (!isSafeId(file)) throw new Error('Invalid snapshot filename');
+      const destination = resolve(dataDirectory, `${file}.json`);
+      const before = await readOptional(destination);
+      if (known !== (before !== undefined)) throw new Error('Unexpected snapshot state');
+      await pause();
+      await ingestSeries(definition, dataDirectory, options.fetcher);
+      const after = await readFile(destination, 'utf8');
+      if (!known) {
+        extras.push(definition);
+        definitions.push(definition);
+        stats.created++;
+      } else if (before === after) stats.unchanged++;
+      else stats.updated++;
+    } catch {
+      // Report only bounded configured IDs, never external exception text or payloads.
+      stats.failed++;
+      if (isSafeId(definition.id) || definition.id === '1.10001.10.50.Q') {
+        failedSeries.push(definition.id);
+      }
+    }
+  }
+
+  for (const definition of existing) await refresh(definition, true);
+  let calendar: Awaited<ReturnType<typeof readAllReleases>> | undefined;
+  try {
+    calendar = await (options.discover ?? readAllReleases)(options.fetcher, pause);
+  } catch {
+    // An unavailable or incomplete discovery scan must not suppress validated updates.
+  }
+  const entries = calendar?.entries ?? [];
+  stats.invalid = calendar?.invalid ?? 0;
+  stats.releases = entries.length + stats.invalid;
   for (const entry of entries) {
     // Only publish canonical, query-free ABS URLs even if a caller bypasses the parser.
     if (safeReleaseUrl(entry.url) !== entry.url || !Number.isFinite(Date.parse(entry.date))) {
@@ -169,49 +206,19 @@ export async function syncReleases(options: SyncOptions) {
       continue;
     }
     stats.matched++;
-    for (const definition of applicable) {
-      if (completed.has(definition.id)) continue;
-      completed.add(definition.id);
-      const known = definitions.some((current) => current.id === definition.id);
-      const file = definition.id === '1.10001.10.50.Q' ? 'cpi' : definition.id;
-      if (!known && !isSafeId(file)) {
-        stats.failed++;
-        continue;
-      }
-      const destination = resolve(dataDirectory, `${file}.json`);
-      const before = await readOptional(destination);
-      if ((!known && before !== undefined) || (known && before === undefined)) {
-        stats.failed++;
-        continue;
-      }
-      try {
-        await pause();
-        await ingestSeries(definition, dataDirectory, options.fetcher);
-        const after = await readFile(destination, 'utf8');
-        if (!known) {
-          extras.push(definition);
-          definitions.push(definition);
-          stats.created++;
-        } else if (before === after) stats.unchanged++;
-        else stats.updated++;
-      } catch {
-        // Never publish untrusted exception text or payloads in a public workflow.
-        stats.failed++;
-      }
-    }
+    for (const definition of applicable) await refresh(definition, false);
   }
   if (stats.created) {
     extras.sort((a, b) => a.id.localeCompare(b.id));
     await writeFile(extraPath, `${JSON.stringify(extras, null, 2)}\n`, 'utf8');
     await writeFile(generatedPath, renderGeneratedSnapshots(extras), 'utf8');
   }
-  return { ...stats, skippedReleases };
+  const discovery = !calendar ? 'unavailable' : stats.invalid ? 'degraded' : 'available';
+  return { ...stats, discovery, pages: calendar?.pages ?? null, failedSeries, skippedReleases };
 }
 
 async function main() {
-  const calendar = await readAllReleases();
   const stats = await syncReleases({
-    ...calendar,
     existing: seriesDefinitions,
     extras: extraSeriesDefinitions,
     candidates: releaseCandidates,
@@ -248,7 +255,8 @@ async function main() {
       skippedReport,
       `${JSON.stringify(
         {
-          version: 2,
+          version: 3,
+          discovery: counts.discovery,
           invalidCount: counts.invalid,
           countsByCategory: skippedByCategory,
           unmappedPublications,
@@ -260,12 +268,17 @@ async function main() {
       'utf8',
     );
   }
-  console.log(JSON.stringify({ pages: calendar.pages, ...counts, skippedByCategory }));
+  console.log(JSON.stringify({ ...counts, skippedByCategory }));
+  if (stats.discovery !== 'available') {
+    console.error(
+      `ABS calendar discovery ${stats.discovery}; configured series refresh ran independently.`,
+    );
+  }
   const summary = process.env.GITHUB_STEP_SUMMARY;
   if (summary)
     await writeFile(
       summary,
-      `## ABS latest releases sync\n\nPages: ${calendar.pages}; releases: ${stats.releases}; matched: ${stats.matched}; skipped: ${stats.skipped}; invalid: ${stats.invalid}; duplicates: ${stats.duplicates}; created: ${stats.created}; updated: ${stats.updated}; unchanged: ${stats.unchanged}; failed: ${stats.failed}.\n\nSkipped breakdown: unmapped statistics ${skippedByCategory['unmapped-statistics']} (${unmappedPublications.length} unique publications); articles ${skippedByCategory.article}; media releases ${skippedByCategory['media-release']}; microdata/TableBuilder ${skippedByCategory['microdata-or-tablebuilder']}; methodology/reference ${skippedByCategory['methodology-or-reference']}; future ${skippedByCategory.future}.\n\nReview unmapped entries at ${'https://www.abs.gov.au/release-calendar/latest-releases'}. A skipped release was not added.\n`,
+      `## ABS latest releases sync\n\nDiscovery: ${stats.discovery}; pages: ${stats.pages ?? 'unknown'}; releases: ${stats.releases}; matched: ${stats.matched}; skipped: ${stats.skipped}; invalid: ${stats.invalid}; duplicates: ${stats.duplicates}; created: ${stats.created}; updated: ${stats.updated}; unchanged: ${stats.unchanged}; failed: ${stats.failed}.\n\nFailed series: ${stats.failedSeries.join(', ') || 'none'}.\n\nSkipped breakdown: unmapped statistics ${skippedByCategory['unmapped-statistics']} (${unmappedPublications.length} unique publications); articles ${skippedByCategory.article}; media releases ${skippedByCategory['media-release']}; microdata/TableBuilder ${skippedByCategory['microdata-or-tablebuilder']}; methodology/reference ${skippedByCategory['methodology-or-reference']}; future ${skippedByCategory.future}.\n\nReview unmapped entries at ${'https://www.abs.gov.au/release-calendar/latest-releases'}. A skipped release was not added.\n`,
       { flag: 'a' },
     );
 }
