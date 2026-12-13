@@ -66,6 +66,12 @@ try {
     }
   }
 
+  const expectedCommit = process.env.GITHUB_SHA;
+  if (expectedCommit) {
+    checkpoint = 'deployed version';
+    await page.getByText(new RegExp(`Build ${expectedCommit.slice(0, 7)}`)).waitFor();
+  }
+
   checkpoint = 'first chart';
   await page.getByLabel('Search statistics').fill('inflation');
   await page.getByLabel('Open Consumer Price Index, all groups, Australia').click();

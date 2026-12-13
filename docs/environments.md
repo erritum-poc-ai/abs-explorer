@@ -2,6 +2,12 @@
 
 Three web environments, in promotion order. Native app releases are separate.
 
+Every CI preview, staging, and production build embeds its Git commit, branch,
+and environment. The footer shows this as `Build <short-sha> · <environment> ·
+<branch>` and links the SHA to GitHub on the web. Local/native builds without CI
+metadata say `Build development · development`; this is not a deployed release.
+The staging monitor checks the displayed short SHA against `GITHUB_SHA`.
+
 ## Branch previews (temporary, private)
 
 Every same-repository pull request deploys a throwaway Worker named

@@ -33,6 +33,7 @@ import {
   latestDataPeriodEnds,
   type CatalogueSort,
 } from './catalogue-results';
+import { buildLabel, commitUrl, deployedCommit } from './build-info';
 import { latestObservation, movementSummary } from './series-summary';
 import { Chart } from './Chart';
 import { chartAxisDescription } from './chart-model';
@@ -772,6 +773,17 @@ export default function App() {
               or endorsed by the ABS.
             </Text>
             <Link label="ABS copyright and attribution" url={sourceTerms} />
+            {deployedCommit && Platform.OS === 'web' ? (
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel="View deployed commit on GitHub"
+                onPress={() => void Linking.openURL(commitUrl()!)}
+              >
+                <Text style={[styles.footerText, styles.versionLink]}>{buildLabel()}</Text>
+              </Pressable>
+            ) : (
+              <Text style={styles.footerText}>{buildLabel()}</Text>
+            )}
           </View>
         </ScrollView>
       </View>
@@ -1066,6 +1078,7 @@ const styles = StyleSheet.create({
     paddingBottom: 30,
   },
   footerText: { color: c.muted, fontSize: 12, lineHeight: 19 },
+  versionLink: { color: c.primary, textDecorationLine: 'underline' },
   notice: { backgroundColor: c.warning, borderRadius: 8, padding: 14, marginBottom: 20 },
   noticeText: { color: c.amber, fontSize: 14, lineHeight: 21 },
 });
