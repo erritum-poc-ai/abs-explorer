@@ -76,11 +76,27 @@ try {
   await page.getByLabel('Search statistics').fill('inflation');
   await page.getByLabel('Open Consumer Price Index, all groups, Australia').click();
   await page
-    .getByLabel(/^(?:Line|Combined) chart\./)
+    .getByLabel(/^Combined chart\./)
     .locator('svg polyline, svg circle')
     .first()
     .waitFor();
   const chartReadyMs = Math.round(performance.now() - start);
+
+  checkpoint = 'chart mode and point inspection';
+  await page.getByRole('button', { name: 'Next point' }).click();
+  await page.getByText(/Selected point \(1 of \d+\):/).waitFor();
+  await page.getByRole('button', { name: 'Line chart' }).click();
+  await page
+    .getByLabel(/^Line chart\./)
+    .locator('svg polyline, svg circle')
+    .first()
+    .waitFor();
+  await page.getByRole('button', { name: 'Combined chart' }).click();
+  await page
+    .getByLabel(/^Combined chart\./)
+    .locator('svg polyline, svg circle')
+    .first()
+    .waitFor();
 
   checkpoint = 'switch series';
   await page.getByRole('button', { name: /Back to discover/ }).click();

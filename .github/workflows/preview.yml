@@ -64,6 +64,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm dlx wrangler@4.173.1 deploy --config wrangler.preview.json
+      - name: Verify signed-out preview redirects to Access
+        if: github.event.action != 'closed' && steps.config.outputs.configured == 'true'
+        env:
+          WORKER: ${{ steps.worker.outputs.name }}
+        run: node tools/check-preview-access.mjs "$WORKER"
       - name: Record the preview address
         if: github.event.action != 'closed' && steps.config.outputs.configured == 'true'
         env:

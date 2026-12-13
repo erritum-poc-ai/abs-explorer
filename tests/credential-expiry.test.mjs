@@ -31,6 +31,38 @@ it('fails if any expiry is at risk and never prints variable values', () => {
   expect(summary).not.toContain('unexpected-input');
 });
 
+it('validates preview and production expiry metadata when configured without failing when unset', () => {
+  const stagingOnly = checkCredentialExpiries(
+    {
+      STAGING_DEPLOY_TOKEN_EXPIRES_ON: '2027-03-12',
+      STAGING_ACCESS_TOKEN_EXPIRES_ON: '2027-03-12',
+    },
+    now,
+  );
+  expect(stagingOnly.ok).toBe(true);
+  expect(stagingOnly.summary).toContain('Cloudflare preview deploy | Not recorded');
+  expect(stagingOnly.summary).toContain('Cloudflare production deploy | Not recorded');
+
+  const previewExpiring = checkCredentialExpiries(
+    {
+      STAGING_DEPLOY_TOKEN_EXPIRES_ON: '2027-03-12',
+      STAGING_ACCESS_TOKEN_EXPIRES_ON: '2027-03-12',
+      PREVIEW_DEPLOY_TOKEN_EXPIRES_ON: '2026-12-20',
+      PRODUCTION_DEPLOY_TOKEN_EXPIRES_ON: '2027-12-13',
+    },
+    now,
+  );
+  expect(previewExpiring.ok).toBe(false);
+  expect(previewExpiring.summary).toContain(
+    'Cloudflare preview deploy | Rotation due within 14 days',
+  );
+  expect(previewExpiring.summary).toContain(
+    'Cloudflare production deploy | Outside rotation window',
+  );
+  expect(previewExpiring.summary).not.toContain('2026-12-20');
+  expect(previewExpiring.summary).not.toContain('2027-12-13');
+});
+
 it('keeps the scheduled check opt-in, read-only and outside secret-bearing environments', () => {
   const workflow = parse(readFileSync('.github/workflows/credential-expiry.yml', 'utf8'));
   expect(Object.keys(workflow.on)).toEqual(['workflow_dispatch', 'schedule']);
