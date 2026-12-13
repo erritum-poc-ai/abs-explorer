@@ -22,7 +22,7 @@ jobs:
   smoke:
     name: Authenticated staging smoke
     if: >-
-      github.repository == 'erritum/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
+      github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
       ((github.event_name == 'workflow_dispatch' && !inputs.test_alert) ||
        (github.event_name == 'schedule' && vars.STAGING_MONITOR_ENABLED == 'true'))
     runs-on: ubuntu-latest
@@ -55,7 +55,7 @@ jobs:
   alert_test:
     name: Intentional notification drill
     if: >-
-      github.repository == 'erritum/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
+      github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
       github.event_name == 'workflow_dispatch' && inputs.test_alert
     runs-on: ubuntu-latest
     timeout-minutes: 2

@@ -22,7 +22,7 @@ it('only packages, signs and deploys when explicitly opted in on trusted main', 
   );
   const packageStep = verify.steps.find(({ id }) => id === 'staging_package');
   for (const condition of [packageStep.if, attest.if, deploy.if]) {
-    expect(condition).toContain("github.repository == 'erritum/test-t3-code-ai'");
+    expect(condition).toContain("github.repository == 'erritum-poc-ai/test-t3-code-ai'");
     expect(condition).toContain("github.ref == 'refs/heads/main'");
     expect(condition).toContain(
       "github.event_name == 'workflow_dispatch' && inputs.deploy_staging",

@@ -12,7 +12,7 @@ jobs:
   deploy:
     # Manual dispatch, or a merged PR the owner labelled for expedited release.
     if: >-
-      github.repository == 'erritum/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
+      github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event.pull_request.merged == true &&
         github.event.pull_request.base.ref == 'main' &&

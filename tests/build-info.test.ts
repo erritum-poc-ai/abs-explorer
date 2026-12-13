@@ -22,7 +22,7 @@ describe('build information', () => {
     vi.stubEnv('EXPO_PUBLIC_APP_BRANCH', 'main');
     const { buildLabel, commitUrl } = await import('../apps/explorer/src/build-info');
     expect(buildLabel()).toBe('Build 0123456 · staging · main');
-    expect(commitUrl()).toBe(`https://github.com/erritum/test-t3-code-ai/commit/${sha}`);
+    expect(commitUrl()).toBe(`https://github.com/erritum-poc-ai/test-t3-code-ai/commit/${sha}`);
   });
 
   it('rejects malformed metadata', async () => {
