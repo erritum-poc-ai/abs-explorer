@@ -18,7 +18,15 @@ it('keeps previews same-repo only and production manual or label-expedited', asy
   expect(production.on).toHaveProperty('workflow_dispatch');
   expect(production.on.pull_request.types).toEqual(['closed']);
   expect(production.jobs.deploy.if).toContain("labels.*.name, 'expedite-prod'");
-  expect(production.jobs.deploy.environment.name).toBe('production');
+  const deploy = production.jobs.deploy;
+  expect(deploy.environment.name).toBe('production');
+  expect(deploy.if).toContain("github.ref == 'refs/heads/main'");
+  expect(deploy.env.RELEASE_SHA).toContain('github.event.pull_request.merge_commit_sha');
+  expect(deploy.steps[0].with.ref).toBe('${{ env.RELEASE_SHA }}');
+  expect(
+    deploy.steps.find((step: { name?: string }) => step.name === 'Verify and build the web export')
+      .env.EXPO_PUBLIC_APP_COMMIT,
+  ).toBe('${{ env.RELEASE_SHA }}');
 
   const ci = await readFile('.github/workflows/ci.yml', 'utf8');
   expect(ci).toContain("vars.STAGING_AUTO_DEPLOY == 'true'");
