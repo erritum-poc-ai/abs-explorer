@@ -32,18 +32,28 @@ export function isPreviewAccessRedirect(status, location) {
   }
 }
 
+async function checkWithPropagationRetry(url, maxAttempts = 6, delayMs = 3_000) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const response = await fetch(url, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15_000),
+    });
+    const location = response.headers.get('location');
+    await response.body?.cancel();
+    if (isPreviewAccessRedirect(response.status, location)) return;
+    // Fail immediately on non-404 responses (for example HTTP 200 public exposure).
+    if (response.status !== 404 || attempt === maxAttempts) {
+      throw new Error(
+        `Preview did not redirect signed-out traffic to Access (HTTP ${response.status}).`,
+      );
+    }
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const worker = process.argv[2] ?? '';
   const url = previewUrlForWorker(worker);
-  const response = await fetch(url, {
-    redirect: 'manual',
-    signal: AbortSignal.timeout(15_000),
-  });
-  await response.body?.cancel();
-  if (!isPreviewAccessRedirect(response.status, response.headers.get('location'))) {
-    throw new Error(
-      `Preview Worker ${worker} did not redirect signed-out traffic to Access (HTTP ${response.status}).`,
-    );
-  }
+  await checkWithPropagationRetry(url);
   console.log(`Preview Worker ${worker} redirects signed-out requests to Cloudflare Access.`);
 }
