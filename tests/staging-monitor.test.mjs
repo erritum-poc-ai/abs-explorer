@@ -8,7 +8,9 @@ describe('staging monitoring workflow', () => {
   it('uses read-only GitHub access, trusted main and an opt-in schedule', () => {
     expect(workflow.permissions).toEqual({ contents: 'read' });
     expect(Object.keys(workflow.on)).toEqual(['workflow_dispatch', 'schedule']);
-    expect(workflow.jobs.smoke.if).toContain("github.repository == 'erritum/test-t3-code-ai'");
+    expect(workflow.jobs.smoke.if).toContain(
+      "github.repository == 'erritum-poc-ai/test-t3-code-ai'",
+    );
     expect(workflow.jobs.smoke.if).toContain("github.ref == 'refs/heads/main'");
     expect(workflow.jobs.smoke.if).toContain("vars.STAGING_MONITOR_ENABLED == 'true'");
     expect(workflow.on.workflow_dispatch.inputs.use_candidate_access_token.default).toBe(false);

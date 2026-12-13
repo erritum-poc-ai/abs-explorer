@@ -9,7 +9,7 @@ const run = (prefix) => job.steps.find(({ name }) => name?.startsWith(prefix)).r
 it('keeps Android verification manual, main-only, read-only and independent of signing secrets', () => {
   expect(Object.keys(workflow.on)).toEqual(['workflow_dispatch']);
   expect(workflow.permissions).toEqual({ contents: 'read' });
-  expect(job.if).toContain("github.repository == 'erritum/test-t3-code-ai'");
+  expect(job.if).toContain("github.repository == 'erritum-poc-ai/test-t3-code-ai'");
   expect(job.if).toContain("github.ref == 'refs/heads/main'");
   expect(job).not.toHaveProperty('environment');
   expect(JSON.stringify(job)).not.toMatch(/secrets\.|CLOUDFLARE|releaseServiceAccount/);

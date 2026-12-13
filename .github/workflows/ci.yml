@@ -104,7 +104,7 @@ jobs:
           EXPO_PUBLIC_APP_BRANCH: ${{ github.head_ref || github.ref_name }}
           EXPO_PUBLIC_APP_ENVIRONMENT: ${{ github.ref == 'refs/heads/main' && 'staging' || 'ci' }}
           STAGING_EXPORT: >-
-            ${{ github.repository == 'erritum/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
+            ${{ github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
                 ((github.event_name == 'workflow_dispatch' && inputs.deploy_staging) ||
                  (github.event_name == 'push' && vars.STAGING_AUTO_DEPLOY == 'true')) }}
         run: |
@@ -141,7 +141,7 @@ jobs:
       - name: Package verified staging export
         id: staging_package
         if: >-
-          github.repository == 'erritum/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
+          github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
           ((github.event_name == 'workflow_dispatch' && inputs.deploy_staging) ||
            (github.event_name == 'push' && vars.STAGING_AUTO_DEPLOY == 'true'))
         run: |
@@ -166,7 +166,7 @@ jobs:
     name: Sign verified staging build provenance
     needs: verify
     if: >-
-      github.repository == 'erritum/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
+      github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
       needs.verify.outputs.staging_artifact != '' && needs.verify.outputs.staging_sha256 != '' &&
       ((github.event_name == 'workflow_dispatch' && inputs.deploy_staging) ||
        (github.event_name == 'push' && vars.STAGING_AUTO_DEPLOY == 'true'))
@@ -206,7 +206,7 @@ jobs:
       contents: read
       attestations: read
     if: >-
-      github.repository == 'erritum/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
+      github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
       needs.verify.outputs.staging_artifact != '' && needs.verify.outputs.staging_sha256 != '' &&
       ((github.event_name == 'workflow_dispatch' && inputs.deploy_staging) ||
        (github.event_name == 'push' && vars.STAGING_AUTO_DEPLOY == 'true'))

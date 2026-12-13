@@ -5,9 +5,39 @@ import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { verifyFileInventory } from './staging-file-sbom.mjs';
 
-const repo = 'erritum/test-t3-code-ai';
+const repo = 'erritum-poc-ai/test-t3-code-ai';
+const legacySignerRepo = 'erritum/test-t3-code-ai';
 const sha = /^[a-f0-9]{40}$/;
 const positiveInteger = /^[1-9]\d*$/;
+// Conservative freeze taken before transferring the repository; never extend to post-transfer runs.
+const legacyCutoff = Date.parse('2026-12-13T06:20:06Z');
+
+export function validateSignerRun(createdAt, signer) {
+  if (signer === 'legacy') {
+    const created = Date.parse(createdAt);
+    if (!Number.isFinite(created) || created > legacyCutoff)
+      throw new Error('Legacy signing identity is limited to runs before the migration freeze.');
+  }
+}
+
+export function verificationArgs(archive, digest, signer = 'current') {
+  if (signer !== 'current' && signer !== 'legacy') throw new Error('Invalid signer identity.');
+  const signerRepo = signer === 'legacy' ? legacySignerRepo : repo;
+  return [
+    'attestation',
+    'verify',
+    archive,
+    '--repo',
+    repo,
+    '--signer-workflow',
+    `${signerRepo}/.github/workflows/ci.yml`,
+    '--source-ref',
+    'refs/heads/main',
+    '--source-digest',
+    digest,
+    '--deny-self-hosted-runners',
+  ];
+}
 
 export function isStagingArchivePath(path) {
   if (!path.startsWith('dist/') || path.includes('\\')) return false;
@@ -31,10 +61,10 @@ function command(program, args) {
   return execFileSync(program, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
 }
 
-function restore(runId, outputDirectory, requestedAttempt) {
+function restore(runId, outputDirectory, requestedAttempt, signer) {
   if (positiveInteger.exec(runId)?.[0] !== runId || !runId || !outputDirectory) {
     throw new Error(
-      'Usage: node tools/restore-staging-archive.mjs <run-id> <new-directory> [attempt]',
+      'Usage: node tools/restore-staging-archive.mjs <run-id> <new-directory> [attempt] [--legacy-signer]',
     );
   }
   const run = JSON.parse(
@@ -45,9 +75,10 @@ function restore(runId, outputDirectory, requestedAttempt) {
       '--repo',
       repo,
       '--json',
-      'headSha,headBranch,conclusion,attempt',
+      'headSha,headBranch,conclusion,attempt,createdAt',
     ]),
   );
+  validateSignerRun(run.createdAt, signer);
   if (run.conclusion !== 'success' || run.headBranch !== 'main' || !sha.test(run.headSha)) {
     throw new Error('Select a successful staging CI run from main.');
   }
@@ -70,20 +101,7 @@ function restore(runId, outputDirectory, requestedAttempt) {
   ]);
   const archive = join(output, 'staging-web.tar.gz');
   const inventory = JSON.parse(readFileSync(join(output, 'staging-files.cdx.json'), 'utf8'));
-  const verify = [
-    'attestation',
-    'verify',
-    archive,
-    '--repo',
-    repo,
-    '--signer-workflow',
-    `${repo}/.github/workflows/ci.yml`,
-    '--source-ref',
-    'refs/heads/main',
-    '--source-digest',
-    run.headSha,
-    '--deny-self-hosted-runners',
-  ];
+  const verify = verificationArgs(archive, run.headSha, signer);
   command('gh', verify);
   const signed = JSON.parse(
     command('gh', [...verify, '--predicate-type', 'https://cyclonedx.org/bom', '--format', 'json']),
@@ -101,5 +119,12 @@ function restore(runId, outputDirectory, requestedAttempt) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  restore(...process.argv.slice(2));
+  const args = process.argv.slice(2);
+  const legacy = args.at(-1) === '--legacy-signer';
+  if (legacy) args.pop();
+  if (args.length < 2 || args.length > 3)
+    throw new Error(
+      'Usage: node tools/restore-staging-archive.mjs <run-id> <new-directory> [attempt] [--legacy-signer]',
+    );
+  restore(args[0], args[1], args[2], legacy ? 'legacy' : 'current');
 }
