@@ -37,6 +37,42 @@
     "sourcePage": "https://www.abs.gov.au/statistics/economy/international-trade/international-trade-goods"
   },
   {
+    "id": "employee-living-cost-index",
+    "dataflow": "ABS:LCI(1.0.0)",
+    "seriesKey": "1.10001.P1.50.Q",
+    "dimensions": {
+      "MEASURE": "1",
+      "INDEX": "10001",
+      "HOUSHOLD_TYPE": "P1",
+      "REGION": "50",
+      "FREQ": "Q"
+    },
+    "columns": [
+      "DATAFLOW",
+      "MEASURE",
+      "INDEX",
+      "HOUSHOLD_TYPE",
+      "REGION",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNIT_MEASURE",
+      "BASE_PERIOD",
+      "OBS_STATUS",
+      "OBS_COMMENT"
+    ],
+    "unitCode": "IN",
+    "frequency": "quarterly",
+    "title": "Employee living cost index",
+    "subtitle": "All groups · Employee households · Eight capital cities · Original",
+    "topic": "PRICES & INFLATION",
+    "unit": "index points",
+    "decimals": 2,
+    "keywords": "living cost index lci employee households mortgage inflation prices",
+    "explanation": "The Selected Living Cost Indexes measure changes in the cost of living for specific household types, including mortgage interest charges for employee households. Figures cover the weighted average of eight capital cities.",
+    "sourcePage": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/selected-living-cost-indexes-australia"
+  },
+  {
     "id": "monthly-household-spending",
     "dataflow": "ABS:HSI_M(1.6.0)",
     "seriesKey": "7.TOT.CUR.20.AUS.M",
@@ -73,6 +109,74 @@
     "keywords": "household spending consumption monthly economy expenditure",
     "explanation": "The monthly household spending indicator estimates spending by Australian households. Current-price figures include the effects of price changes; seasonal adjustment reduces recurring seasonal effects.",
     "sourcePage": "https://www.abs.gov.au/statistics/economy/finance/monthly-household-spending-indicator"
+  },
+  {
+    "id": "producer-price-index-final-demand",
+    "dataflow": "ABS:PPI_FD(1.1.0)",
+    "seriesKey": "1.TOT.TOT.TOTXE.Q",
+    "dimensions": {
+      "MEASURE": "1",
+      "INDEX": "TOT",
+      "SOURCE": "TOT",
+      "DESTINATION": "TOTXE",
+      "FREQ": "Q"
+    },
+    "columns": [
+      "DATAFLOW",
+      "MEASURE",
+      "INDEX",
+      "SOURCE",
+      "DESTINATION",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNIT_MEASURE",
+      "OBS_STATUS",
+      "OBS_COMMENT",
+      "DECIMALS"
+    ],
+    "unitCode": "IN",
+    "frequency": "quarterly",
+    "title": "Producer price index: final demand",
+    "subtitle": "All industries · Total excluding exports · Original",
+    "topic": "PRICES & INFLATION",
+    "unit": "index points",
+    "decimals": 1,
+    "keywords": "producer price index ppi final demand wholesale business inflation prices",
+    "explanation": "The Final Demand Producer Price Index measures price changes for goods and services supplied to the Australian economy for final consumption, capital formation, and government use, excluding exports.",
+    "sourcePage": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/producer-price-indexes-australia"
+  },
+  {
+    "id": "total-value-of-dwellings",
+    "dataflow": "ABS:RES_DWELL_ST(1.0.0)",
+    "seriesKey": "1.AUS.Q",
+    "dimensions": {
+      "MEASURE": "1",
+      "REGION": "AUS",
+      "FREQ": "Q"
+    },
+    "columns": [
+      "DATAFLOW",
+      "MEASURE",
+      "REGION",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNIT_MEASURE",
+      "UNIT_MULT",
+      "OBS_STATUS",
+      "OBS_COMMENT"
+    ],
+    "unitCode": "AUD",
+    "frequency": "quarterly",
+    "title": "Total value of dwellings",
+    "subtitle": "All sectors · Australia · Original",
+    "topic": "ECONOMY",
+    "unit": "million Australian dollars",
+    "decimals": 0,
+    "keywords": "housing dwellings residential property value real estate wealth",
+    "explanation": "Estimates the total market value of Australian residential dwelling stock owned by all sectors (households and non-households). Recent quarters may be marked preliminary or revised.",
+    "sourcePage": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/total-value-dwellings"
   },
   {
     "id": "unemployment-rate-looking-for-full-time-work",

@@ -1,0 +1,685 @@
+{
+  "dataflow": "ABS:RES_DWELL_ST(1.0.0)",
+  "seriesKey": "1.AUS.Q",
+  "retrievedAt": "2026-12-13T09:00:53.065Z",
+  "requestUrl": "https://data.api.abs.gov.au/rest/data/ABS,RES_DWELL_ST,1.0.0/1.AUS.Q?dimensionAtObservation=AllDimensions",
+  "checksum": "9b57651fa354dfee93a699d87bdc5c7ebd3d399dd5f9cbef6975d0b737e2f045",
+  "dimensions": {
+    "MEASURE": "1: Value of dwelling stock: Owned by all sectors",
+    "REGION": "AUS: Australia",
+    "FREQ": "Q: Quarterly"
+  },
+  "observations": [
+    {
+      "period": "2011-Q3",
+      "value": 4418854,
+      "valueText": "4418854",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2011-Q4",
+      "value": 4400528.1,
+      "valueText": "4400528.1",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2012-Q1",
+      "value": 4428147.6,
+      "valueText": "4428147.6",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2012-Q2",
+      "value": 4456988.8,
+      "valueText": "4456988.8",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2012-Q3",
+      "value": 4439837.5,
+      "valueText": "4439837.5",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2012-Q4",
+      "value": 4550517.2,
+      "valueText": "4550517.2",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2013-Q1",
+      "value": 4607351.1,
+      "valueText": "4607351.1",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2013-Q2",
+      "value": 4688260.2,
+      "valueText": "4688260.2",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2013-Q3",
+      "value": 4774137,
+      "valueText": "4774137",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2013-Q4",
+      "value": 4953517.2,
+      "valueText": "4953517.2",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2014-Q1",
+      "value": 5031590.7,
+      "valueText": "5031590.7",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2014-Q2",
+      "value": 5128396.2,
+      "valueText": "5128396.2",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2014-Q3",
+      "value": 5211699.8,
+      "valueText": "5211699.8",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2014-Q4",
+      "value": 5384354.8,
+      "valueText": "5384354.8",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2015-Q1",
+      "value": 5509533,
+      "valueText": "5509533",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2015-Q2",
+      "value": 5738405,
+      "valueText": "5738405",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2015-Q3",
+      "value": 5874140.1,
+      "valueText": "5874140.1",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2015-Q4",
+      "value": 5916230,
+      "valueText": "5916230",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2016-Q1",
+      "value": 5919674.3,
+      "valueText": "5919674.3",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2016-Q2",
+      "value": 6055430.4,
+      "valueText": "6055430.4",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2016-Q3",
+      "value": 6178718.9,
+      "valueText": "6178718.9",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2016-Q4",
+      "value": 6441224.4,
+      "valueText": "6441224.4",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2017-Q1",
+      "value": 6601671.7,
+      "valueText": "6601671.7",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2017-Q2",
+      "value": 6771343.5,
+      "valueText": "6771343.5",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2017-Q3",
+      "value": 6779347.8,
+      "valueText": "6779347.8",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2017-Q4",
+      "value": 6946229.3,
+      "valueText": "6946229.3",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2018-Q1",
+      "value": 6957246.1,
+      "valueText": "6957246.1",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2018-Q2",
+      "value": 6920978.3,
+      "valueText": "6920978.3",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2018-Q3",
+      "value": 6860065.3,
+      "valueText": "6860065.3",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2018-Q4",
+      "value": 6788971.4,
+      "valueText": "6788971.4",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2019-Q1",
+      "value": 6656041.1,
+      "valueText": "6656041.1",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2019-Q2",
+      "value": 6720484.5,
+      "valueText": "6720484.5",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2019-Q3",
+      "value": 6951369.8,
+      "valueText": "6951369.8",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2019-Q4",
+      "value": 7170832.2,
+      "valueText": "7170832.2",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2020-Q1",
+      "value": 7278072.7,
+      "valueText": "7278072.7",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2020-Q2",
+      "value": 7251093.3,
+      "valueText": "7251093.3",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2020-Q3",
+      "value": 7469567.8,
+      "valueText": "7469567.8",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2020-Q4",
+      "value": 7848932.2,
+      "valueText": "7848932.2",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2021-Q1",
+      "value": 8302316.7,
+      "valueText": "8302316.7",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2021-Q2",
+      "value": 8726039.9,
+      "valueText": "8726039.9",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2021-Q3",
+      "value": 9325799.3,
+      "valueText": "9325799.3",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2021-Q4",
+      "value": 9914222.9,
+      "valueText": "9914222.9",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2022-Q1",
+      "value": 10094067.8,
+      "valueText": "10094067.8",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2022-Q2",
+      "value": 10028664,
+      "valueText": "10028664",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2022-Q3",
+      "value": 9729975,
+      "valueText": "9729975",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2022-Q4",
+      "value": 9773269.9,
+      "valueText": "9773269.9",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2023-Q1",
+      "value": 9803423.7,
+      "valueText": "9803423.7",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2023-Q2",
+      "value": 10101574,
+      "valueText": "10101574",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2023-Q3",
+      "value": 10252714.8,
+      "valueText": "10252714.8",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2023-Q4",
+      "value": 10563872.7,
+      "valueText": "10563872.7",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2024-Q1",
+      "value": 10736105.4,
+      "valueText": "10736105.4",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2024-Q2",
+      "value": 11000332.3,
+      "valueText": "11000332.3",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2024-Q3",
+      "value": 11053366,
+      "valueText": "11053366",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2024-Q4",
+      "value": 11319469.1,
+      "valueText": "11319469.1",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2025-Q1",
+      "value": 11409357.9,
+      "valueText": "11409357.9",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2025-Q2",
+      "value": 11696684.6,
+      "valueText": "11696684.6",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2025-Q3",
+      "value": 11977937.5,
+      "valueText": "11977937.5",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2025-Q4",
+      "value": 12509335.6,
+      "valueText": "12509335.6",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2026-Q1",
+      "value": 12791287.8,
+      "valueText": "12791287.8",
+      "status": "r: revised",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2026-Q2",
+      "value": 12552493.7,
+      "valueText": "12552493.7",
+      "status": "r: revised",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    },
+    {
+      "period": "2026-Q3",
+      "value": 12155538.6,
+      "valueText": "12155538.6",
+      "status": "p: preliminary figure or series subject to revision",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "AUD: Australian Dollars",
+        "UNIT_MULT": "6: Millions"
+      }
+    }
+  ]
+}
