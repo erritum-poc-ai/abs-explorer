@@ -12,7 +12,12 @@ const sort = page.getByLabel('Sort statistics', { exact: true });
 const previous = page.getByRole('button', { name: 'Previous page', exact: true });
 const next = page.getByRole('button', { name: 'Next page', exact: true });
 const cards = page.getByRole('button', { name: /^Open / });
-const firstPage = await cards.first().getAttribute('aria-label');
+const cardOrder = () =>
+  cards.evaluateAll((items) => items.map((item) => item.getAttribute('aria-label')));
+const initialOrder = await cardOrder();
+if ((await sort.inputValue()) !== 'period-newest')
+  throw new Error('Expected the home catalogue to default to Latest data period first');
+const firstPage = initialOrder[0];
 if (!(await previous.isDisabled()) || (await cards.count()) !== 6)
   throw new Error('Expected a bounded first page with Previous disabled');
 await next.click();
@@ -28,11 +33,20 @@ if (laterCard === firstPage) throw new Error('Next page repeated the first card'
 await cards.first().click();
 await page.getByRole('button', { name: /Back to discover/ }).click();
 await page.getByText(/^Page 2 of/).waitFor();
-await sort.selectOption('name-desc');
+if (
+  (await sort.inputValue()) !== 'period-newest' ||
+  (await cards.first().getAttribute('aria-label')) !== laterCard
+)
+  throw new Error('Returning to the catalogue did not preserve sort and page');
+await sort.selectOption('name-asc');
 await page.getByText(/^Page 1 of/).waitFor();
-if ((await cards.first().getAttribute('aria-label')) === firstPage)
+const ascending = await cards.first().getAttribute('aria-label');
+await sort.selectOption('name-desc');
+if ((await cards.first().getAttribute('aria-label')) === ascending)
   throw new Error('Reversing name order did not change the first result');
 await sort.selectOption({ label: 'Latest data period first' });
+if (JSON.stringify(await cardOrder()) !== JSON.stringify(initialOrder))
+  throw new Error('The initial catalogue order did not match Latest data period first');
 const newest = await cards.first().getAttribute('aria-label');
 await sort.selectOption({ label: 'Oldest data period first' });
 if ((await cards.first().getAttribute('aria-label')) === newest)

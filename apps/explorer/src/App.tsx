@@ -150,7 +150,7 @@ export default function App() {
   const [detail, setDetail] = useState(initial.detail);
   const [selectedId, setSelectedId] = useState(initial.id);
   const [query, setQuery] = useState('');
-  const [catalogueSort, setCatalogueSort] = useState<CatalogueSort>('name-asc');
+  const [catalogueSort, setCatalogueSort] = useState<CatalogueSort>('period-newest');
   const [cataloguePage, setCataloguePage] = useState(1);
   const [start, setStart] = useState(initial.start);
   const [end, setEnd] = useState(initial.end);
