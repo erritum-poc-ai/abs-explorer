@@ -13,10 +13,11 @@ const workflow = z.object({
   on: z
     .object({ schedule: z.array(z.object({ cron: z.string() })), workflow_dispatch: z.unknown() })
     .passthrough(),
+  permissions: z.record(z.string(), z.unknown()),
   jobs: z.object({
     propose: z.object({
       if: z.string(),
-      permissions: z.object({ contents: z.string(), 'pull-requests': z.string() }),
+      permissions: z.unknown().optional(),
       steps: z.array(step),
     }),
   }),
@@ -27,12 +28,12 @@ describe('dependency update automation configuration', () => {
     parse(readFileSync('.github/workflows/dependency-updates.yml', 'utf8')),
   );
   const job = config.jobs.propose;
-  it('runs weekly and permits manual execution only for main', () => {
+  it('runs daily or by dispatch only on main in the canonical repository', () => {
     expect(config.on.schedule).toEqual([{ cron: '23 4 * * *' }]);
-    expect(config.on).toHaveProperty('workflow_dispatch');
-    expect(config.on).not.toHaveProperty('pull_request');
-    expect(config.on).not.toHaveProperty('push');
-    expect(job.if).toBe("github.ref == 'refs/heads/main'");
+    expect(Object.keys(config.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
+    expect(job.if).toBe(
+      "github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main'",
+    );
   });
   it('updates only the lockfile without executing lifecycle scripts', () => {
     const update = job.steps.find((item) => item.name === 'Update lockfile within declared ranges');
@@ -44,8 +45,9 @@ describe('dependency update automation configuration', () => {
     expect(pr?.with?.base).toBe('main');
     expect(pr?.with).not.toHaveProperty('auto-merge');
   });
-  it('uses limited job-level write permissions and SHA-pinned actions', () => {
-    expect(job.permissions).toEqual({ contents: 'write', 'pull-requests': 'write' });
+  it('keeps GITHUB_TOKEN read-only and uses SHA-pinned actions', () => {
+    expect(config.permissions).toEqual({ contents: 'read' });
+    expect(job.permissions ?? config.permissions).toEqual({ contents: 'read' });
     for (const item of job.steps.filter((item) => item.uses))
       expect(item.uses).toMatch(/@[a-f0-9]{40}$/);
   });

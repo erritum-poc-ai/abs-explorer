@@ -14,12 +14,8 @@ concurrency:
 
 jobs:
   propose:
-    # Only run trusted default-branch workflow code with write permissions.
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,11 +29,19 @@ jobs:
           node-version-file: .nvmrc
       - name: Update lockfile within declared ranges
         run: pnpm update -r --include-workspace-root --lockfile-only --no-save --ignore-scripts --ignore-pnpmfile
+      - name: Mint GitHub App token for the update PR
+        id: pr_app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.AUTOMATED_PR_APP_CLIENT_ID }}
+          private-key: ${{ secrets.AUTOMATED_PR_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       # This fixed branch is reserved for the bot. Do not auto-approve or merge.
       - name: Propose dependency update PR
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
-          token: ${{ github.token }}
+          token: ${{ steps.pr_app.outputs.token }}
           branch: chore/13-automated-dependency-updates
           base: main
           add-paths: pnpm-lock.yaml
@@ -46,7 +50,7 @@ jobs:
           body: |
             This scheduled or manually triggered PR refreshes the pnpm lockfile within the existing manifest ranges. It does not upgrade pinned Expo packages or introduce major versions outside those ranges.
 
-            Review the dependency diff, advisories, Expo compatibility and test results before merging. GitHub may require a maintainer to approve workflow runs for PRs created by `GITHUB_TOKEN`. No auto-merge is enabled.
+            Review the dependency diff, advisories, Expo compatibility and test results before merging. No auto-merge is enabled.
 
   action_pin_proposals:
     if: github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main'

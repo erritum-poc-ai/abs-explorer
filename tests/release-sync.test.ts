@@ -360,12 +360,12 @@ it.each(['404', 'timeout', 'layout'])(
 it('keeps automatic writes on trusted main and limits the proposed files', async () => {
   const workflow = parse(await readFile('.github/workflows/abs-releases.yml', 'utf8'));
   expect(workflow.permissions).toEqual({ contents: 'read' });
-  expect(workflow.on).toHaveProperty('schedule');
-  expect(workflow.on).toHaveProperty('workflow_dispatch');
-  expect(workflow.on).not.toHaveProperty('pull_request');
+  expect(Object.keys(workflow.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
   const job = workflow.jobs.sync;
-  expect(job.if).toContain("github.ref == 'refs/heads/main'");
-  expect(job.permissions).toEqual({ contents: 'write', 'pull-requests': 'write' });
+  expect(job.if).toBe(
+    "github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main'",
+  );
+  expect(job.permissions ?? workflow.permissions).toEqual({ contents: 'read' });
   const report = job.steps.find(
     (step: { name?: string }) => step.name === 'Upload skipped release report',
   );
