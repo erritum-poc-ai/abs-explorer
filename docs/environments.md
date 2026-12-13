@@ -49,21 +49,33 @@ verified main build to private staging**. To pause automatic deploys, set
 ## Production (persistent, public, manual)
 
 `abs-explorer-prod` (`wrangler.production.json`) is public — no Access policy.
-Deploy it manually: **Actions → Production deployment → Run workflow**. The one
-automatic exception is expedited release: a pull request the owner labels
-`expedite-prod` deploys to production when it merges, after the workflow's own
-test and build steps. Required PR checks are never skipped; the label only
-removes the separate manual trigger. Before first use, the owner must create
-the production Worker token (Worker-scoped Editor on `abs-explorer-prod` once
-it exists; account-level Workers edit for the first deploy) and store it as
-`CLOUDFLARE_API_TOKEN` plus `CLOUDFLARE_ACCOUNT_ID` in the GitHub `production`
-environment. Consider requiring an environment approver on `production` for
-manual runs; the expedited label path is the audited exception (the labelled,
-merged PR and the workflow run are the record). Rollback: redeploy the last
-known-good `main` commit with the same workflow, or restore a retained staging
-archive with the existing rollback procedure.
+Deploy it manually: **Actions → Production deployment → Run workflow** on `main`
+(the GitHub `production` environment enforces a `main`-only branch policy).
+Manual runs first verify that `RELEASE_SHA` already passed a signed staging CI
+run (`tools/restore-staging-archive.mjs`), build with
+`EXPO_PUBLIC_APP_ENVIRONMENT=production`, verify and upload the CycloneDX file
+inventory (`production-files.cdx.json`) and archive (`production-web.tar.gz`),
+deploy, and run `tools/check-production-public.mjs` to confirm HTTP 200,
+configured security headers, and the exact deployed commit. The one automatic
+exception is expedited release: a pull request the owner labels `expedite-prod`
+deploys to production when it merges, after the workflow's own test, build,
+inventory, and public health checks. Required PR checks are never skipped; the
+label only removes the separate manual trigger.
 
-Credential rotation for staging remains in
-[credential-lifecycle.md](credential-lifecycle.md) (#84). Production and
-preview tokens expire too — record their dates in the same inventory when
-they are created.
+- **Public monitoring:** **Actions → Production monitor** (`.github/workflows/production-monitor.yml`) checks HTTP 200, security headers, chart modes, keyboard/stepper inspection, series switching, and the trade-balance table without using any staging Access credentials or secrets. Set repository variable `PRODUCTION_MONITOR_ENABLED=true` to opt in to the scheduled cadence.
+- **Rollback:** **Actions → Roll back production** (`.github/workflows/production-rollback.yml`) rolls `abs-explorer-prod` back to a verified Cloudflare Worker version UUID with explicit confirmation and a post-rollback public health check. Staging rollback remains in `.github/workflows/staging-rollback.yml` (see [staging.md](staging.md#operating-and-rollback)).
+
+## Operational ownership & incident response
+
+- **Incident, deployment, and credential owner:** `@erritum` responds to production incidents, failed staging auto-deploys, monitor failures, and credential rotation checkpoints across `preview`, `staging`, and `production`.
+- **Credential inventory & rotation:** tracked in [credential-lifecycle.md](credential-lifecycle.md) and [#84](https://github.com/erritum-poc-ai/test-t3-code-ai/issues/84). `PREVIEW_DEPLOY_TOKEN_EXPIRES_ON` (`2027-12-13`) and optional `PRODUCTION_DEPLOY_TOKEN_EXPIRES_ON` are evaluated alongside the staging tokens in `.github/workflows/credential-expiry.yml` without exposing secret values.
+
+## Web bundle budget and splitting evaluation
+
+CI enforces static web export budgets via `tools/check-bundle-budget.mjs` after every build:
+
+- **Raw web JS:** `<= 1,550,000` bytes (~1.51 MiB; current 12-series export is ~1.30 MiB / ~235 KiB gzipped)
+- **Gzipped web JS:** `<= 450,000` bytes
+- **Total static export (`apps/explorer/dist`):** `<= 1,650,000` bytes
+
+**Code/data-splitting evaluation:** Bundling the 12 static JSON snapshots directly keeps the single-bundle Cloudflare Assets export deterministic, offline-capable, and within ~235 KiB gzipped (~43 KiB raw per 3 quarterly series). Once the catalogue approaches ~25+ series or crosses the 1.55 MB raw / 450 KiB gzip budget, split historical snapshots into hashed static JSON files under `public/data/` fetched on demand by series detail and lazy-load `Chart` with `React.lazy`, preserving static Workers Assets deployment and `staging-file-sbom.mjs` file-hash verification.

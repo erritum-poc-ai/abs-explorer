@@ -113,6 +113,10 @@ jobs:
           else
             pnpm build
           fi
+      - name: Check web bundle budget
+        id: bundle_budget
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node tools/check-bundle-budget.mjs
       - name: Summarise tests and security checks
         if: always()
         env:
