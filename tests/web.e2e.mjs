@@ -64,10 +64,19 @@ await page.getByText('ANNUAL CHANGE', { exact: true }).waitFor();
 await page.getByText('Reading this data', { exact: true }).waitFor();
 await page.getByText(/values can be revised/).waitFor();
 await page
-  .getByLabel(/^Line chart\./)
+  .getByLabel(/^Combined chart\./)
   .locator('svg polyline')
   .first()
   .waitFor();
+await page
+  .getByLabel(/^Combined chart\./)
+  .locator('svg rect')
+  .first()
+  .waitFor();
+await page.getByRole('button', { name: 'Line chart', exact: true }).click();
+await page.getByLabel(/^Line chart\./).waitFor();
+await page.getByRole('button', { name: 'Combined chart', exact: true }).click();
+await page.getByLabel(/^Combined chart\./).waitFor();
 await page
   .getByRole('link', { name: /ABS release and definitions/ })
   .first()
@@ -195,7 +204,7 @@ await page
 await page.getByRole('button', { name: /Back to discover/ }).click();
 await page.getByLabel('Search statistics').fill('balance on goods');
 await page.getByRole('button', { name: 'Open Balance on goods', exact: true }).click();
-const tradeChart = page.getByLabel(/^Line chart\./);
+const tradeChart = page.getByLabel(/^Combined chart\./);
 await tradeChart.locator('svg polyline, svg circle').first().waitFor();
 await page.getByText(/vertical axis includes negative values/).waitFor();
 const tradeTicks = await tradeChart.locator('svg text').allTextContents();
