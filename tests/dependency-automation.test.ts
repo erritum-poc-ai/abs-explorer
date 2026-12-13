@@ -28,7 +28,7 @@ describe('dependency update automation configuration', () => {
   );
   const job = config.jobs.propose;
   it('runs weekly and permits manual execution only for main', () => {
-    expect(config.on.schedule).toEqual([{ cron: '23 4 * * 0' }]);
+    expect(config.on.schedule).toEqual([{ cron: '23 4 * * *' }]);
     expect(config.on).toHaveProperty('workflow_dispatch');
     expect(config.on).not.toHaveProperty('pull_request');
     expect(config.on).not.toHaveProperty('push');

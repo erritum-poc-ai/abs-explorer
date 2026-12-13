@@ -2,7 +2,7 @@ name: Dependency updates
 
 on:
   schedule:
-    - cron: '23 4 * * 0'
+    - cron: '23 4 * * *'
   workflow_dispatch:
 
 permissions:
