@@ -7,12 +7,15 @@ Three web environments, in promotion order. Native app releases are separate.
 Every same-repository pull request deploys a throwaway Worker named
 `abs-explorer-dev-<branch>` via **Branch preview** (`.github/workflows/preview.yml`).
 Fork PRs never receive Cloudflare credentials. The Worker is deleted when the PR
-closes (merged or not). Before enabling, the owner must:
+closes (merged or not). The preview token was configured on 2026-12-13 and
+expires on 2027-12-13 (tracked with the other credentials in
+[#84](https://github.com/erritum/test-t3-code-ai/issues/84)). Before enabling, the owner must:
 
 1. In Cloudflare, create an API token that can edit Workers Scripts on the
    account (previews create and delete Workers, so the staging Worker-scoped
    token cannot do this). Store it as `CLOUDFLARE_PREVIEW_API_TOKEN` in the
-   GitHub `preview` environment, with `CLOUDFLARE_ACCOUNT_ID` as its variable.
+   GitHub `preview` environment, with `CLOUDFLARE_ACCOUNT_ID` as a variable
+   there (a secret of the same name also works; the workflow checks both).
 2. Create one Cloudflare Access self-hosted application covering the preview
    Workers (for example the account `workers.dev` preview hostnames) with the
    tester policy, so previews are never public. The static export also sends
