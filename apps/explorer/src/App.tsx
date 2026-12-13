@@ -163,6 +163,7 @@ export default function App() {
   const [rangeError, setRangeError] = useState('');
   const [message, setMessage] = useState(initial.message);
   const [showTable, setShowTable] = useState(false);
+  const [chartMode, setChartMode] = useState<'line' | 'combined'>('combined');
   const { width } = useWindowDimensions();
   const compact = width < 760;
   const definition = seriesDefinitions.find((item) => item.id === selectedId)!;
@@ -230,6 +231,7 @@ export default function App() {
     setToYearText(to.slice(0, 4));
     setShowYearErrors(false);
     setShowTable(false);
+    setChartMode('combined');
     setMessage('');
     setRangeError('');
     navigateDetail(true, from, to, id);
@@ -647,10 +649,23 @@ export default function App() {
                 <Text accessibilityLiveRegion="polite" style={styles.rangeHelp}>
                   Showing: {start} to {end}
                 </Text>
+                <View style={styles.cataloguePager}>
+                  <Button
+                    label="Combined chart"
+                    secondary={chartMode !== 'combined'}
+                    onPress={() => setChartMode('combined')}
+                  />
+                  <Button
+                    label="Line chart"
+                    secondary={chartMode !== 'line'}
+                    onPress={() => setChartMode('line')}
+                  />
+                </View>
                 <Chart
                   observations={filtered}
                   frequency={definition.frequency}
                   unit={definition.unit}
+                  mode={chartMode}
                 />
                 <Text style={styles.chartCaption}>
                   Source: Australian Bureau of Statistics, dataflow {snapshot.dataflow}. Lines do

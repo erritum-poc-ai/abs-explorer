@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import {
   chartHeight,
   chartModel,
   chartWidth,
+  combinedChartModel,
   displayHeight,
   periodLabelY,
   plotLeft,
@@ -14,7 +15,9 @@ import { colours } from './tokens';
 
 export function Chart(props: ChartProps) {
   const [width, setWidth] = useState(0);
-  const chart = chartModel(props);
+  const [selected, setSelected] = useState<string | null>(null);
+  const combined = props.mode === 'combined' ? combinedChartModel(props) : null;
+  const chart = combined ?? chartModel(props);
   if (!chart) return <Text>No observations in this range.</Text>;
 
   const scale = Math.min(width / chartWidth, displayHeight / chartHeight);
@@ -62,6 +65,33 @@ export function Chart(props: ChartProps) {
               </Text>
             </React.Fragment>
           ))}
+          {combined && (
+            <>
+              <View
+                style={{
+                  position: 'absolute',
+                  left: plotLeft * scale,
+                  top: combined.zeroY * scale,
+                  width: (plotRight - plotLeft) * scale,
+                  height: 1,
+                  backgroundColor: colours.muted,
+                }}
+              />
+              {combined.bars.map((bar) => (
+                <View
+                  key={bar.period}
+                  style={{
+                    position: 'absolute',
+                    left: (bar.x - bar.width / 2) * scale,
+                    top: bar.y * scale,
+                    width: Math.max(bar.width * scale, 1),
+                    height: Math.max(bar.height * scale, 1),
+                    backgroundColor: colours.bar,
+                  }}
+                />
+              ))}
+            </>
+          )}
           {chart.segments.flatMap((segment) =>
             segment.map((point, index) => {
               const previous = segment[index - 1];
@@ -99,6 +129,38 @@ export function Chart(props: ChartProps) {
                 />
               );
             }),
+          )}
+          {combined?.points.map((point) => (
+            <Pressable
+              key={point.period}
+              accessibilityLabel={`${point.period}: ${point.value} ${props.unit}${point.percent === undefined ? '' : `, change ${point.percent.toFixed(1)} per cent`}`}
+              onPress={() => setSelected(point.period)}
+              style={{
+                position: 'absolute',
+                left: point.x * scale - 10,
+                top: point.y * scale - 10,
+                width: 20,
+                height: 20,
+              }}
+            />
+          ))}
+          {combined && selected && (
+            <Text
+              style={{
+                position: 'absolute',
+                left: plotLeft * scale,
+                top: 4,
+                color: colours.ink,
+                fontSize,
+                fontWeight: '700',
+                backgroundColor: colours.surface,
+              }}
+            >
+              {(() => {
+                const point = combined.points.find((item) => item.period === selected)!;
+                return `${point.period}: ${point.value} ${props.unit}${point.percent === undefined ? '' : ` (${point.percent > 0 ? '+' : ''}${point.percent.toFixed(1)}%)`}`;
+              })()}
+            </Text>
           )}
           <View
             style={{

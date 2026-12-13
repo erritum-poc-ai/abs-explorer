@@ -8,6 +8,7 @@ export const colours = {
   accent: '#d5efdf',
   border: '#d9e3dd',
   pale: '#edf4ef',
+  bar: '#d9b380',
   amber: '#805d20',
   warning: '#fff5dd',
 };
