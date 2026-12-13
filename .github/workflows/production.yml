@@ -32,6 +32,10 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Verify and build the web export
+        env:
+          EXPO_PUBLIC_APP_COMMIT: ${{ github.sha }}
+          EXPO_PUBLIC_APP_BRANCH: main
+          EXPO_PUBLIC_APP_ENVIRONMENT: production
         run: |
           pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
           pnpm test

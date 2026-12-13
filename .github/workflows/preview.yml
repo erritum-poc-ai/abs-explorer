@@ -51,6 +51,10 @@ jobs:
           node-version-file: .nvmrc
       - name: Build the web export
         if: github.event.action != 'closed' && steps.config.outputs.configured == 'true'
+        env:
+          EXPO_PUBLIC_APP_COMMIT: ${{ github.event.pull_request.head.sha }}
+          EXPO_PUBLIC_APP_BRANCH: ${{ github.head_ref }}
+          EXPO_PUBLIC_APP_ENVIRONMENT: preview
         run: |
           pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
           pnpm build

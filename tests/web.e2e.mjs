@@ -7,6 +7,17 @@ const browser = await chromium.launch({
 const page = await browser.newPage();
 const baseUrl = process.env.E2E_BASE_URL || 'http://localhost:8081';
 await page.goto(baseUrl, { waitUntil: 'networkidle', timeout: 120000 });
+const expectedCommit = process.env.EXPECTED_APP_COMMIT;
+await page
+  .getByText(
+    expectedCommit
+      ? new RegExp(`Build ${expectedCommit.slice(0, 7)}`)
+      : 'Build development · development',
+    {
+      exact: !expectedCommit,
+    },
+  )
+  .waitFor();
 const search = page.getByLabel('Search statistics');
 const sort = page.getByLabel('Sort statistics', { exact: true });
 const previous = page.getByRole('button', { name: 'Previous page', exact: true });

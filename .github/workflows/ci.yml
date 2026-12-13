@@ -100,6 +100,9 @@ jobs:
         id: build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
+          EXPO_PUBLIC_APP_COMMIT: ${{ github.sha }}
+          EXPO_PUBLIC_APP_BRANCH: ${{ github.head_ref || github.ref_name }}
+          EXPO_PUBLIC_APP_ENVIRONMENT: ${{ github.ref == 'refs/heads/main' && 'staging' || 'ci' }}
           STAGING_EXPORT: >-
             ${{ github.repository == 'erritum/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
                 ((github.event_name == 'workflow_dispatch' && inputs.deploy_staging) ||
