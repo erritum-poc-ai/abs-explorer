@@ -8,6 +8,7 @@ const manifest = JSON.stringify(
     dependencies: { expo: '58.1.2' },
     devDependencies: {
       'eslint-plugin-security': '4.2.1',
+      parse5: '8.0.0',
       prettier: '3.10.2',
       secretlint: '14.1.0',
       yaml: '2.9.1',
@@ -46,4 +47,13 @@ it('creates a review-only lockfile patch without installing or running new depen
   );
   expect(proposal.run).toContain('git diff -- package.json pnpm-lock.yaml');
   expect(JSON.stringify(job.steps)).not.toMatch(/git push|create-pull-request/);
+});
+
+it('keeps the intentionally failing notification drill away from tokens and updates', () => {
+  const config = parse(readFileSync('.github/workflows/dependency-updates.yml', 'utf8'));
+  expect(config.on.workflow_dispatch.inputs.test_alert.default).toBe(false);
+  const drill = config.jobs.alert_test;
+  expect(drill.if).toContain('inputs.test_alert');
+  expect(drill).not.toHaveProperty('environment');
+  expect(JSON.stringify(drill)).not.toContain('secrets.');
 });

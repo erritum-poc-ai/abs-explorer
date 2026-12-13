@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '23 4 * * *'
   workflow_dispatch:
+    inputs:
+      test_alert:
+        description: Fail this run deliberately to test GitHub failure notifications (no credentials)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,7 +19,9 @@ concurrency:
 
 jobs:
   propose:
-    if: github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
+      !(github.event_name == 'workflow_dispatch' && inputs.test_alert)
     environment: automated-pr-publisher
     runs-on: ubuntu-latest
     steps:
@@ -54,7 +61,9 @@ jobs:
             Review the dependency diff, advisories, Expo compatibility and test results before merging. No auto-merge is enabled.
 
   action_pin_proposals:
-    if: github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
+      !(github.event_name == 'workflow_dispatch' && inputs.test_alert)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -89,7 +98,9 @@ jobs:
 
   root_tooling_proposals:
     name: Propose updates to pinned root tooling
-    if: github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
+      !(github.event_name == 'workflow_dispatch' && inputs.test_alert)
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -120,3 +131,16 @@ jobs:
           path: ${{ runner.temp }}/root-tooling-proposal.patch
           if-no-files-found: error
           retention-days: 14
+
+  alert_test:
+    name: Intentional notification drill
+    if: >-
+      github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' && inputs.test_alert
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Generate a labeled failure without running updates or minting tokens
+        run: |
+          echo 'Intentional dependency update notification drill.' >&2
+          exit 1

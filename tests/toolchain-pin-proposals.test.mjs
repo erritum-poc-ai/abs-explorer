@@ -51,11 +51,18 @@ it('coordinates current major pins without changing the local Node compatibility
   expect(JSON.parse(updated['package.json']).packageManager).toBe(`pnpm@${pnpm}`);
   expect(updated[ci]).toContain(`version: ${pnpm}`);
   expect(updated['.github/workflows/staging-monitor.yml']).toContain(`version: ${pnpm}`);
+  expect(updated['.github/workflows/production.yml']).toContain(`version: ${pnpm}`);
+  expect(updated['.github/workflows/production-monitor.yml']).toContain(`version: ${pnpm}`);
   expect(updated['.github/workflows/dependency-updates.yml']).toContain(`version: ${pnpm}`);
   expect(updated[ci]).toContain(`wranglerVersion: '${wrangler}'`);
   expect(updated['.github/workflows/staging-rollback.yml']).toContain(
     `wranglerVersion: '${wrangler}'`,
   );
+  expect(updated['.github/workflows/production-rollback.yml']).toContain(
+    `wranglerVersion: '${wrangler}'`,
+  );
+  expect(updated['.github/workflows/preview.yml']).toContain(`wrangler@${wrangler} deploy`);
+  expect(updated['.github/workflows/production.yml']).toContain(`wrangler@${wrangler} deploy`);
   expect(updated[ci]).toContain(`/download/v${syft}/syft_${syft}_linux_amd64.tar.gz`);
   expect(updated[ci]).toContain(checksum);
 });

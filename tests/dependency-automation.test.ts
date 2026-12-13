@@ -31,9 +31,10 @@ describe('dependency update automation configuration', () => {
   it('runs daily or by dispatch only on main in the canonical repository', () => {
     expect(config.on.schedule).toEqual([{ cron: '23 4 * * *' }]);
     expect(Object.keys(config.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
-    expect(job.if).toBe(
+    expect(job.if).toContain(
       "github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main'",
     );
+    expect(job.if).toContain("!(github.event_name == 'workflow_dispatch' && inputs.test_alert)");
   });
   it('updates only the lockfile without executing lifecycle scripts', () => {
     const update = job.steps.find((item) => item.name === 'Update lockfile within declared ranges');

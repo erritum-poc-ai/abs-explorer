@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { selectRelease } from './refresh-action-pins.mjs';
 
 // These are exact development-tool pins, not runtime or Expo compatibility pins.
-export const tooling = ['eslint-plugin-security', 'prettier', 'secretlint', 'yaml'];
+export const tooling = ['eslint-plugin-security', 'parse5', 'prettier', 'secretlint', 'yaml'];
 const exactVersion = /^\d+\.\d+\.\d+$/;
 
 export function proposeTooling(manifest, versionsByPackage) {

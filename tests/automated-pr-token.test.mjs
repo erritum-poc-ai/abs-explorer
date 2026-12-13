@@ -48,7 +48,7 @@ it('attaches the publisher environment only to canonical main PR jobs', () => {
     'dependency-updates.yml:propose',
   ]);
   for (const { key, job } of publishers) {
-    expect(job.if, key).toBe(
+    expect(job.if, key).toContain(
       "github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main'",
     );
   }
