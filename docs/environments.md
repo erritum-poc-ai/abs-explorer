@@ -16,6 +16,10 @@ expires on 2027-12-13 (tracked with the other credentials in
    token cannot do this). Store it as `CLOUDFLARE_PREVIEW_API_TOKEN` in the
    GitHub `preview` environment, with `CLOUDFLARE_ACCOUNT_ID` as a variable
    there (a secret of the same name also works; the workflow checks both).
+The Access application for previews was configured on 2026-12-13. Signed-out
+requests to preview hostnames are expected to redirect to Access rather than
+return the site; production has an exact-hostname Bypass application so it
+remains public. The first production deployment was verified on 2026-12-13.
 2. Create one Cloudflare Access self-hosted application covering the preview
    Workers (for example the account `workers.dev` preview hostnames) with the
    tester policy, so previews are never public. The static export also sends
