@@ -3,6 +3,7 @@
 Explore a small selection of Australian Bureau of Statistics (ABS) time series. Search for a statistic, view its source and coverage, and see how it changes over time.
 
 > **Prototype:** This is an independent project. It is not affiliated with or endorsed by the ABS, and its catalogue does not cover all ABS statistics.
+> **Note:** This was forked from the original repo
 
 ## What you can explore
 
