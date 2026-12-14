@@ -34,6 +34,7 @@ import {
   type CatalogueSort,
 } from './catalogue-results';
 import { buildLabel, commitUrl, deployedCommit } from './build-info';
+import { downloadCsv } from './csv-download';
 import { latestObservation, movementSummary } from './series-summary';
 import { Chart } from './Chart';
 import { chartAxisDescription } from './chart-model';
@@ -277,15 +278,10 @@ export default function App() {
 
   function download() {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-    const blob = new Blob([observationsCsv(snapshot, filtered, definition.unit)], {
-      type: 'text/csv;charset=utf-8',
-    });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `abs-${definition.id === '1.10001.10.50.Q' ? 'cpi' : definition.id}-observations.csv`;
-    anchor.click();
-    URL.revokeObjectURL(url);
+    downloadCsv(
+      observationsCsv(snapshot, filtered, definition.unit),
+      `abs-${definition.id === '1.10001.10.50.Q' ? 'cpi' : definition.id}-observations.csv`,
+    );
   }
 
   async function copyLink() {
