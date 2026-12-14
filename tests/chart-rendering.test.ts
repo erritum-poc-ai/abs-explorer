@@ -6,6 +6,7 @@ import {
   periodChanges,
   plotLeft,
   plotRight,
+  tickLabels,
 } from '../apps/explorer/src/chart-model';
 import type { Observation } from '../packages/core/src/domain';
 
@@ -87,6 +88,24 @@ it('derives period changes only inside unbroken segments and builds dual-axis ba
   expect(falling?.bars.map(({ percent }) => percent)).toEqual([50, -50]);
   expect(falling?.bars[0].y).toBeLessThan(falling!.zeroY);
   expect(falling?.bars[1].y).toBe(falling!.zeroY);
+});
+
+it('labels level ticks with distinct, accurate precision for small and large ranges', () => {
+  const labels = (values: number[]) =>
+    chartModel({
+      observations: values.map((value, index) => point(`2026-0${index + 1}`, value)),
+      frequency: 'monthly',
+      unit: 'per cent',
+    })!.ticks.map(({ label }) => label);
+  expect(labels([100, 200])).toEqual(['0', '105', '210']);
+  const small = labels([0.2, 0.3]);
+  expect(new Set(small).size).toBe(3);
+  expect(small[0]).toBe('0.00');
+  expect(small[2]).toBe('1.05');
+  const negative = labels([-0.4, 0.2]);
+  expect(new Set(negative).size).toBe(3);
+  expect(negative[0]).toBe('-0.42');
+  expect(tickLabels([-0.0001, 0.5, 1])).toEqual(['0.0', '0.5', '1.0']);
 });
 
 it('preserves empty and single-value charts', () => {

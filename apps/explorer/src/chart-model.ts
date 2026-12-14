@@ -86,6 +86,29 @@ export function chartAxisDescription(observations: Observation[]): string {
     : 'vertical axis starts at zero';
 }
 
+/**
+ * Label evenly spaced ticks with the fewest decimals (up to 6) that keep labels distinct and
+ * within 5% of the tick spacing of their true value, so small ranges stay readable and accurate.
+ */
+export function tickLabels(values: readonly number[]): string[] {
+  const step = values.length > 1 ? Math.abs(values[1] - values[0]) : 0;
+  const format = (decimals: number) =>
+    values.map((value) => {
+      const label = value.toFixed(decimals);
+      // Avoid "-0" or "-0.0" for values that round to zero.
+      return Number(label) === 0 ? (0).toFixed(decimals) : label;
+    });
+  for (let decimals = 0; decimals < 6; decimals++) {
+    const labels = format(decimals);
+    const distinct = new Set(labels).size === labels.length;
+    const accurate = values.every(
+      (value, index) => Math.abs(Number(labels[index]) - value) <= step * 0.05,
+    );
+    if (distinct && accurate) return labels;
+  }
+  return format(6);
+}
+
 export function chartModel({ observations, frequency, unit }: ChartProps) {
   const values = observations.flatMap(({ value }) => (value === null ? [] : [value]));
   if (!values.length) return null;
@@ -98,14 +121,13 @@ export function chartModel({ observations, frequency, unit }: ChartProps) {
   const maximum = Math.max(...values, 1) * 1.05;
   const range = maximum - minimum;
   const y = (value: number) => 230 - ((value - minimum) / range) * 200;
+  const tickValues = [0, 0.5, 1].map((fraction) => minimum + range * fraction);
+  const labels = tickLabels(tickValues);
   return {
     start,
     end,
     label: `Line chart. ${start} to ${end}. ${unit}. The full observations are available in the table below.`,
-    ticks: [0, 0.5, 1].map((fraction) => {
-      const value = minimum + range * fraction;
-      return { y: y(value), label: value.toFixed(0) };
-    }),
+    ticks: tickValues.map((value, index) => ({ y: y(value), label: labels[index] })),
     segments: chartSegments(observations, frequency).map((segment) =>
       segment.map(({ period, value }) => ({
         period,
