@@ -31,18 +31,19 @@ it('fails if any expiry is at risk and never prints variable values', () => {
   expect(summary).not.toContain('unexpected-input');
 });
 
-it('validates preview and production expiry metadata when configured without failing when unset', () => {
-  const stagingOnly = checkCredentialExpiries(
+it('requires expiry or rotation dates for every active non-auto-rotated secret and never prints values', () => {
+  const missing = checkCredentialExpiries(
     {
       STAGING_DEPLOY_TOKEN_EXPIRES_ON: '2027-03-12',
       STAGING_ACCESS_TOKEN_EXPIRES_ON: '2027-03-12',
     },
     now,
   );
-  expect(stagingOnly.ok).toBe(true);
-  expect(stagingOnly.summary).toContain('Cloudflare preview deploy | Not recorded');
-  expect(stagingOnly.summary).toContain('Cloudflare production deploy | Not recorded');
-  expect(stagingOnly.summary).toContain('GitHub security alerts PAT | Not recorded');
+  expect(missing.ok).toBe(false);
+  expect(missing.summary).toContain('Cloudflare preview deploy | Missing expiry metadata');
+  expect(missing.summary).toContain('Cloudflare production deploy | Missing expiry metadata');
+  expect(missing.summary).toContain('GitHub security alerts PAT | Missing expiry metadata');
+  expect(missing.summary).toContain('GitHub App PR signing key | Missing expiry metadata');
 
   const previewExpiring = checkCredentialExpiries(
     {
@@ -50,7 +51,8 @@ it('validates preview and production expiry metadata when configured without fai
       STAGING_ACCESS_TOKEN_EXPIRES_ON: '2027-03-12',
       PREVIEW_DEPLOY_TOKEN_EXPIRES_ON: '2026-12-20',
       PRODUCTION_DEPLOY_TOKEN_EXPIRES_ON: '2027-12-13',
-      SECURITY_ALERTS_TOKEN_EXPIRES_ON: '2027-03-12',
+      SECURITY_ALERTS_TOKEN_EXPIRES_ON: '2027-01-13',
+      AUTOMATED_PR_APP_KEY_ROTATE_BY: '2027-12-13',
     },
     now,
   );
@@ -62,9 +64,11 @@ it('validates preview and production expiry metadata when configured without fai
     'Cloudflare production deploy | Outside rotation window',
   );
   expect(previewExpiring.summary).toContain('GitHub security alerts PAT | Outside rotation window');
+  expect(previewExpiring.summary).toContain('GitHub App PR signing key | Outside rotation window');
   expect(previewExpiring.summary).not.toContain('2026-12-20');
   expect(previewExpiring.summary).not.toContain('2027-12-13');
   expect(previewExpiring.summary).not.toContain('2027-03-12');
+  expect(previewExpiring.summary).not.toContain('2027-01-13');
 });
 
 it('keeps the scheduled check opt-in, read-only and outside secret-bearing environments', () => {
