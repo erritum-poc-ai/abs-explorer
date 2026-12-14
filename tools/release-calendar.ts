@@ -122,8 +122,7 @@ export async function fetchCalendarPage(
   const response = await fetcher(url, {
     headers: {
       Accept: 'text/html',
-      'User-Agent':
-        'ABS-Statistics-Explorer/0.1 (+https://github.com/erritum-poc-ai/test-t3-code-ai)',
+      'User-Agent': 'ABS-Statistics-Explorer/0.1 (+https://github.com/erritum-poc-ai/abs-explorer)',
     },
     redirect: 'error',
     signal: AbortSignal.timeout(30_000),

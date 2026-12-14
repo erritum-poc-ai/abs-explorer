@@ -22,10 +22,9 @@ const sha = /^[a-f0-9]{40}$/;
 const positiveInteger = /^[1-9]\d*$/;
 // Conservative freeze taken before transferring the repository; never extend to post-transfer runs.
 const legacyCutoff = Date.parse('2026-12-13T06:20:06Z');
-// Set to Date.parse('<UTC freeze>') in a follow-up PR once the rename has happened. The freeze
-// must be taken BEFORE the rename; runs created after it and before the rename are rejected by
-// both the transferred and renamed checks. While null, the renamed signer is disabled.
-const defaultRenameCutoff = null;
+// Recorded immediately before the GitHub rename completed; runs created after this freeze and
+// before the rename are rejected by both the transferred and renamed checks.
+const defaultRenameCutoff = Date.parse('2026-12-14T03:06:49Z');
 const signers = ['legacy', 'transferred', 'renamed'];
 const signerRepos = {
   legacy: legacySignerRepo,
@@ -66,14 +65,17 @@ export function validateSignerRun(createdAt, signer, { renameCutoff = defaultRen
   }
 }
 
-export function verificationArgs(archive, digest, signer = 'transferred', options = {}) {
+export function verificationArgs(archive, digest, signer = 'transferred') {
   if (!signers.includes(signer)) throw new Error('Invalid signer identity.');
-  // After the transfer, GitHub no longer finds legacy attestations under the new repository, so
-  // legacy lookup uses the original owner; hasPinnedSource then pins the immutable numeric IDs.
+  // Each period's attestation lookup uses the repository name in force when it was signed.
+  // Verified live the first time through this rename: --repo erritum-poc-ai/test-t3-code-ai
+  // continues to find the pre-rename attestations after the repo becomes abs-explorer, so the
+  // transferred lookup must NOT follow activeRepository. Only the renamed signer uses the new
+  // name. Legacy uses --owner because its repo is no longer reachable under that owner.
   const lookup =
     signer === 'legacy'
       ? ['--owner', legacyOwner]
-      : ['--repo', signer === 'renamed' ? renamedRepo : activeRepository(options)];
+      : ['--repo', signer === 'renamed' ? renamedRepo : repo];
   const signerRepo = signerRepos[signer];
   return [
     'attestation',
@@ -108,8 +110,8 @@ export function hasPinnedSource(results) {
 
 // `gh` rejects --cert-identity together with --signer-workflow, so the exact SAN check runs as a
 // second verification with the workflow flag swapped for the full workflow URI at refs/heads/main.
-export function certIdentityArgs(archive, digest, signer = 'transferred', options = {}) {
-  const args = verificationArgs(archive, digest, signer, options);
+export function certIdentityArgs(archive, digest, signer = 'transferred') {
+  const args = verificationArgs(archive, digest, signer);
   const at = args.indexOf('--signer-workflow');
   args.splice(at, 2, '--cert-identity', `https://github.com/${args[at + 1]}@refs/heads/main`);
   return args;
@@ -224,15 +226,15 @@ export function restore(
   ]);
   const archive = join(output, 'staging-web.tar.gz');
   const inventory = JSON.parse(readFileSync(join(output, 'staging-files.cdx.json'), 'utf8'));
-  const verify = verificationArgs(archive, run.headSha, signer, options);
+  const verify = verificationArgs(archive, run.headSha, signer);
   const verifyJson = (base, extra = []) =>
     JSON.parse(exec('gh', [...base, ...extra, '--format', 'json']));
   const bom = ['--predicate-type', 'https://cyclonedx.org/bom'];
   // Both signer checks must pass for both predicates: workflow path, then exact certificate SAN.
   const provenance = verifyJson(verify);
-  const provenanceExact = verifyJson(certIdentityArgs(archive, run.headSha, signer, options));
+  const provenanceExact = verifyJson(certIdentityArgs(archive, run.headSha, signer));
   const signed = verifyJson(verify, bom);
-  const signedExact = verifyJson(certIdentityArgs(archive, run.headSha, signer, options), bom);
+  const signedExact = verifyJson(certIdentityArgs(archive, run.headSha, signer), bom);
   const verified = [provenance, provenanceExact, signed, signedExact];
   if (!verified.every((r) => hasPinnedInvocation(r, runId, attempt, signer)))
     throw new Error('Attestation invocation does not match the selected run and attempt.');
