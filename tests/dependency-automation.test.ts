@@ -36,13 +36,18 @@ describe('dependency update automation configuration', () => {
     );
     expect(job.if).toContain("!(github.event_name == 'workflow_dispatch' && inputs.test_alert)");
   });
-  it('updates only the lockfile without executing lifecycle scripts', () => {
-    const update = job.steps.find((item) => item.name === 'Update lockfile within declared ranges');
-    expect(update?.run).toContain('--lockfile-only --no-save --ignore-scripts --ignore-pnpmfile');
-    expect(update?.run).not.toContain('--latest');
+  it('updates manifests and lockfile to latest versions without executing lifecycle scripts', () => {
+    const update = job.steps.find(
+      (item) => item.name === 'Update dependencies, Expo packages, and lockfile',
+    );
+    expect(update?.run).toContain('--latest --lockfile-only --ignore-scripts --ignore-pnpmfile');
+    expect(update?.run).not.toContain('--no-save');
     const pr = job.steps.find((item) => item.name === 'Propose dependency update PR');
     expect(pr?.with?.branch).toBe('chore/13-automated-dependency-updates');
-    expect(pr?.with?.['add-paths']).toBe('pnpm-lock.yaml');
+    const addPaths = String(pr?.with?.['add-paths'] ?? '')
+      .trim()
+      .split(/\s+/);
+    expect(addPaths).toEqual(['package.json', 'apps/explorer/package.json', 'pnpm-lock.yaml']);
     expect(pr?.with?.base).toBe('main');
     expect(pr?.with).not.toHaveProperty('auto-merge');
   });
