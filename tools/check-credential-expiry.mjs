@@ -27,9 +27,10 @@ export function checkCredentialExpiries(env, now = Date.now()) {
   const monitoring = expiryStatus(env.STAGING_ACCESS_TOKEN_EXPIRES_ON, now);
   const preview = optionalExpiryStatus(env.PREVIEW_DEPLOY_TOKEN_EXPIRES_ON, now);
   const production = optionalExpiryStatus(env.PRODUCTION_DEPLOY_TOKEN_EXPIRES_ON, now);
+  const securityAlerts = optionalExpiryStatus(env.SECURITY_ALERTS_TOKEN_EXPIRES_ON, now);
 
   const requiredOk = [deployment, monitoring].every((value) => value === 'Outside rotation window');
-  const optionalOk = [preview, production].every(
+  const optionalOk = [preview, production, securityAlerts].every(
     (value) => value === 'Not recorded' || value === 'Outside rotation window',
   );
   const ok = requiredOk && optionalOk;
@@ -43,6 +44,7 @@ export function checkCredentialExpiries(env, now = Date.now()) {
     `| Cloudflare Access monitor | ${monitoring} |`,
     `| Cloudflare preview deploy | ${preview} |`,
     `| Cloudflare production deploy | ${production} |`,
+    `| GitHub security alerts PAT | ${securityAlerts} |`,
     '',
     'This checks recorded expiry metadata, not whether credentials are valid or rotated.',
   ].join('\n');
