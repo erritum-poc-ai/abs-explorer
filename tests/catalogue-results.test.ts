@@ -122,6 +122,20 @@ describe('catalogue pages', () => {
     ]);
   });
 
+  it('matches every query word across fields, in any order and case', () => {
+    const ends = new Map();
+    const definitions = [
+      { ...item('u', 'Unemployment rate', 'jobs labour'), frequency: 'monthly' as const },
+      { ...item('g', 'Gross domestic product', 'output'), frequency: 'quarterly' as const },
+    ];
+    const search = (query: string) =>
+      ids(catalogueResults(definitions, query, 'name-asc', ends, 1));
+    expect(search('unemployment monthly')).toEqual(['u']);
+    expect(search('  MONTHLY   Labour ')).toEqual(['u']);
+    expect(search('unemployment quarterly')).toEqual([]);
+    expect(search('   ')).toEqual(['g', 'u']);
+  });
+
   it('handles empty searches and exact page-size boundaries', () => {
     const ends = new Map();
     expect(catalogueResults(many, 'no matches here', 'name-asc', ends, 2)).toEqual({

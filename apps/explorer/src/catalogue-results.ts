@@ -42,12 +42,13 @@ export function catalogueResults(
   periodEnds: ReadonlyMap<string, number>,
   requestedPage: number,
 ) {
-  const term = query.trim().toLowerCase();
-  const results = definitions.filter((item) =>
-    `${item.title} ${item.subtitle} ${item.topic} ${item.keywords} ${item.frequency} ${item.unit}`
-      .toLowerCase()
-      .includes(term),
-  );
+  // Every word must appear somewhere in the searchable fields, in any order.
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const results = definitions.filter((item) => {
+    const text =
+      `${item.title} ${item.subtitle} ${item.topic} ${item.keywords} ${item.frequency} ${item.unit}`.toLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
   results.sort((a, b) => {
     if (sort === 'name-asc') return compareName(a, b);
     if (sort === 'name-desc') return compareName(b, a);
