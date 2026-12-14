@@ -310,10 +310,12 @@ it.each([
   }
 });
 
-it('restores with the transferred invocation URI and repository lookup', () => {
+it('restores with the transferred invocation URI and repository lookup (old repo name fallback)', () => {
   const mock = mockRestore({ signer: 'transferred' });
   try {
-    expect(restore('49072957106', mock.output, '1', 'transferred', mock.exec)).toBe(1);
+    expect(
+      restore('49072957106', mock.output, '1', 'transferred', mock.exec, { renameCutoff: cutoff }),
+    ).toBe(1);
     const verifies = mock.calls.filter((c) => c[1] === 'attestation');
     expect(verifies).toHaveLength(4);
     for (const args of verifies) {
@@ -327,14 +329,23 @@ it('restores with the transferred invocation URI and repository lookup', () => {
 
 const renamedUri =
   'https://github.com/erritum-poc-ai/abs-explorer/.github/workflows/ci.yml@refs/heads/main';
-// Recorded before the real rename; any value works for testing the boundary logic.
+// Recorded just before the real GitHub rename completed; boundary tests use a separate value.
 const cutoff = Date.parse('2027-01-05T00:00:00Z');
+const renameFreeze = Date.parse('2026-12-14T03:06:49Z');
 
-it('keeps the renamed signer disabled until a rename freeze is recorded', () => {
-  expect(() => validateSignerRun('2030-01-01T00:00:00Z', 'renamed')).toThrow(/freeze/);
-  expect(() => validateSignerRun('2030-01-01T00:00:00Z', 'transferred')).not.toThrow();
-  expect(resolveSigner('2030-01-01T00:00:00Z')).toBe('transferred');
-  expect(activeRepository()).toBe('erritum-poc-ai/test-t3-code-ai');
+it('uses the rename freeze to select the renamed signer and active repository', () => {
+  expect(() => validateSignerRun('2026-12-14T03:06:49Z', 'renamed')).toThrow();
+  expect(() => validateSignerRun('2026-12-14T03:06:50Z', 'renamed')).not.toThrow();
+  expect(() => validateSignerRun('2026-12-14T03:06:49Z', 'transferred')).not.toThrow();
+  expect(() => validateSignerRun('2026-12-14T03:06:50Z', 'transferred')).toThrow();
+  expect(() =>
+    validateSignerRun('2026-12-14T00:00:00Z', 'renamed', { renameCutoff: null }),
+  ).toThrow(/freeze/);
+  expect(resolveSigner('2026-12-14T00:00:00Z')).toBe('transferred');
+  expect(resolveSigner('2026-12-14T03:06:50Z')).toBe('renamed');
+  expect(resolveSigner('2030-01-01T00:00:00Z')).toBe('renamed');
+  expect(activeRepository()).toBe('erritum-poc-ai/abs-explorer');
+  expect(renameFreeze).toBe(Date.parse('2026-12-14T03:06:49Z'));
 });
 
 it('splits transferred and renamed identities strictly at the rename freeze', () => {

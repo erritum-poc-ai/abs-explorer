@@ -14,6 +14,6 @@ export function buildLabel() {
 
 export function commitUrl() {
   return deployedCommit
-    ? `https://github.com/erritum-poc-ai/test-t3-code-ai/commit/${deployedCommit}`
+    ? `https://github.com/erritum-poc-ai/abs-explorer/commit/${deployedCommit}`
     : undefined;
 }
