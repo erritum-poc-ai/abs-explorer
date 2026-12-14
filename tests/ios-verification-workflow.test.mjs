@@ -9,7 +9,9 @@ const step = (prefix) => job.steps.find(({ name }) => name?.startsWith(prefix));
 it('keeps the iOS build manual, main-only, read-only and independent of signing credentials', () => {
   expect(Object.keys(config.on)).toEqual(['workflow_dispatch']);
   expect(config.permissions).toEqual({ contents: 'read' });
-  expect(job.if).toContain("github.repository == 'erritum-poc-ai/test-t3-code-ai'");
+  expect(job.if).toContain(
+    "(github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer')",
+  );
   expect(job.if).toContain("github.ref == 'refs/heads/main'");
   expect(job['runs-on']).toBe('macos-26');
   expect(job).not.toHaveProperty('environment');

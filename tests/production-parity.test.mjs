@@ -40,7 +40,9 @@ describe('production release parity', () => {
     expect(Object.keys(prodMonitor.on)).toEqual(['workflow_dispatch', 'schedule']);
     const smoke = prodMonitor.jobs.smoke;
     expect(smoke).not.toHaveProperty('environment');
-    expect(smoke.if).toContain("github.repository == 'erritum-poc-ai/test-t3-code-ai'");
+    expect(smoke.if).toContain(
+      "(github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer')",
+    );
     expect(smoke.if).toContain("github.ref == 'refs/heads/main'");
     expect(smoke.if).toContain("vars.PRODUCTION_MONITOR_ENABLED == 'true'");
     expect(JSON.stringify(prodMonitor)).not.toContain('STAGING_ACCESS_CLIENT');
@@ -53,7 +55,9 @@ describe('production release parity', () => {
     expect(prodRollback.on.workflow_dispatch.inputs.confirm.default).toBe(false);
     expect(prodRollback.permissions).toEqual({ contents: 'read' });
     const rollback = prodRollback.jobs.rollback;
-    expect(rollback.if).toContain("github.repository == 'erritum-poc-ai/test-t3-code-ai'");
+    expect(rollback.if).toContain(
+      "(github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer')",
+    );
     expect(rollback.if).toContain("github.ref == 'refs/heads/main'");
     expect(rollback.if).toContain('inputs.confirm');
     expect(rollback.concurrency).toEqual(production.concurrency);

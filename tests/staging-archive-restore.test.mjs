@@ -7,8 +7,10 @@ import {
   certIdentityArgs,
   hasPinnedInvocation,
   hasPinnedSource,
+  activeRepository,
   isStagingArchivePath,
   matchesSignedInventory,
+  resolveSigner,
   restore,
   verificationArgs,
   validateRun,
@@ -20,10 +22,10 @@ it('limits legacy verification to runs created before the migration freeze', () 
   expect(() => validateSignerRun('2026-12-13T06:20:06Z', 'legacy')).not.toThrow();
   expect(() => validateSignerRun('2026-12-13T06:20:07Z', 'legacy')).toThrow();
   expect(() => validateSignerRun('invalid', 'legacy')).toThrow();
-  expect(() => validateSignerRun('2026-12-14T00:00:00Z', 'current')).not.toThrow();
+  expect(() => validateSignerRun('2026-12-14T00:00:00Z', 'transferred')).not.toThrow();
 });
 
-it('looks up current attestations by repository and legacy ones by the original owner', () => {
+it('looks up transferred attestations by repository and legacy ones by the original owner', () => {
   const sha = 'a'.repeat(40);
   const current = verificationArgs('archive.tar.gz', sha);
   const legacy = verificationArgs('archive.tar.gz', sha, 'legacy');
@@ -49,7 +51,7 @@ it('adds an exact certificate identity check as a separate verification', () => 
   const sha = 'a'.repeat(40);
   for (const [signer, uri] of [
     [
-      'current',
+      'transferred',
       'https://github.com/erritum-poc-ai/test-t3-code-ai/.github/workflows/ci.yml@refs/heads/main',
     ],
     [
@@ -98,7 +100,7 @@ it('requires the selected attempt itself to be a successful main run', () => {
   expect(() => validateRun({ ...run, headSha: 'abc' }, '2', 'legacy')).toThrow();
   expect(() => validateRun({ ...run, createdAt: '2026-12-14T00:00:00Z' }, '2', 'legacy')).toThrow();
   expect(() =>
-    validateRun({ ...run, createdAt: '2026-12-14T00:00:00Z' }, '2', 'current'),
+    validateRun({ ...run, createdAt: '2026-12-14T00:00:00Z' }, '2', 'transferred'),
   ).not.toThrow();
 });
 
@@ -119,10 +121,10 @@ it('pins the signed invocation to the exact run and attempt in every certificate
       }),
       '49072957106',
       '1',
-      'current',
+      'transferred',
     ),
   ).toBe(true);
-  expect(hasPinnedInvocation(wrap(cert), '49072957106', '1', 'current')).toBe(false);
+  expect(hasPinnedInvocation(wrap(cert), '49072957106', '1', 'transferred')).toBe(false);
   expect(hasPinnedInvocation([...wrap(cert), ...wrap({})], '49072957106', '1', 'legacy')).toBe(
     false,
   );
@@ -184,6 +186,7 @@ function mockRestore({
   exactCert = {},
   exactInventoryMismatch = false,
   signer = 'legacy',
+  createdAt = '2026-12-13T05:42:28Z',
 } = {}) {
   const parent = mkdtempSync(join(tmpdir(), 'staging-restore-'));
   const output = join(parent, 'restore');
@@ -200,7 +203,7 @@ function mockRestore({
   const baseRun = {
     attempt: 1,
     conclusion: 'success',
-    createdAt: '2026-12-13T05:42:28Z',
+    createdAt,
     headBranch: 'main',
     headSha: '341f60fbfdbe5731035fb9a22e5f285a03bf1e59',
   };
@@ -233,8 +236,11 @@ function mockRestore({
         signer === 'legacy'
           ? legacyCertificate
           : {
-              runInvocationURI:
-                'https://github.com/erritum-poc-ai/test-t3-code-ai/actions/runs/49072957106/attempts/1',
+              runInvocationURI: `https://github.com/${
+                signer === 'renamed'
+                  ? 'erritum-poc-ai/abs-explorer'
+                  : 'erritum-poc-ai/test-t3-code-ai'
+              }/actions/runs/49072957106/attempts/1`,
             };
       const predicate = bom
         ? exact && exactInventoryMismatch
@@ -304,16 +310,133 @@ it.each([
   }
 });
 
-it('restores with the current invocation URI and current repository lookup', () => {
-  const mock = mockRestore({ signer: 'current' });
+it('restores with the transferred invocation URI and repository lookup', () => {
+  const mock = mockRestore({ signer: 'transferred' });
   try {
-    expect(restore('49072957106', mock.output, '1', 'current', mock.exec)).toBe(1);
+    expect(restore('49072957106', mock.output, '1', 'transferred', mock.exec)).toBe(1);
     const verifies = mock.calls.filter((c) => c[1] === 'attestation');
     expect(verifies).toHaveLength(4);
     for (const args of verifies) {
       expect(args[args.indexOf('--repo') + 1]).toBe('erritum-poc-ai/test-t3-code-ai');
       expect(args).not.toContain('--owner');
     }
+  } finally {
+    rmSync(mock.parent, { recursive: true, force: true });
+  }
+});
+
+const renamedUri =
+  'https://github.com/erritum-poc-ai/abs-explorer/.github/workflows/ci.yml@refs/heads/main';
+// Recorded before the real rename; any value works for testing the boundary logic.
+const cutoff = Date.parse('2027-01-05T00:00:00Z');
+
+it('keeps the renamed signer disabled until a rename freeze is recorded', () => {
+  expect(() => validateSignerRun('2030-01-01T00:00:00Z', 'renamed')).toThrow(/freeze/);
+  expect(() => validateSignerRun('2030-01-01T00:00:00Z', 'transferred')).not.toThrow();
+  expect(resolveSigner('2030-01-01T00:00:00Z')).toBe('transferred');
+  expect(activeRepository()).toBe('erritum-poc-ai/test-t3-code-ai');
+});
+
+it('splits transferred and renamed identities strictly at the rename freeze', () => {
+  const opts = { renameCutoff: cutoff };
+  expect(() => validateSignerRun('2027-01-05T00:00:00Z', 'transferred', opts)).not.toThrow();
+  expect(() => validateSignerRun('2027-01-05T00:00:01Z', 'transferred', opts)).toThrow();
+  expect(() => validateSignerRun('2027-01-05T00:00:00Z', 'renamed', opts)).toThrow();
+  expect(() => validateSignerRun('2027-01-05T00:00:01Z', 'renamed', opts)).not.toThrow();
+  expect(() => validateSignerRun('invalid', 'renamed', opts)).toThrow();
+  expect(() => validateSignerRun('invalid', 'transferred', opts)).toThrow();
+  // The legacy window is unchanged and never extended by a rename freeze.
+  expect(() => validateSignerRun('2026-12-13T06:20:07Z', 'legacy', opts)).toThrow();
+  expect(() => validateSignerRun('2026-12-13T06:20:06Z', 'legacy', opts)).not.toThrow();
+});
+
+it('resolves the default signer from run creation time, and never auto-selects legacy', () => {
+  const opts = { renameCutoff: cutoff };
+  expect(resolveSigner('2026-12-14T00:00:00Z', undefined, opts)).toBe('transferred');
+  expect(resolveSigner('2027-01-05T00:00:00Z', undefined, opts)).toBe('transferred');
+  expect(resolveSigner('2027-01-05T00:00:01Z', undefined, opts)).toBe('renamed');
+  expect(resolveSigner('2026-12-12T00:00:00Z', undefined, opts)).toBe('transferred');
+  expect(() => resolveSigner('invalid', undefined, opts)).toThrow();
+  expect(resolveSigner('2026-12-12T00:00:00Z', 'legacy', opts)).toBe('legacy');
+  expect(() => resolveSigner('2027-02-01T00:00:00Z', 'bogus', opts)).toThrow();
+  expect(activeRepository(opts)).toBe('erritum-poc-ai/abs-explorer');
+});
+
+it('uses the renamed repository and exact identity only for the renamed signer', () => {
+  const sha = 'a'.repeat(40);
+  const args = verificationArgs('archive.tar.gz', sha, 'renamed');
+  expect(args[args.indexOf('--repo') + 1]).toBe('erritum-poc-ai/abs-explorer');
+  expect(args).not.toContain('--owner');
+  expect(args[args.indexOf('--signer-workflow') + 1]).toBe(
+    'erritum-poc-ai/abs-explorer/.github/workflows/ci.yml',
+  );
+  expect(args[args.indexOf('--source-ref') + 1]).toBe('refs/heads/main');
+  expect(args[args.indexOf('--source-digest') + 1]).toBe(sha);
+  expect(args).toContain('--deny-self-hosted-runners');
+  const exact = certIdentityArgs('archive.tar.gz', sha, 'renamed');
+  expect(exact).not.toContain('--signer-workflow');
+  expect(exact[exact.indexOf('--cert-identity') + 1]).toBe(renamedUri);
+  // Each historical identity stays distinct and exact.
+  const identities = ['legacy', 'transferred', 'renamed'].map((signer) => {
+    const a = certIdentityArgs('archive.tar.gz', sha, signer);
+    return a[a.indexOf('--cert-identity') + 1];
+  });
+  expect(new Set(identities).size).toBe(3);
+});
+
+it('pins the renamed invocation URI and rejects other periods', () => {
+  const wrap = (uri) => [
+    { verificationResult: { signature: { certificate: { runInvocationURI: uri } } } },
+  ];
+  const renamed = 'https://github.com/erritum-poc-ai/abs-explorer/actions/runs/7/attempts/1';
+  const transferred = 'https://github.com/erritum-poc-ai/test-t3-code-ai/actions/runs/7/attempts/1';
+  expect(hasPinnedInvocation(wrap(renamed), '7', '1', 'renamed')).toBe(true);
+  expect(hasPinnedInvocation(wrap(transferred), '7', '1', 'renamed')).toBe(false);
+  expect(hasPinnedInvocation(wrap(renamed), '7', '1', 'transferred')).toBe(false);
+  expect(hasPinnedInvocation(wrap(renamed), '7', '1', 'legacy')).toBe(false);
+});
+
+it('restores a post-rename run with the renamed signer and repository', () => {
+  const mock = mockRestore({ signer: 'renamed', createdAt: '2027-01-06T00:00:00Z' });
+  try {
+    expect(
+      restore('49072957106', mock.output, '1', undefined, mock.exec, { renameCutoff: cutoff }),
+    ).toBe(1);
+    for (const args of mock.calls.filter((c) => c[0] === 'gh' && c[1] === 'run'))
+      expect(args[args.indexOf('--repo') + 1]).toBe('erritum-poc-ai/abs-explorer');
+    const verifies = mock.calls.filter((c) => c[1] === 'attestation');
+    expect(verifies).toHaveLength(4);
+    for (const args of verifies)
+      expect(args[args.indexOf('--repo') + 1]).toBe('erritum-poc-ai/abs-explorer');
+  } finally {
+    rmSync(mock.parent, { recursive: true, force: true });
+  }
+});
+
+it('restores a pre-freeze transferred run after the rename and rejects a mismatched explicit signer', () => {
+  const ok = mockRestore({ signer: 'transferred', createdAt: '2026-12-20T00:00:00Z' });
+  const bad = mockRestore({ signer: 'transferred', createdAt: '2026-12-20T00:00:00Z' });
+  try {
+    expect(
+      restore('49072957106', ok.output, '1', undefined, ok.exec, { renameCutoff: cutoff }),
+    ).toBe(1);
+    expect(() =>
+      restore('49072957106', bad.output, '1', 'renamed', bad.exec, { renameCutoff: cutoff }),
+    ).toThrow();
+    expect(tarCalls(bad.calls)).toHaveLength(0);
+  } finally {
+    rmSync(ok.parent, { recursive: true, force: true });
+    rmSync(bad.parent, { recursive: true, force: true });
+  }
+});
+
+it('rejects a renamed run whose certificate carries the transferred identity', () => {
+  const mock = mockRestore({ signer: 'transferred', createdAt: '2027-01-06T00:00:00Z' });
+  try {
+    expect(() =>
+      restore('49072957106', mock.output, '1', undefined, mock.exec, { renameCutoff: cutoff }),
+    ).toThrow(/selected run and attempt/);
+    expect(tarCalls(mock.calls)).toHaveLength(0);
   } finally {
     rmSync(mock.parent, { recursive: true, force: true });
   }

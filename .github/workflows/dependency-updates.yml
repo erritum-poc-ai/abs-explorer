@@ -20,7 +20,7 @@ concurrency:
 jobs:
   propose:
     if: >-
-      github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
+      (github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer') && github.ref == 'refs/heads/main' &&
       !(github.event_name == 'workflow_dispatch' && inputs.test_alert)
     environment: automated-pr-publisher
     runs-on: ubuntu-latest
@@ -62,7 +62,7 @@ jobs:
 
   action_pin_proposals:
     if: >-
-      github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
+      (github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer') && github.ref == 'refs/heads/main' &&
       !(github.event_name == 'workflow_dispatch' && inputs.test_alert)
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -99,7 +99,7 @@ jobs:
   root_tooling_proposals:
     name: Propose updates to pinned root tooling
     if: >-
-      github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
+      (github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer') && github.ref == 'refs/heads/main' &&
       !(github.event_name == 'workflow_dispatch' && inputs.test_alert)
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -135,7 +135,7 @@ jobs:
   alert_test:
     name: Intentional notification drill
     if: >-
-      github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
+      (github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer') && github.ref == 'refs/heads/main' &&
       github.event_name == 'workflow_dispatch' && inputs.test_alert
     runs-on: ubuntu-latest
     timeout-minutes: 2

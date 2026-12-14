@@ -49,7 +49,7 @@ it('attaches the publisher environment only to canonical main PR jobs', () => {
   ]);
   for (const { key, job } of publishers) {
     expect(job.if, key).toContain(
-      "github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main'",
+      "(github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer') && github.ref == 'refs/heads/main'",
     );
   }
 });

@@ -32,7 +32,7 @@ describe('dependency update automation configuration', () => {
     expect(config.on.schedule).toEqual([{ cron: '23 4 * * *' }]);
     expect(Object.keys(config.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
     expect(job.if).toContain(
-      "github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main'",
+      "(github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer') && github.ref == 'refs/heads/main'",
     );
     expect(job.if).toContain("!(github.event_name == 'workflow_dispatch' && inputs.test_alert)");
   });
