@@ -1,23 +1,12 @@
 import js from '@eslint/js';
-import tseslint from 'typescript-eslint';
 import globals from 'globals';
 import security from 'eslint-plugin-security';
 
-export default tseslint.config(
+// Keep the established ESLint baseline on JS; Oxlint also covers TypeScript.
+export default [
   { ignores: ['**/dist/**', '**/node_modules/**', '**/.expo/**'] },
   js.configs.recommended,
-  ...tseslint.configs.recommended,
   { languageOptions: { globals: { ...globals.node, ...globals.browser } } },
-  {
-    files: ['**/*.ts', '**/*.tsx'],
-    languageOptions: {
-      parserOptions: { project: './tsconfig.json', tsconfigRootDir: import.meta.dirname },
-    },
-    rules: {
-      '@typescript-eslint/no-floating-promises': 'error',
-      '@typescript-eslint/no-misused-promises': 'error',
-    },
-  },
   {
     plugins: { security },
     rules: {
@@ -29,4 +18,4 @@ export default tseslint.config(
       'security/detect-invisible-characters': 'error',
     },
   },
-);
+];

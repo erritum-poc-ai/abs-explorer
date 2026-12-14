@@ -16,7 +16,7 @@
 
 | Check | Trigger / gate | Limits and evidence |
 | --- | --- | --- |
-| Security ESLint rules | `pnpm lint`; part of required `verify` | Detects selected dangerous constructs and unsafe regexes; not comprehensive SAST. Three anchored regex false positives have inline explanations. |
+| Security lint rules (ESLint on JS, Oxlint on JS/TS) | `pnpm lint`; part of required `verify` | Detects selected dangerous constructs and unsafe regexes; not comprehensive SAST. Three anchored regex false positives have inline explanations. |
 | Secretlint | `pnpm security:secrets`; `verify` | Scans working-tree tracked and non-ignored untracked files, including dotfiles, not Git history or ignored untracked files. Its wrapper suppresses raw scanner output. GitHub secret scanning and push protection were enabled when checked on 10 December 2026; periodically re-check repository settings. |
 | Dependency advisory audit | `pnpm security:audit`; `verify` | Fails high/critical advisories and scanner errors; moderate/low are reported, not gated. It depends on the registry's advisory coverage and network availability. |
 | Source dependency SBOM | `verify`; generated on PRs, uploaded only on trusted `main` runs | Pinned Syft binary and SHA-256 produce CycloneDX from `pnpm-lock.yaml`, including application and tooling dependencies. An unsigned record includes commit and file hashes. This is not a shipped-artifact inventory or attestation. |
