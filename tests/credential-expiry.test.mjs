@@ -42,6 +42,7 @@ it('validates preview and production expiry metadata when configured without fai
   expect(stagingOnly.ok).toBe(true);
   expect(stagingOnly.summary).toContain('Cloudflare preview deploy | Not recorded');
   expect(stagingOnly.summary).toContain('Cloudflare production deploy | Not recorded');
+  expect(stagingOnly.summary).toContain('GitHub security alerts PAT | Not recorded');
 
   const previewExpiring = checkCredentialExpiries(
     {
@@ -49,6 +50,7 @@ it('validates preview and production expiry metadata when configured without fai
       STAGING_ACCESS_TOKEN_EXPIRES_ON: '2027-03-12',
       PREVIEW_DEPLOY_TOKEN_EXPIRES_ON: '2026-12-20',
       PRODUCTION_DEPLOY_TOKEN_EXPIRES_ON: '2027-12-13',
+      SECURITY_ALERTS_TOKEN_EXPIRES_ON: '2027-03-12',
     },
     now,
   );
@@ -59,8 +61,10 @@ it('validates preview and production expiry metadata when configured without fai
   expect(previewExpiring.summary).toContain(
     'Cloudflare production deploy | Outside rotation window',
   );
+  expect(previewExpiring.summary).toContain('GitHub security alerts PAT | Outside rotation window');
   expect(previewExpiring.summary).not.toContain('2026-12-20');
   expect(previewExpiring.summary).not.toContain('2027-12-13');
+  expect(previewExpiring.summary).not.toContain('2027-03-12');
 });
 
 it('keeps the scheduled check opt-in, read-only and outside secret-bearing environments', () => {
