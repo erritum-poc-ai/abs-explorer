@@ -19,6 +19,44 @@ on:
 permissions:
   contents: read
 jobs:
+  code_scanning_alerts:
+    name: Check open code scanning alerts
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer') &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.deploy_staging))
+    permissions:
+      security-events: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check GitHub code scanning for open alerts on main
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! pages=$(gh api --paginate --slurp --method GET \
+            "repos/$GITHUB_REPOSITORY/code-scanning/alerts" \
+            -f state=open -f ref=refs/heads/main -F per_page=100); then
+            echo '::error::Could not query GitHub code scanning. Check access and code scanning configuration.'
+            exit 1
+          fi
+          if ! count=$(jq -er '
+            if type == "array" and length > 0 and all(.[]; type == "array")
+            then map(length) | add
+            else error("expected nonempty array of alert pages") end
+          ' <<< "$pages"); then
+            echo '::error::Unexpected code scanning API response.'
+            exit 1
+          fi
+          {
+            echo "Open code scanning alerts on main: $count."
+            echo "[Review in GitHub]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/security/code-scanning?query=is%3Aopen+branch%3Amain)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if (( count > 0 )); then
+            echo "::error::$count open code scanning alert(s) on main. See the job summary."
+            exit 1
+          fi
   verify:
     runs-on: ubuntu-latest
     outputs:
