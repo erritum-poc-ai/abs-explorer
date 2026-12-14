@@ -14,7 +14,7 @@ const jobs = readdirSync('.github/workflows')
 
 it.each([
   ['abs-releases.yml:sync', 'Refresh ABS series and discover releases'],
-  ['dependency-updates.yml:propose', 'Update lockfile within declared ranges'],
+  ['dependency-updates.yml:propose', 'Update dependencies, Expo packages, and lockfile'],
 ])('mints a scoped token immediately before PR creation in %s', (key, preparation) => {
   const { steps } = jobs.find((entry) => entry.key === key).job;
   const prIndex = steps.findIndex((step) => step.uses?.startsWith(prAction));

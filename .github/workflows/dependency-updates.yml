@@ -35,8 +35,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      - name: Update lockfile within declared ranges
-        run: pnpm update -r --include-workspace-root --lockfile-only --no-save --ignore-scripts --ignore-pnpmfile
+      - name: Update dependencies, Expo packages, and lockfile
+        run: pnpm update -r --include-workspace-root --latest --lockfile-only --ignore-scripts --ignore-pnpmfile
       - name: Mint GitHub App token for the update PR
         id: pr_app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -52,13 +52,16 @@ jobs:
           token: ${{ steps.pr_app.outputs.token }}
           branch: chore/13-automated-dependency-updates
           base: main
-          add-paths: pnpm-lock.yaml
+          add-paths: |
+            package.json
+            apps/explorer/package.json
+            pnpm-lock.yaml
           commit-message: 'chore: refresh dependency lockfile'
           title: 'chore: refresh dependency lockfile'
           body: |
-            This scheduled or manually triggered PR refreshes the pnpm lockfile within the existing manifest ranges. It does not upgrade pinned Expo packages or introduce major versions outside those ranges.
+            This scheduled or manually triggered PR updates dependencies across the workspace to their latest versions (including Expo packages and major versions outside previous manifest ranges) and refreshes `pnpm-lock.yaml` without running lifecycle scripts.
 
-            Review the dependency diff, advisories, Expo compatibility and test results before merging. No auto-merge is enabled.
+            Review the manifest and lockfile diff, advisories, Expo compatibility and test results before merging. No auto-merge is enabled.
 
   action_pin_proposals:
     if: >-
