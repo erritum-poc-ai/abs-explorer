@@ -1,0 +1,30 @@
+name: Staging Access policy drift
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 2 * * *'
+permissions:
+  contents: read
+jobs:
+  check:
+    if: >-
+      github.repository == 'erritum-poc-ai/abs-explorer' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || vars.STAGING_ACCESS_DRIFT_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: staging-access-drift
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Compare live staging Access policies with the approved baseline
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCESS_READ_TOKEN: ${{ secrets.CLOUDFLARE_ACCESS_READ_TOKEN }}
+          STAGING_ACCESS_APP_ID: ${{ vars.STAGING_ACCESS_APP_ID }}
+          STAGING_MONITOR_TOKEN_ID: ${{ vars.STAGING_MONITOR_TOKEN_ID }}
+          STAGING_APPROVED_EMAIL: ${{ secrets.STAGING_APPROVED_EMAIL }}
+        run: node tools/check-staging-access-policy.mjs
