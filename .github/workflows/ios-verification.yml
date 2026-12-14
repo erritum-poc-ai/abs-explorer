@@ -5,7 +5,7 @@ permissions:
   contents: read
 jobs:
   build:
-    if: github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main'
+    if: (github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer') && github.ref == 'refs/heads/main'
     runs-on: macos-26
     timeout-minutes: 45
     env:

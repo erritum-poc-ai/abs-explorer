@@ -9,7 +9,7 @@ jobs:
   smoke:
     name: Public production monitor
     if: >-
-      github.repository == 'erritum-poc-ai/test-t3-code-ai' && github.ref == 'refs/heads/main' &&
+      (github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer') && github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event_name == 'schedule' && vars.PRODUCTION_MONITOR_ENABLED == 'true'))
     runs-on: ubuntu-latest

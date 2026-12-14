@@ -5,7 +5,15 @@ import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { verifyFileInventory } from './staging-file-sbom.mjs';
 
+// Three historical signing identities exist for this repository (same numeric repository ID):
+//   legacy:      erritum/test-t3-code-ai          (before the move to erritum-poc-ai)
+//   transferred: erritum-poc-ai/test-t3-code-ai   (after the move, before the rename)
+//   renamed:     erritum-poc-ai/abs-explorer      (after the rename)
+// Repository IDs and run metadata do not distinguish them (the ID never changes and run JSON
+// reports only the current name), so the only boundary is the run's creation time against a
+// freeze recorded by the owner before each change. Each signer is verified by its exact identity.
 const repo = 'erritum-poc-ai/test-t3-code-ai';
+const renamedRepo = 'erritum-poc-ai/abs-explorer';
 const legacySignerRepo = 'erritum/test-t3-code-ai';
 const legacyOwner = 'erritum';
 const legacyRepositoryId = '1490667052';
@@ -14,21 +22,59 @@ const sha = /^[a-f0-9]{40}$/;
 const positiveInteger = /^[1-9]\d*$/;
 // Conservative freeze taken before transferring the repository; never extend to post-transfer runs.
 const legacyCutoff = Date.parse('2026-12-13T06:20:06Z');
+// Set to Date.parse('<UTC freeze>') in a follow-up PR once the rename has happened. The freeze
+// must be taken BEFORE the rename; runs created after it and before the rename are rejected by
+// both the transferred and renamed checks. While null, the renamed signer is disabled.
+const defaultRenameCutoff = null;
+const signers = ['legacy', 'transferred', 'renamed'];
+const signerRepos = {
+  legacy: legacySignerRepo,
+  transferred: repo,
+  renamed: renamedRepo,
+};
 
-export function validateSignerRun(createdAt, signer) {
+export function activeRepository({ renameCutoff = defaultRenameCutoff } = {}) {
+  return renameCutoff === null ? repo : renamedRepo;
+}
+
+export function resolveSigner(createdAt, requested, { renameCutoff = defaultRenameCutoff } = {}) {
+  if (requested !== undefined) {
+    if (!signers.includes(requested)) throw new Error('Invalid signer identity.');
+    return requested;
+  }
+  const created = Date.parse(createdAt);
+  if (!Number.isFinite(created)) throw new Error('Run creation time is missing or invalid.');
+  return renameCutoff !== null && created > renameCutoff ? 'renamed' : 'transferred';
+}
+
+export function validateSignerRun(createdAt, signer, { renameCutoff = defaultRenameCutoff } = {}) {
+  if (!signers.includes(signer)) throw new Error('Invalid signer identity.');
+  const created = Date.parse(createdAt);
   if (signer === 'legacy') {
-    const created = Date.parse(createdAt);
     if (!Number.isFinite(created) || created > legacyCutoff)
       throw new Error('Legacy signing identity is limited to runs before the migration freeze.');
+  } else if (signer === 'transferred') {
+    if (!Number.isFinite(created) || (renameCutoff !== null && created > renameCutoff))
+      throw new Error('Transferred signing identity is limited to runs before the rename freeze.');
+  } else {
+    if (renameCutoff === null)
+      throw new Error(
+        'The renamed signing identity is disabled until a rename freeze is recorded.',
+      );
+    if (!Number.isFinite(created) || created <= renameCutoff)
+      throw new Error('Renamed signing identity is limited to runs after the rename freeze.');
   }
 }
 
-export function verificationArgs(archive, digest, signer = 'current') {
-  if (signer !== 'current' && signer !== 'legacy') throw new Error('Invalid signer identity.');
+export function verificationArgs(archive, digest, signer = 'transferred', options = {}) {
+  if (!signers.includes(signer)) throw new Error('Invalid signer identity.');
   // After the transfer, GitHub no longer finds legacy attestations under the new repository, so
   // legacy lookup uses the original owner; hasPinnedSource then pins the immutable numeric IDs.
-  const lookup = signer === 'legacy' ? ['--owner', legacyOwner] : ['--repo', repo];
-  const signerRepo = signer === 'legacy' ? legacySignerRepo : repo;
+  const lookup =
+    signer === 'legacy'
+      ? ['--owner', legacyOwner]
+      : ['--repo', signer === 'renamed' ? renamedRepo : activeRepository(options)];
+  const signerRepo = signerRepos[signer];
   return [
     'attestation',
     'verify',
@@ -62,16 +108,17 @@ export function hasPinnedSource(results) {
 
 // `gh` rejects --cert-identity together with --signer-workflow, so the exact SAN check runs as a
 // second verification with the workflow flag swapped for the full workflow URI at refs/heads/main.
-export function certIdentityArgs(archive, digest, signer = 'current') {
-  const args = verificationArgs(archive, digest, signer);
+export function certIdentityArgs(archive, digest, signer = 'transferred', options = {}) {
+  const args = verificationArgs(archive, digest, signer, options);
   const at = args.indexOf('--signer-workflow');
   args.splice(at, 2, '--cert-identity', `https://github.com/${args[at + 1]}@refs/heads/main`);
   return args;
 }
 
 // Every verified certificate must have been produced by the exact selected run attempt.
-export function hasPinnedInvocation(results, runId, attempt, signer = 'current') {
-  const signerRepo = signer === 'legacy' ? legacySignerRepo : repo;
+export function hasPinnedInvocation(results, runId, attempt, signer = 'transferred') {
+  if (!signers.includes(signer)) return false;
+  const signerRepo = signerRepos[signer];
   const expected = `https://github.com/${signerRepo}/actions/runs/${runId}/attempts/${attempt}`;
   return (
     Array.isArray(results) &&
@@ -84,8 +131,8 @@ export function hasPinnedInvocation(results, runId, attempt, signer = 'current')
 
 // The run returned for the selected attempt (via `gh run view --attempt`) must itself qualify;
 // the latest attempt's conclusion says nothing about an explicitly selected earlier attempt.
-export function validateRun(run, attempt, signer = 'current') {
-  validateSignerRun(run?.createdAt, signer);
+export function validateRun(run, attempt, signer = 'transferred', options = {}) {
+  validateSignerRun(run?.createdAt, signer, options);
   if (
     String(run?.attempt) !== attempt ||
     run?.conclusion !== 'success' ||
@@ -118,13 +165,13 @@ function command(program, args) {
   return execFileSync(program, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
 }
 
-function runViewArgs(runId, attempt) {
+function runViewArgs(runId, attempt, options = {}) {
   const args = [
     'run',
     'view',
     runId,
     '--repo',
-    repo,
+    activeRepository(options),
     '--json',
     'headSha,headBranch,conclusion,attempt,createdAt',
   ];
@@ -137,12 +184,13 @@ export function restore(
   runId,
   outputDirectory,
   requestedAttempt,
-  signer = 'current',
+  requestedSigner,
   exec = command,
+  options = {},
 ) {
   if (positiveInteger.exec(runId)?.[0] !== runId || !runId || !outputDirectory) {
     throw new Error(
-      'Usage: node tools/restore-staging-archive.mjs <run-id> <new-directory> [attempt] [--legacy-signer]',
+      'Usage: node tools/restore-staging-archive.mjs <run-id> <new-directory> [attempt] [--legacy-signer|--transferred-signer|--renamed-signer]',
     );
   }
   if (
@@ -152,13 +200,14 @@ export function restore(
     throw new Error('Invalid run attempt.');
   let attempt = requestedAttempt;
   if (attempt === undefined) {
-    const latest = JSON.parse(exec('gh', runViewArgs(runId)));
+    const latest = JSON.parse(exec('gh', runViewArgs(runId, undefined, options)));
     attempt = String(latest?.attempt);
     if (positiveInteger.exec(attempt)?.[0] !== attempt) throw new Error('Invalid run attempt.');
   }
   // Re-read the selected attempt itself: only its own conclusion qualifies it.
-  const run = JSON.parse(exec('gh', runViewArgs(runId, attempt)));
-  validateRun(run, attempt, signer);
+  const run = JSON.parse(exec('gh', runViewArgs(runId, attempt, options)));
+  const signer = resolveSigner(run?.createdAt, requestedSigner, options);
+  validateRun(run, attempt, signer, options);
 
   const output = resolve(outputDirectory);
   mkdirSync(output); // Refuse existing directories rather than overwrite any files.
@@ -167,7 +216,7 @@ export function restore(
     'download',
     runId,
     '--repo',
-    repo,
+    activeRepository(options),
     '--name',
     `staging-web-${attempt}`,
     '--dir',
@@ -175,15 +224,15 @@ export function restore(
   ]);
   const archive = join(output, 'staging-web.tar.gz');
   const inventory = JSON.parse(readFileSync(join(output, 'staging-files.cdx.json'), 'utf8'));
-  const verify = verificationArgs(archive, run.headSha, signer);
+  const verify = verificationArgs(archive, run.headSha, signer, options);
   const verifyJson = (base, extra = []) =>
     JSON.parse(exec('gh', [...base, ...extra, '--format', 'json']));
   const bom = ['--predicate-type', 'https://cyclonedx.org/bom'];
   // Both signer checks must pass for both predicates: workflow path, then exact certificate SAN.
   const provenance = verifyJson(verify);
-  const provenanceExact = verifyJson(certIdentityArgs(archive, run.headSha, signer));
+  const provenanceExact = verifyJson(certIdentityArgs(archive, run.headSha, signer, options));
   const signed = verifyJson(verify, bom);
-  const signedExact = verifyJson(certIdentityArgs(archive, run.headSha, signer), bom);
+  const signedExact = verifyJson(certIdentityArgs(archive, run.headSha, signer, options), bom);
   const verified = [provenance, provenanceExact, signed, signedExact];
   if (!verified.every((r) => hasPinnedInvocation(r, runId, attempt, signer)))
     throw new Error('Attestation invocation does not match the selected run and attempt.');
@@ -204,11 +253,16 @@ export function restore(
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
-  const legacy = args.at(-1) === '--legacy-signer';
-  if (legacy) args.pop();
+  const signerFlags = new Map([
+    ['--legacy-signer', 'legacy'],
+    ['--transferred-signer', 'transferred'],
+    ['--renamed-signer', 'renamed'],
+  ]);
+  const requestedSigner = signerFlags.get(args.at(-1));
+  if (requestedSigner !== undefined) args.pop();
   if (args.length < 2 || args.length > 3)
     throw new Error(
-      'Usage: node tools/restore-staging-archive.mjs <run-id> <new-directory> [attempt] [--legacy-signer]',
+      'Usage: node tools/restore-staging-archive.mjs <run-id> <new-directory> [attempt] [--legacy-signer|--transferred-signer|--renamed-signer]',
     );
-  restore(args[0], args[1], args[2], legacy ? 'legacy' : 'current');
+  restore(args[0], args[1], args[2], requestedSigner);
 }

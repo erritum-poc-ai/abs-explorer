@@ -9,7 +9,7 @@ describe('staging monitoring workflow', () => {
     expect(workflow.permissions).toEqual({ contents: 'read' });
     expect(Object.keys(workflow.on)).toEqual(['workflow_dispatch', 'schedule']);
     expect(workflow.jobs.smoke.if).toContain(
-      "github.repository == 'erritum-poc-ai/test-t3-code-ai'",
+      "(github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer')",
     );
     expect(workflow.jobs.smoke.if).toContain("github.ref == 'refs/heads/main'");
     expect(workflow.jobs.smoke.if).toContain("vars.STAGING_MONITOR_ENABLED == 'true'");
