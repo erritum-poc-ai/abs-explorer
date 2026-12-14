@@ -19,8 +19,8 @@ on:
 permissions:
   contents: read
 jobs:
-  code_scanning_alerts:
-    name: Check open code scanning alerts
+  security_alerts:
+    name: Check GitHub security alerts
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer') &&
@@ -30,33 +30,137 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check GitHub code scanning for open alerts on main
+      - name: Check GitHub Security and quality alerts on main
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          ALERTS_TOKEN: ${{ secrets.SECURITY_ALERTS_TOKEN }}
         run: |
-          if ! pages=$(gh api --paginate --slurp --method GET \
+          failed=0
+
+          if ! cs_pages=$(gh api --paginate --slurp --method GET \
             "repos/$GITHUB_REPOSITORY/code-scanning/alerts" \
             -f state=open -f ref=refs/heads/main -F per_page=100); then
-            echo '::error::Could not query GitHub code scanning. Check access and code scanning configuration.'
-            exit 1
-          fi
-          if ! count=$(jq -er '
+            echo '::error::Could not query GitHub code scanning alerts.'
+            cs_status='unavailable'
+            failed=1
+          elif ! cs_count=$(jq -er '
             if type == "array" and length > 0 and all(.[]; type == "array")
             then map(length) | add
-            else error("expected nonempty array of alert pages") end
-          ' <<< "$pages"); then
+            else error("invalid") end
+          ' <<< "$cs_pages"); then
             echo '::error::Unexpected code scanning API response.'
-            exit 1
+            cs_status='unavailable'
+            failed=1
+          else
+            cs_status="$cs_count open"
+            if (( cs_count > 0 )); then
+              echo "::error::$cs_count open code scanning alert(s) on main."
+              failed=1
+            fi
           fi
+
+          if [ -z "$ALERTS_TOKEN" ]; then
+            echo '::error::SECURITY_ALERTS_TOKEN is not configured; cannot query Dependabot or Secret scanning alerts.'
+            dep_status='unavailable (missing SECURITY_ALERTS_TOKEN)'
+            sec_status='unavailable (missing SECURITY_ALERTS_TOKEN)'
+            cq_status='disabled on GitHub (covered by verify: format:check, typecheck, lint, test, build)'
+            failed=1
+          else
+            if ! dep_pages=$(GH_TOKEN="$ALERTS_TOKEN" gh api --paginate --slurp --method GET \
+              "repos/$GITHUB_REPOSITORY/dependabot/alerts" \
+              -f state=open -F per_page=100); then
+              echo '::error::Could not query GitHub Dependabot alerts.'
+              dep_status='unavailable'
+              failed=1
+            elif ! dep_counts=$(jq -er '
+              if type == "array" and length > 0 and all(.[]; type == "array")
+              then add | {
+                total: length,
+                malware: ([.[] | select(.security_advisory.classification == "malware")] | length),
+                vulns: ([.[] | select(.security_advisory.classification != "malware")] | length)
+              } | "\(.total) \(.vulns) \(.malware)"
+              else error("invalid") end
+            ' <<< "$dep_pages"); then
+              echo '::error::Unexpected Dependabot alerts API response.'
+              dep_status='unavailable'
+              failed=1
+            else
+              read -r dep_total dep_vulns dep_malware <<< "$dep_counts"
+              dep_status="$dep_total open ($dep_vulns vulnerabilities, $dep_malware malware)"
+              if (( dep_total > 0 )); then
+                echo "::error::$dep_total open Dependabot alert(s) ($dep_vulns vulnerabilities, $dep_malware malware)."
+                failed=1
+              fi
+            fi
+
+            if ! sec_pages=$(GH_TOKEN="$ALERTS_TOKEN" gh api --paginate --slurp --method GET \
+              "repos/$GITHUB_REPOSITORY/secret-scanning/alerts" \
+              -f state=open -F per_page=100); then
+              echo '::error::Could not query GitHub secret scanning alerts.'
+              sec_status='unavailable'
+              failed=1
+            elif ! sec_count=$(jq -er '
+              if type == "array" and length > 0 and all(.[]; type == "array")
+              then map(length) | add
+              else error("invalid") end
+            ' <<< "$sec_pages"); then
+              echo '::error::Unexpected secret scanning API response.'
+              sec_status='unavailable'
+              failed=1
+            else
+              sec_status="$sec_count open"
+              if (( sec_count > 0 )); then
+                echo "::error::$sec_count open secret scanning alert(s)."
+                failed=1
+              fi
+            fi
+
+            cq_code=$(curl -sS -o /dev/null -w '%{http_code}' \
+              -H "Authorization: Bearer $ALERTS_TOKEN" \
+              -H 'Accept: application/vnd.github+json' \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/code-quality/findings?state=open&per_page=1" || echo '000')
+            if [ "$cq_code" = '403' ] || [ "$cq_code" = '404' ]; then
+              cq_status='disabled on GitHub (covered by verify: format:check, typecheck, lint, test, build)'
+            elif [ "$cq_code" = '200' ]; then
+              if ! cq_pages=$(GH_TOKEN="$ALERTS_TOKEN" gh api --paginate --slurp --method GET \
+                "repos/$GITHUB_REPOSITORY/code-quality/findings" \
+                -f state=open -F per_page=100); then
+                echo '::error::Could not query GitHub code quality findings.'
+                cq_status='unavailable'
+                failed=1
+              elif ! cq_count=$(jq -er '
+                if type == "array" and length > 0 and all(.[]; type == "array")
+                then map(length) | add
+                else error("invalid") end
+              ' <<< "$cq_pages"); then
+                echo '::error::Unexpected code quality API response.'
+                cq_status='unavailable'
+                failed=1
+              else
+                cq_status="$cq_count open"
+                if (( cq_count > 0 )); then
+                  echo "::error::$cq_count open code quality finding(s)."
+                  failed=1
+                fi
+              fi
+            else
+              echo "::error::Unexpected HTTP $cq_code checking GitHub code quality."
+              cq_status='unavailable'
+              failed=1
+            fi
+          fi
+
           {
-            echo "Open code scanning alerts on main: $count."
-            echo "[Review in GitHub]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/security/code-scanning?query=is%3Aopen+branch%3Amain)"
+            echo '### Security and quality alerts on main'
+            echo "- Code scanning: $cs_status"
+            echo "- Dependabot (vulnerabilities & malware): $dep_status"
+            echo "- Secret scanning: $sec_status"
+            echo "- Code quality: $cq_status"
+            echo "[Review Security and quality in GitHub]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/security)"
           } >> "$GITHUB_STEP_SUMMARY"
-          if (( count > 0 )); then
-            echo "::error::$count open code scanning alert(s) on main. See the job summary."
-            exit 1
-          fi
+
+          exit "$failed"
   verify:
     runs-on: ubuntu-latest
     outputs:
