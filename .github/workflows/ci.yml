@@ -222,6 +222,8 @@ jobs:
     environment:
       name: ${{ github.event_name == 'workflow_dispatch' && inputs.use_candidate_deploy_token && 'staging-deploy-rotation' || 'staging' }}
       url: https://abs-explorer-staging.ckwyil.workers.dev/
+    env:
+      wranglerVersion: '4.173.1'
     steps:
       - name: Checkout deploy configuration
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -278,7 +280,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: '4.173.1'
+          wranglerVersion: ${{ env.wranglerVersion }}
           packageManager: npm
           command: deploy --config wrangler.staging.json
       - name: Require staging credentials (candidate)
@@ -298,7 +300,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_CANDIDATE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: '4.173.1'
+          wranglerVersion: ${{ env.wranglerVersion }}
           packageManager: npm
           command: deploy --config wrangler.staging.json
       - name: Recheck signed-out access

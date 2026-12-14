@@ -21,7 +21,8 @@ describe('staging monitoring workflow', () => {
   });
 
   it('passes the service credentials only to the browser probe step', () => {
-    const candidate = "github.event_name == 'workflow_dispatch' && inputs.use_candidate_access_token";
+    const candidate =
+      "github.event_name == 'workflow_dispatch' && inputs.use_candidate_access_token";
     expect(JSON.stringify(workflow)).not.toContain('secrets[');
     const credentialSteps = workflow.jobs.smoke.steps.filter((step) =>
       JSON.stringify(step).includes('secrets.'),
@@ -34,8 +35,12 @@ describe('staging monitoring workflow', () => {
       const step = credentialSteps[index];
       expect(step.run).toBe('node tools/staging-smoke.mjs');
       expect(step.if).toBe('${{ ' + condition + ' }}');
-      expect(step.env.STAGING_ACCESS_CLIENT_ID).toBe('${{ secrets.' + prefix + 'ACCESS_CLIENT_ID }}');
-      expect(step.env.STAGING_ACCESS_CLIENT_SECRET).toBe('${{ secrets.' + prefix + 'ACCESS_CLIENT_SECRET }}');
+      expect(step.env.STAGING_ACCESS_CLIENT_ID).toBe(
+        '${{ secrets.' + prefix + 'ACCESS_CLIENT_ID }}',
+      );
+      expect(step.env.STAGING_ACCESS_CLIENT_SECRET).toBe(
+        '${{ secrets.' + prefix + 'ACCESS_CLIENT_SECRET }}',
+      );
     }
   });
 
