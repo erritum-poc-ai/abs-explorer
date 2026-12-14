@@ -17,23 +17,18 @@ export function expiryStatus(date, now = Date.now()) {
   return 'Outside rotation window';
 }
 
-function optionalExpiryStatus(date, now) {
-  if (!date) return 'Not recorded';
-  return expiryStatus(date, now);
-}
-
 export function checkCredentialExpiries(env, now = Date.now()) {
   const deployment = expiryStatus(env.STAGING_DEPLOY_TOKEN_EXPIRES_ON, now);
   const monitoring = expiryStatus(env.STAGING_ACCESS_TOKEN_EXPIRES_ON, now);
-  const preview = optionalExpiryStatus(env.PREVIEW_DEPLOY_TOKEN_EXPIRES_ON, now);
-  const production = optionalExpiryStatus(env.PRODUCTION_DEPLOY_TOKEN_EXPIRES_ON, now);
-  const securityAlerts = optionalExpiryStatus(env.SECURITY_ALERTS_TOKEN_EXPIRES_ON, now);
+  const preview = expiryStatus(env.PREVIEW_DEPLOY_TOKEN_EXPIRES_ON, now);
+  const production = expiryStatus(env.PRODUCTION_DEPLOY_TOKEN_EXPIRES_ON, now);
+  const securityAlerts = expiryStatus(env.SECURITY_ALERTS_TOKEN_EXPIRES_ON, now);
+  const appKey = expiryStatus(env.AUTOMATED_PR_APP_KEY_ROTATE_BY, now);
 
-  const requiredOk = [deployment, monitoring].every((value) => value === 'Outside rotation window');
-  const optionalOk = [preview, production, securityAlerts].every(
-    (value) => value === 'Not recorded' || value === 'Outside rotation window',
+  const requiredOk = [deployment, monitoring, preview, production, securityAlerts, appKey].every(
+    (value) => value === 'Outside rotation window',
   );
-  const ok = requiredOk && optionalOk;
+  const ok = requiredOk;
 
   const summary = [
     '### Credential expiry check',
@@ -45,8 +40,9 @@ export function checkCredentialExpiries(env, now = Date.now()) {
     `| Cloudflare preview deploy | ${preview} |`,
     `| Cloudflare production deploy | ${production} |`,
     `| GitHub security alerts PAT | ${securityAlerts} |`,
+    `| GitHub App PR signing key | ${appKey} |`,
     '',
-    'This checks recorded expiry metadata, not whether credentials are valid or rotated.',
+    'This checks recorded expiry/rotation dates, not whether credentials are valid or rotated.',
   ].join('\n');
   return { ok, summary };
 }
