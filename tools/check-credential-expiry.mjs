@@ -1,5 +1,6 @@
 import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { validateSecretInventory } from './secret-inventory.mjs';
 
 const dayMs = 86_400_000;
 export const warningDays = 14;
@@ -48,9 +49,20 @@ export function checkCredentialExpiries(env, now = Date.now()) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const inventory = validateSecretInventory();
   const { ok, summary } = checkCredentialExpiries(process.env);
   console.log(summary);
-  if (process.env.GITHUB_STEP_SUMMARY)
+  if (!inventory.ok) {
+    console.error('Secret inventory check failed:', inventory.errors.join('; '));
+  }
+  if (process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);
-  if (!ok) process.exitCode = 1;
+    if (!inventory.ok) {
+      appendFileSync(
+        process.env.GITHUB_STEP_SUMMARY,
+        `\nSecret inventory errors:\n${inventory.errors.map((e) => `- ${e}`).join('\n')}\n`,
+      );
+    }
+  }
+  if (!ok || !inventory.ok) process.exitCode = 1;
 }
