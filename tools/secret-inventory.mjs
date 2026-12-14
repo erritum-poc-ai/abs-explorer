@@ -1,6 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { parse } from 'yaml';
 
 /**
  * Every `secrets.<NAME>` referenced in `.github/workflows/*.yml` (other than `GITHUB_TOKEN`)
@@ -75,6 +74,21 @@ export function findWorkflowSecrets(workflowsDir = '.github/workflows') {
   return { referenced: [...referenced].sort(), dynamicFiles };
 }
 
+function readWiredExpiryVars(expiryWorkflowPath) {
+  const text = readFileSync(expiryWorkflowPath, 'utf8').replaceAll('\r\n', '\n');
+  const match =
+    /Evaluate recorded expiry dates without accessing credentials\s*\n\s*env:\s*\n([\s\S]*?)\n\s*run:\s*node tools\/check-credential-expiry\.mjs/.exec(
+      text,
+    );
+  const vars = new Set();
+  if (!match) return vars;
+  for (const line of match[1].split('\n')) {
+    const entry = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*:/.exec(line);
+    if (entry) vars.add(entry[1]);
+  }
+  return vars;
+}
+
 export function validateSecretInventory({
   workflowsDir = '.github/workflows',
   expiryWorkflowPath = '.github/workflows/credential-expiry.yml',
@@ -87,11 +101,7 @@ export function validateSecretInventory({
     errors.push(`Dynamic secrets[...] lookup found in: ${dynamicFiles.join(', ')}`);
   }
 
-  const expiryWorkflow = parse(readFileSync(expiryWorkflowPath, 'utf8'));
-  const checkStep = expiryWorkflow.jobs?.check?.steps?.find((step) =>
-    String(step.run ?? '').includes('tools/check-credential-expiry.mjs'),
-  );
-  const wiredExpiryVars = new Set(Object.keys(checkStep?.env ?? {}));
+  const wiredExpiryVars = readWiredExpiryVars(expiryWorkflowPath);
   const expiryScript = readFileSync(expiryScriptPath, 'utf8');
   const lifecycleDoc = readFileSync(lifecycleDocPath, 'utf8');
 
