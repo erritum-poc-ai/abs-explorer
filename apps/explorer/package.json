@@ -21,6 +21,6 @@
     "react-native-web": "~0.22.0"
   },
   "devDependencies": {
-    "@types/react": "~19.3.3"
+    "@types/react": "~19.3.4"
   }
 }
