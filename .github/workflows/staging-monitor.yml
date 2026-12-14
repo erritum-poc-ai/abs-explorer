@@ -45,9 +45,18 @@ jobs:
       - name: Verify signed-out access is blocked
         run: node tools/check-staging-access.mjs
       - name: Verify and time the authenticated chart flow
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.use_candidate_access_token) }}
         env:
-          STAGING_ACCESS_CLIENT_ID: ${{ secrets[github.event_name == 'workflow_dispatch' && inputs.use_candidate_access_token && 'STAGING_CANDIDATE_ACCESS_CLIENT_ID' || 'STAGING_ACCESS_CLIENT_ID'] }}
-          STAGING_ACCESS_CLIENT_SECRET: ${{ secrets[github.event_name == 'workflow_dispatch' && inputs.use_candidate_access_token && 'STAGING_CANDIDATE_ACCESS_CLIENT_SECRET' || 'STAGING_ACCESS_CLIENT_SECRET'] }}
+          STAGING_ACCESS_CLIENT_ID: ${{ secrets.STAGING_ACCESS_CLIENT_ID }}
+          STAGING_ACCESS_CLIENT_SECRET: ${{ secrets.STAGING_ACCESS_CLIENT_SECRET }}
+          VERIFY_STAGING_HEADERS: ${{ inputs.verify_security_headers || vars.STAGING_VERIFY_HEADERS == 'true' }}
+          CANDIDATE_ACCESS_TOKEN: ${{ github.event_name == 'workflow_dispatch' && inputs.use_candidate_access_token }}
+        run: node tools/staging-smoke.mjs
+      - name: Verify and time the authenticated chart flow (candidate)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.use_candidate_access_token }}
+        env:
+          STAGING_ACCESS_CLIENT_ID: ${{ secrets.STAGING_CANDIDATE_ACCESS_CLIENT_ID }}
+          STAGING_ACCESS_CLIENT_SECRET: ${{ secrets.STAGING_CANDIDATE_ACCESS_CLIENT_SECRET }}
           VERIFY_STAGING_HEADERS: ${{ inputs.verify_security_headers || vars.STAGING_VERIFY_HEADERS == 'true' }}
           CANDIDATE_ACCESS_TOKEN: ${{ github.event_name == 'workflow_dispatch' && inputs.use_candidate_access_token }}
         run: node tools/staging-smoke.mjs

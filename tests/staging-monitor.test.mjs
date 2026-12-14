@@ -21,14 +21,27 @@ describe('staging monitoring workflow', () => {
   });
 
   it('passes the service credentials only to the browser probe step', () => {
+    const candidate =
+      "github.event_name == 'workflow_dispatch' && inputs.use_candidate_access_token";
+    expect(JSON.stringify(workflow)).not.toContain('secrets[');
     const credentialSteps = workflow.jobs.smoke.steps.filter((step) =>
-      JSON.stringify(step).includes('secrets['),
+      JSON.stringify(step).includes('secrets.'),
     );
-    expect(credentialSteps).toHaveLength(1);
-    expect(credentialSteps[0].run).toBe('node tools/staging-smoke.mjs');
-    expect(credentialSteps[0].env.STAGING_ACCESS_CLIENT_SECRET).toContain(
-      "inputs.use_candidate_access_token && 'STAGING_CANDIDATE_ACCESS_CLIENT_SECRET' || 'STAGING_ACCESS_CLIENT_SECRET'",
-    );
+    expect(credentialSteps).toHaveLength(2);
+    for (const [index, prefix, condition] of [
+      [0, 'STAGING_', `!(${candidate})`],
+      [1, 'STAGING_CANDIDATE_', candidate],
+    ]) {
+      const step = credentialSteps[index];
+      expect(step.run).toBe('node tools/staging-smoke.mjs');
+      expect(step.if).toBe('${{ ' + condition + ' }}');
+      expect(step.env.STAGING_ACCESS_CLIENT_ID).toBe(
+        '${{ secrets.' + prefix + 'ACCESS_CLIENT_ID }}',
+      );
+      expect(step.env.STAGING_ACCESS_CLIENT_SECRET).toBe(
+        '${{ secrets.' + prefix + 'ACCESS_CLIENT_SECRET }}',
+      );
+    }
   });
 
   it('keeps the intentionally failing notification drill away from staging and secrets', () => {
