@@ -39,10 +39,19 @@ it('only packages, signs and deploys when explicitly opted in on trusted main', 
 it('keeps deployment credentials out of verify and pins deploy actions', () => {
   expect(JSON.stringify(verify)).not.toContain('CLOUDFLARE_API_TOKEN');
   expect(JSON.stringify(verify)).not.toContain('CLOUDFLARE_CANDIDATE_API_TOKEN');
-  const cloudflare = deploy.steps.find(({ id }) => id === 'deploy_cloudflare');
-  expect(cloudflare.with.apiToken).toContain(
-    "inputs.use_candidate_deploy_token && 'CLOUDFLARE_CANDIDATE_API_TOKEN' || 'CLOUDFLARE_API_TOKEN'",
-  );
+  const candidate = "github.event_name == 'workflow_dispatch' && inputs.use_candidate_deploy_token";
+  expect(JSON.stringify(deploy)).not.toContain('secrets[');
+  for (const [suffix, condition, secret] of [
+    ['', `!(${candidate})`, 'CLOUDFLARE_API_TOKEN'],
+    ['_candidate', candidate, 'CLOUDFLARE_CANDIDATE_API_TOKEN'],
+  ]) {
+    const cloudflare = deploy.steps.find(({ id }) => id === `deploy_cloudflare${suffix}`);
+    const ref = '${{ secrets.' + secret + ' }}';
+    expect(cloudflare.if).toBe('${{ ' + condition + ' }}');
+    expect(cloudflare.with.apiToken).toBe(ref);
+    const validation = deploy.steps.find((step) => step.env?.API_TOKEN === ref);
+    expect(validation.if).toBe(cloudflare.if);
+  }
   expect(ci.permissions).toEqual({ contents: 'read' });
   expect(config).toMatchObject({
     name: 'abs-explorer-staging',
