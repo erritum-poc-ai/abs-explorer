@@ -15,7 +15,7 @@ Every same-repository pull request deploys a throwaway Worker named
 Fork PRs never receive Cloudflare credentials. The Worker is deleted when the PR
 closes (merged or not). The preview token was configured on 2026-12-13 and
 expires on 2027-12-13 (tracked with the other credentials in
-[#84](https://github.com/erritum-poc-ai/test-t3-code-ai/issues/84)). Before enabling, the owner must:
+[#84](https://github.com/erritum-poc-ai/abs-explorer/issues/84)). Before enabling, the owner must:
 
 1. In Cloudflare, create an API token that can edit Workers Scripts on the
    account (previews create and delete Workers, so the staging Worker-scoped
@@ -68,7 +68,7 @@ label only removes the separate manual trigger.
 ## Operational ownership & incident response
 
 - **Incident, deployment, and credential owner:** `@erritum` responds to production incidents, failed staging auto-deploys, monitor failures, and credential rotation checkpoints across `preview`, `staging`, and `production`.
-- **Credential inventory & rotation:** tracked in [credential-lifecycle.md](credential-lifecycle.md) and [#84](https://github.com/erritum-poc-ai/test-t3-code-ai/issues/84). `PREVIEW_DEPLOY_TOKEN_EXPIRES_ON` (`2027-12-13`) and optional `PRODUCTION_DEPLOY_TOKEN_EXPIRES_ON` are evaluated alongside the staging tokens in `.github/workflows/credential-expiry.yml` without exposing secret values.
+- **Credential inventory & rotation:** tracked in [credential-lifecycle.md](credential-lifecycle.md) and [#84](https://github.com/erritum-poc-ai/abs-explorer/issues/84). `PREVIEW_DEPLOY_TOKEN_EXPIRES_ON` (`2027-12-13`) and optional `PRODUCTION_DEPLOY_TOKEN_EXPIRES_ON` are evaluated alongside the staging tokens in `.github/workflows/credential-expiry.yml` without exposing secret values.
 
 ## Web bundle budget and splitting evaluation
 
