@@ -363,7 +363,7 @@ it('keeps automatic writes on trusted main and limits the proposed files', async
   expect(Object.keys(workflow.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
   const job = workflow.jobs.sync;
   expect(job.if).toBe(
-    "(github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer') && github.ref == 'refs/heads/main'",
+    "github.repository == 'erritum-poc-ai/abs-explorer' && github.ref == 'refs/heads/main'",
   );
   expect(job.permissions ?? workflow.permissions).toEqual({ contents: 'read' });
   const report = job.steps.find(

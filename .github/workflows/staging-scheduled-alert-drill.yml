@@ -7,7 +7,7 @@ permissions:
 jobs:
   drill:
     if: >-
-      (github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer') && github.ref == 'refs/heads/main' &&
+      github.repository == 'erritum-poc-ai/abs-explorer' && github.ref == 'refs/heads/main' &&
       github.event_name == 'schedule' && github.run_attempt == '1' &&
       vars.STAGING_ALERT_DRILL_AT != ''
     runs-on: ubuntu-latest

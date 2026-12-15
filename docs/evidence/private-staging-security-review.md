@@ -10,7 +10,7 @@
 - Commit: `ac71e2ba4df74ea247fc70f15089075a2dddaef3`
 - Cloudflare Worker version: `e25cc6cd-291e-4524-88cd-25b1bb953c41`
 - Archive SHA-256: `ad4b6c60a31d06570507dc240c4e5a80c9c620f2172be0b0471c7b11af54f73e`
-- Deployment run: https://github.com/erritum/test-t3-code-ai/actions/runs/48751220077
+- Deployment run: https://github.com/erritum-poc-ai/abs-explorer/actions/runs/48751220077
 
 ---
 
@@ -71,19 +71,19 @@ Tested all input and URL-parameter validation cases in the authenticated Chrome 
 ### 6. Evidence Review — **PASS (with noted limitations)**
 All four referenced GitHub artifacts/comments exist, are authentic, and were verified read-only without re-running workflows:
 
-1. **Scheduled Monitor (`https://github.com/erritum/test-t3-code-ai/actions/runs/48844650887`):**
+1. **Scheduled Monitor (`https://github.com/erritum-poc-ai/abs-explorer/actions/runs/48844650887`):**
    - **Verified:** Workflow `staging-monitor.yml` (#16), triggered via `schedule` on `2026-12-11 18:12` against `main` (`ac71e2b`), completed with status `Success` in `47s` (`Authenticated staging smoke`: `42s`; `Intentional notification drill`: `0s`).
    - **Limitation:** Detailed job logs require GitHub sign-in to view. The `Intentional notification drill` job was `0s` (skipped during scheduled pass), so scheduled failure notification delivery is not proven by a passing scheduled run.
 
-2. **Rollback Drill (`https://github.com/erritum/test-t3-code-ai/issues/31#issuecomment-7607686238`):**
+2. **Rollback Drill (`https://github.com/erritum-poc-ai/abs-explorer/issues/31#issuecomment-7607686238`):**
    - **Verified:** Comment by `@erritum` (`2026-12-11T02:30:04Z`) documenting a staging-only rollback drill restoring Worker version `68f498a1-3e96-471e-8ff7-e9779f783071` after a second staging build (`48698027009`), with signed-out Access checks (`48698377454`) and post-rollback authenticated smoke (`48698473306`).
    - **Limitation:** Covers an earlier staging version (`68f498a1-...`), not the current target build (`e25cc6cd-...`), and relies on recorded workflow evidence rather than live re-execution.
 
-3. **Signed Inventory / Archive (`https://github.com/erritum/test-t3-code-ai/issues/31#issuecomment-7609737862`):**
+3. **Signed Inventory / Archive (`https://github.com/erritum-poc-ai/abs-explorer/issues/31#issuecomment-7609737862`):**
    - **Verified:** Comment by `@erritum` (`2026-12-11T04:22:00Z`) documenting signed inventory verification on run `48712298553` and independent archive inspection (21 npm package entries, 3 shipped files, no source maps in archive), plus signed-out and authenticated chart checks (`48712527608`).
    - **Limitation:** Verifies signed inventory/package attribution for that earlier run; does not verify scheduled alert delivery or constitute independent runtime security testing of the current build.
 
-4. **Review Metadata (`https://github.com/erritum/test-t3-code-ai/issues/31#issuecomment-7641485596`):**
+4. **Review Metadata (`https://github.com/erritum-poc-ai/abs-explorer/issues/31#issuecomment-7641485596`):**
    - **Verified:** Comment by `@erritum` (`2026-12-12T01:40:18Z`) recording deployment run `48751220077`, commit `ac71e2ba4df74ea247fc70f15089075a2dddaef3`, Worker version `e25cc6cd-291e-4524-88cd-25b1bb953c41`, and archive SHA-256 `ad4b6c60a31d06570507dc240c4e5a80c9c620f2172be0b0471c7b11af54f73e`.
    - **Limitation:** Explicitly notes that authorization and metadata verification are not execution or sign-off. Also verified deployment run `48751220077` (CI #192, `Success`, `1m 55s`) produced artifacts `source-dependency-sbom` and `staging-web-1`.
 
@@ -97,7 +97,7 @@ All four referenced GitHub artifacts/comments exist, are authentic, and were ver
 - **CSV formula-prefixing on adversarial data:** No formula-starting values (`=`, `+`, `-`, `@`) exist in the static CPI snapshot row inspected; runtime `'`-prefixing behavior for arbitrary formula-like strings was not exercised against live or injected data.
 - **External ABS links:** Per scope rules, external `abs.gov.au` and `data.api.abs.gov.au` URLs were not clicked or fetched; DOM links use `<div role="link">` without `href` attributes, and target URLs were verified via the same-origin JS bundle.
 - **Historical evidence limitations (Check 6):** Scheduled failure-notification delivery (skipped `0s` job on passing run `48844650887`), GitHub job logs requiring sign-in, and rollback behavior specifically for Worker version `e25cc6cd-...` remain unverified by live execution.
-- **Runtime build identity:** Static bundle hash (`index-44b649a38ba15f541de1fe5867420359.js`) and snapshot timestamp (`2026-12-10T06:11:45.914Z`) were observed; the bundle filename matches the restored [deployment artifact](https://github.com/erritum/test-t3-code-ai/actions/runs/48751220077), while exact Cloudflare Worker version UUID matching (`e25cc6cd-291e-4524-88cd-25b1bb953c41`) was taken from Check 6 metadata rather than directly read from Cloudflare admin.
+- **Runtime build identity:** Static bundle hash (`index-44b649a38ba15f541de1fe5867420359.js`) and snapshot timestamp (`2026-12-10T06:11:45.914Z`) were observed; the bundle filename matches the restored [deployment artifact](https://github.com/erritum-poc-ai/abs-explorer/actions/runs/48751220077), while exact Cloudflare Worker version UUID matching (`e25cc6cd-291e-4524-88cd-25b1bb953c41`) was taken from Check 6 metadata rather than directly read from Cloudflare admin.
 - **Reviewer independence note:** Hermes executed the automated browser checks against Chrome CDP after the owner (`@erritum`) authenticated; both agents and the owner review the sanitized report and repository changes. The completed staging review applies only to the web staging build (`ac71e2b` / `e25cc6cd`) and is not a public-launch approval or native device review.
 
-**Sign-off / closure:** Review completed cleanly with no findings in the tested scope (`2026-12-12T02:25:30Z`). See [#31](https://github.com/erritum/test-t3-code-ai/issues/31) for remaining scheduled alert-delivery verification and release authorization.
+**Sign-off / closure:** Review completed cleanly with no findings in the tested scope (`2026-12-12T02:25:30Z`). See [#31](https://github.com/erritum-poc-ai/abs-explorer/issues/31) for remaining scheduled alert-delivery verification and release authorization.

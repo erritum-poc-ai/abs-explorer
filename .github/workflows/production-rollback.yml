@@ -15,7 +15,7 @@ permissions:
 jobs:
   rollback:
     if: >-
-      (github.repository == 'erritum-poc-ai/test-t3-code-ai' || github.repository == 'erritum-poc-ai/abs-explorer') && github.ref == 'refs/heads/main' &&
+      github.repository == 'erritum-poc-ai/abs-explorer' && github.ref == 'refs/heads/main' &&
       inputs.confirm
     runs-on: ubuntu-latest
     timeout-minutes: 10
