@@ -13,7 +13,7 @@ const policies = [
     exclude: [],
   },
   {
-    name: 'abs-explorer-staging-monitor service auth',
+    name: 'abs-explorer-staging-monitor-v2 service auth',
     decision: 'non_identity',
     include: [{ service_token: { token_id: tokenId } }],
     require: [],
@@ -39,6 +39,13 @@ describe('staging Access policy drift', () => {
     );
     expect(() => checkPolicy(app, [...policies, { decision: 'bypass' }], email, tokenId)).toThrow(
       'exactly two',
+    );
+  });
+
+  it('rejects the old monitor policy name even with the approved service token', () => {
+    const oldMonitor = { ...policies[1], name: 'abs-explorer-staging-monitor service auth' };
+    expect(() => checkPolicy(app, [policies[0], oldMonitor], email, tokenId)).toThrow(
+      'Service Auth policy differs',
     );
   });
 

@@ -31,7 +31,7 @@ export function checkPolicy(app, policies, email, serviceTokenId) {
     throw new Error('The staging human Allow policy differs from its approved baseline.');
   }
   const monitor = policies.find(
-    (policy) => policy?.name === 'abs-explorer-staging-monitor service auth',
+    (policy) => policy?.name === 'abs-explorer-staging-monitor-v2 service auth',
   );
   if (
     monitor?.decision !== 'non_identity' ||
