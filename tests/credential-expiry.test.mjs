@@ -43,6 +43,7 @@ it('requires expiry or rotation dates for every active non-auto-rotated secret a
   expect(missing.ok).toBe(false);
   expect(missing.summary).toContain('Cloudflare preview deploy | Missing expiry metadata');
   expect(missing.summary).toContain('Cloudflare production deploy | Missing expiry metadata');
+  expect(missing.summary).toContain('Cloudflare Access drift read | Missing expiry metadata');
   expect(missing.summary).toContain('GitHub security alerts PAT | Missing expiry metadata');
   expect(missing.summary).toContain('GitHub App PR signing key | Missing expiry metadata');
 
@@ -52,6 +53,7 @@ it('requires expiry or rotation dates for every active non-auto-rotated secret a
       STAGING_ACCESS_TOKEN_EXPIRES_ON: '2027-03-12',
       PREVIEW_DEPLOY_TOKEN_EXPIRES_ON: '2026-12-20',
       PRODUCTION_DEPLOY_TOKEN_EXPIRES_ON: '2027-12-13',
+      CLOUDFLARE_ACCESS_READ_TOKEN_EXPIRES_ON: '2027-01-15',
       SECURITY_ALERTS_TOKEN_EXPIRES_ON: '2027-01-13',
       AUTOMATED_PR_APP_KEY_ROTATE_BY: '2027-12-13',
     },
@@ -64,12 +66,38 @@ it('requires expiry or rotation dates for every active non-auto-rotated secret a
   expect(previewExpiring.summary).toContain(
     'Cloudflare production deploy | Outside rotation window',
   );
+  expect(previewExpiring.summary).toContain(
+    'Cloudflare Access drift read | Outside rotation window',
+  );
   expect(previewExpiring.summary).toContain('GitHub security alerts PAT | Outside rotation window');
   expect(previewExpiring.summary).toContain('GitHub App PR signing key | Outside rotation window');
   expect(previewExpiring.summary).not.toContain('2026-12-20');
   expect(previewExpiring.summary).not.toContain('2027-12-13');
   expect(previewExpiring.summary).not.toContain('2027-03-12');
+  expect(previewExpiring.summary).not.toContain('2027-01-15');
   expect(previewExpiring.summary).not.toContain('2027-01-13');
+
+  const baseHealthy = {
+    STAGING_DEPLOY_TOKEN_EXPIRES_ON: '2027-03-12',
+    STAGING_ACCESS_TOKEN_EXPIRES_ON: '2027-03-12',
+    PREVIEW_DEPLOY_TOKEN_EXPIRES_ON: '2027-12-13',
+    PRODUCTION_DEPLOY_TOKEN_EXPIRES_ON: '2027-12-13',
+    CLOUDFLARE_ACCESS_READ_TOKEN_EXPIRES_ON: '2027-01-15',
+    SECURITY_ALERTS_TOKEN_EXPIRES_ON: '2027-01-13',
+    AUTOMATED_PR_APP_KEY_ROTATE_BY: '2027-12-13',
+  };
+
+  expect(checkCredentialExpiries(baseHealthy, now).ok).toBe(true);
+
+  const driftExpiring = checkCredentialExpiries(
+    { ...baseHealthy, CLOUDFLARE_ACCESS_READ_TOKEN_EXPIRES_ON: '2026-12-20' },
+    now,
+  );
+  expect(driftExpiring.ok).toBe(false);
+  expect(driftExpiring.summary).toContain(
+    'Cloudflare Access drift read | Rotation due within 14 days',
+  );
+  expect(driftExpiring.summary).not.toContain('2026-12-20');
 });
 
 it('keeps the scheduled check opt-in, read-only and outside secret-bearing environments', () => {
