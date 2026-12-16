@@ -109,11 +109,34 @@ These are candidate mappings for a static, read-only single-page app with commit
 
 The `Staging DAST` workflow runs the pinned OWASP ZAP image (digest-pinned 2.17.1) with `zap-baseline.py` against `https://abs-explorer-staging.ckwyil.workers.dev/` only. It first checks that signed-out access is still blocked. It then makes an authenticated preflight request and writes a ZAP replacer configuration that adds the `staging-monitor` service-token headers only to staging-origin URLs. The credentials are never passed on the command line, and the configuration file is deleted after the scan. Raw ZAP output (URLs and evidence) stays on the runner. The job summary shows only rule IDs, validated alert names, risk levels and instance counts. The workflow fails on a High-risk alert, an incomplete scan or any non-staging site in the report.
 
+**First run (16 December 2026, `main` at `b9710e2`, [run 49795327995](https://github.com/erritum-poc-ai/abs-explorer/actions/runs/49795327995)):** passed with 0 High, 1 Medium, 3 Low and 4 Informational alerts. This staging build predates the #174 headers.
+
+| Rule | Risk | Triage |
+| --- | --- | --- |
+| 10055-6 CSP: `style-src 'unsafe-inline'` | Medium | Known and accepted for now: React Native Web injects inline styles (see ASVS V3 above). Revisit if the styling approach changes. |
+| 90004-2 Cross-Origin-Embedder-Policy missing | Low | Not adopted: COEP `require-corp` brings no benefit to a page without cross-origin isolation needs and could block future embeds. COOP and CORP are sent. |
+| 10096 Timestamp Disclosure (Unix) | Low | Expected false positive: numeric values in the bundled statistics and JS bundle. |
+| 10110 Dangerous JS Functions | Low | Matches inside the bundled third-party libraries; the app source has no `eval` or `innerHTML` use. Recheck if it starts pointing at app code. |
+| 10015, 10049-2, 10049-3, 10109 | Informational | Cache-control and SPA notices; the Cache-Control review is under Secure headers. |
+
 Run it manually from **Actions → Staging DAST → Run workflow** on `main`. The repository variable `STAGING_DAST_ENABLED=true` enables the weekly run. Set it to any other value to pause the schedule. Do not point it at production, ABS or any other origin without written authorisation.
+
+### Scorecard baseline
+
+The first successful run (16 December 2026, `main` at `18c94c0`) scored 5.6 out of 10. Binary-Artifacts, CI-Tests, Dangerous-Workflow, Pinned-Dependencies, SAST, Security-Policy and Vulnerabilities scored 10, and Token-Permissions scored 9. Low scores and their triage:
+
+- **Code-Review (0), Branch-Protection (4):** this is a single-maintainer repository, and the ruleset requires PRs and status checks but no approving review. Adding a required reviewer needs a second maintainer, which is an owner decision.
+- **Dependency-Update-Tool (0):** there is no Dependabot or Renovate configuration. Updates follow [dependency maintenance](dependency-maintenance.md). This is a candidate follow-up.
+- **License (0):** there is no licence file. Choosing one is an owner or legal decision.
+- **Maintained (0):** the repository is under 90 days old, and this score improves with age.
+- **CII-Best-Practices (0), Fuzzing (0):** not planned at this stage.
 
 ### Scanner selection and triage
 
 - **Semgrep:** evaluated and not added for now. CodeQL `security-extended` plus `eslint-plugin-security` already cover the OWASP JavaScript rule families, and Semgrep registry rules would need pinning and a separate token-free runner. Revisit this if CodeQL misses a class of issue.
+- **First `security-extended` alerts (16 December 2026):**
+  - `js/file-system-race` in `tools/check-bundle-budget.mjs` was fixed by reading each file once.
+  - `js/file-access-to-http` (`tools/refresh-action-pins.mjs`) and `js/http-to-file-access` (`tools/refresh-toolchain-pins.mjs`) were dismissed as "won't fix" with a reason. They are the intended behaviour of the manual pin-refresh tools. Action names are regex-validated and sent only to `api.github.com`, and only exact versions, 40-character SHAs and SHA-256 digests are written back to files.
 - **Moderate advisories (for example `css-what`):** proposed SLA is triage within 30 days and a fix or a documented time-limited acceptance within 90 days. These are reported by `security:audit` and OSV but not gated.
 - **Required checks:** the owner approved making CodeQL and OSV-Scanner required on 16 December 2026, after both had run on PR #177. Confirm fork PR behaviour when the next fork PR arrives.
 

@@ -29,12 +29,15 @@ export function measureDist(root = 'apps/explorer/dist') {
   let jsGzipBytes = 0;
   let jsFileCount = 0;
   for (const file of files) {
-    const size = statSync(file).size;
-    totalDistBytes += size;
     if (file.endsWith('.js')) {
+      // Read once and measure the same bytes, avoiding a stat/read race (CWE-367).
+      const contents = readFileSync(file);
+      totalDistBytes += contents.length;
       jsFileCount++;
-      jsBytes += size;
-      jsGzipBytes += gzipSync(readFileSync(file), { level: 9 }).length;
+      jsBytes += contents.length;
+      jsGzipBytes += gzipSync(contents, { level: 9 }).length;
+    } else {
+      totalDistBytes += statSync(file).size;
     }
   }
   if (!jsFileCount) throw new Error('No exported web JavaScript bundle was found.');

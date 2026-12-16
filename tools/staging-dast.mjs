@@ -74,7 +74,9 @@ export function summariseZap(report) {
       const name = String(alert?.name ?? alert?.alert ?? '');
       return {
         id: safeRuleId(id) ? id : '?',
-        name: /^[\w ()./,'-]{1,120}$/.test(name) ? name : '(unrecognised alert name)',
+        // Colons appear in ZAP names such as "CSP: style-src unsafe-inline". `|`, `<`, `>`
+        // and backticks stay excluded so a name cannot break the Markdown table or inject HTML.
+        name: /^[\w ()./,':-]{1,120}$/.test(name) ? name : '(unrecognised alert name)',
         risk: risk >= 0 && risk <= 3 ? risk : 3,
         count: Number.isInteger(count) && count >= 0 ? count : 1,
       };
