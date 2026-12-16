@@ -219,9 +219,9 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           curl --fail --silent --show-error --location --retry 3 \
-            https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_linux_amd64.tar.gz \
+            https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz \
             --output "$RUNNER_TEMP/syft.tar.gz"
-          echo 'ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b  '"$RUNNER_TEMP/syft.tar.gz" | sha256sum --check --status
+          echo '8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8  '"$RUNNER_TEMP/syft.tar.gz" | sha256sum --check --status
           tar -xzf "$RUNNER_TEMP/syft.tar.gz" -C "$RUNNER_TEMP" syft
           "$RUNNER_TEMP/syft" scan 'file:pnpm-lock.yaml' -o "cyclonedx-json=$RUNNER_TEMP/abs-source-sbom.cdx.json"
           node -e 'const s = require(process.argv[1]); if (s.bomFormat !== "CycloneDX" || !s.components?.some(c => c.name === "expo") || !s.components?.some(c => c.name === "typescript")) process.exit(1)' "$RUNNER_TEMP/abs-source-sbom.cdx.json"
@@ -373,7 +373,7 @@ jobs:
       name: ${{ github.event_name == 'workflow_dispatch' && inputs.use_candidate_deploy_token && 'staging-deploy-rotation' || 'staging' }}
       url: https://abs-explorer-staging.ckwyil.workers.dev/
     env:
-      wranglerVersion: '4.173.1'
+      wranglerVersion: '4.175.0'
     steps:
       - name: Checkout deploy configuration
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
