@@ -66,11 +66,20 @@ describe('OWASP scanning workflows', () => {
   it('scans only private staging, from trusted main, with an opt-in schedule', () => {
     const dast = read('staging-dast.yml');
     expect(dast.permissions).toEqual({ contents: 'read' });
-    expect(Object.keys(dast.on)).toEqual(['workflow_dispatch', 'schedule']);
+    expect(Object.keys(dast.on)).toEqual(['workflow_dispatch', 'schedule', 'workflow_run']);
+    expect(dast.on).not.toHaveProperty('pull_request');
+    expect(dast.on).not.toHaveProperty('pull_request_target');
     const job = dast.jobs.zap_baseline;
     expect(job.if).toContain("github.repository == 'erritum-poc-ai/abs-explorer'");
     expect(job.if).toContain("github.ref == 'refs/heads/main'");
-    expect(job.if).toContain("vars.STAGING_DAST_ENABLED == 'true'");
+    expect(job.if).toContain(
+      "(github.event_name == 'schedule' && vars.STAGING_DAST_ENABLED == 'true')",
+    );
+    expect(job.if).toContain(
+      "(github.event_name == 'workflow_run' && needs.staging_deploy.outputs.deployed == 'true')",
+    );
+    expect(job).not.toHaveProperty('permissions');
+    expect(job.concurrency).toEqual({ group: 'staging-dast', 'cancel-in-progress': false });
     expect(job.environment.name).toBe('staging-monitor');
     expect(job.env.ZAP_TARGET).toBe(`${staging}/`);
     expect(job.env.ZAP_IMAGE).toMatch(/^ghcr\.io\/zaproxy\/zaproxy@sha256:[a-f0-9]{64}$/);
@@ -98,6 +107,44 @@ describe('OWASP scanning workflows', () => {
     const cleanup = job.steps.find((step) => step.name === 'Remove ZAP Access configuration');
     expect(cleanup.if).toBe('always()');
     expect(cleanup.run).toContain('zap-auth.prop');
+  });
+
+  it('scans after a successful same-repository main staging deploy without trusting the run', () => {
+    const dast = read('staging-dast.yml');
+    expect(dast.on.workflow_run).toEqual({
+      workflows: ['CI'],
+      types: ['completed'],
+      branches: ['main'],
+    });
+    const gate = dast.jobs.staging_deploy;
+    for (const condition of [
+      "github.event_name == 'workflow_run'",
+      "github.repository == 'erritum-poc-ai/abs-explorer'",
+      "github.event.workflow_run.path == '.github/workflows/ci.yml'",
+      'github.event.workflow_run.head_repository.full_name == github.repository',
+      "github.event.workflow_run.head_branch == 'main'",
+      "github.event.workflow_run.conclusion == 'success'",
+      "(github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')",
+    ]) {
+      expect(gate.if).toContain(condition);
+    }
+    // The gate only reads the triggering run's job list: no checkout, environment or secrets.
+    expect(gate.permissions).toEqual({ actions: 'read' });
+    expect(gate).not.toHaveProperty('environment');
+    const gateText = JSON.stringify(gate);
+    expect(gateText).not.toContain('secrets.');
+    expect(gateText).not.toContain('actions/checkout');
+    expect(gateText).toContain('select(.name == \\"Deploy private web staging\\" and');
+    // The job name the gate looks for must match CI's staging deploy job.
+    expect(read('ci.yml').jobs.deploy_staging.name).toBe('Deploy private web staging');
+    // Attacker-influenced run fields stay out of scripts and checkouts.
+    const scanText = JSON.stringify(dast.jobs.zap_baseline);
+    expect(scanText).not.toContain('workflow_run.head');
+    expect(gate.steps.map((step) => step.run).join('\n')).not.toContain('${{');
+    const checkout = dast.jobs.zap_baseline.steps.find((step) =>
+      step.uses?.startsWith('actions/checkout@'),
+    );
+    expect(checkout.with).toEqual({ 'persist-credentials': false });
   });
 });
 
