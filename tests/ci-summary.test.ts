@@ -53,6 +53,11 @@ describe('CI summary', () => {
     expect(text).toContain(
       '| CodeQL (JavaScript/TypeScript and Actions) | See separate CodeQL checks |',
     );
+    expect(text).toContain('| OSV-Scanner (pnpm-lock.yaml) | See separate OSV-Scanner check |');
+    expect(text).toContain(
+      '| Dynamic scanning (OWASP ZAP Baseline) | Private staging, manual or opt-in; not a PR check |',
+    );
+    expect(text).toContain('| Penetration testing and native security testing | Not configured |');
     expect(text).toContain('5 tests: 3 passed, 1 failed, 1 pending/unfinished');
   });
   it('does not reuse counts when the test step did not run or the report is missing/malformed', () => {

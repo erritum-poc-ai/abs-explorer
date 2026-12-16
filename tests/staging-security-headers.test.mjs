@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { configuredAssetHeaders, unexpectedHeaders } from '../tools/staging-security-headers.mjs';
+import {
+  configuredAssetHeaders,
+  rolloutHeaders,
+  unexpectedHeaders,
+} from '../tools/staging-security-headers.mjs';
 
 it('disallows inline scripts, embedding, referrer disclosure and browser permissions', () => {
   const headers = configuredAssetHeaders();
@@ -17,6 +21,39 @@ it('disallows inline scripts, embedding, referrer disclosure and browser permiss
   expect(directives['frame-ancestors']).toEqual(["'none'"]);
   expect(headers['referrer-policy']).toBe('no-referrer');
   expect(headers['permissions-policy']).toBe('camera=(), geolocation=(), microphone=()');
+});
+
+it('isolates the browsing context and resources from other origins (OWASP Secure Headers)', () => {
+  const headers = configuredAssetHeaders();
+  expect(headers['cross-origin-opener-policy']).toBe('same-origin');
+  expect(headers['cross-origin-resource-policy']).toBe('same-origin');
+  // One year, without includeSubDomains/preload: the shared workers.dev parent is not ours.
+  expect(headers['strict-transport-security']).toBe('max-age=31536000');
+  expect(headers['x-content-type-options']).toBe('nosniff');
+  expect(headers['x-frame-options']).toBe('DENY');
+  const directives = headers['content-security-policy'].split(';').map((d) => d.trim());
+  for (const directive of ["object-src 'none'", "base-uri 'none'", "form-action 'none'"]) {
+    expect(directives).toContain(directive);
+  }
+  // Deprecated or harmful headers stay out of the policy.
+  expect(headers).not.toHaveProperty('x-xss-protection');
+  expect(headers).not.toHaveProperty('expect-ct');
+  expect(headers).not.toHaveProperty('public-key-pins');
+});
+
+it('allows rollout headers to be absent until deployed, but never weakened', () => {
+  const expected = configuredAssetHeaders();
+  for (const name of rolloutHeaders) expect(expected).toHaveProperty(name);
+  const notYetDeployed = { ...expected };
+  for (const name of rolloutHeaders) delete notYetDeployed[name];
+  expect(unexpectedHeaders(notYetDeployed)).toEqual([]);
+  expect(unexpectedHeaders({ ...expected, 'cross-origin-opener-policy': 'unsafe-none' })).toEqual([
+    'cross-origin-opener-policy',
+  ]);
+  // Established headers never get the rollout allowance.
+  const withoutCsp = { ...expected };
+  delete withoutCsp['content-security-policy'];
+  expect(unexpectedHeaders(withoutCsp)).toEqual(['content-security-policy']);
 });
 
 it('detects missing or weakened staging headers without printing response values', () => {

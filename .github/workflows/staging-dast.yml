@@ -1,0 +1,55 @@
+name: Staging DAST
+# OWASP ZAP Baseline (passive) against private staging only. Never scans ABS or other origins.
+on:
+  workflow_dispatch:
+  schedule:
+    # Opt-in: runs only when the STAGING_DAST_ENABLED repository variable is 'true'.
+    - cron: '17 4 * * 2'
+permissions:
+  contents: read
+concurrency:
+  group: staging-dast
+  cancel-in-progress: false
+jobs:
+  zap_baseline:
+    name: OWASP ZAP Baseline (staging)
+    if: >-
+      github.repository == 'erritum-poc-ai/abs-explorer' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'schedule' && vars.STAGING_DAST_ENABLED == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: staging-monitor
+    env:
+      ZAP_IMAGE: ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c # 2.17.1
+      ZAP_TARGET: https://abs-explorer-staging.ckwyil.workers.dev/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Verify signed-out access is blocked
+        run: node tools/check-staging-access.mjs
+      - name: Preflight authenticated access and write ZAP configuration
+        env:
+          STAGING_ACCESS_CLIENT_ID: ${{ secrets.STAGING_ACCESS_CLIENT_ID }}
+          STAGING_ACCESS_CLIENT_SECRET: ${{ secrets.STAGING_ACCESS_CLIENT_SECRET }}
+        run: node tools/staging-dast.mjs prepare "$RUNNER_TEMP/zap"
+      - name: Run ZAP Baseline
+        # Raw ZAP output includes URLs and evidence; it stays on the runner. The credentials
+        # are read from a config file, not passed on the command line.
+        run: |
+          chmod 0777 "$RUNNER_TEMP/zap"
+          set +e
+          docker run --rm -v "$RUNNER_TEMP/zap:/zap/wrk:rw" "$ZAP_IMAGE" \
+            zap-baseline.py -t "$ZAP_TARGET" -J report.json -I -m 2 \
+            -z "-configfile /zap/wrk/zap-auth.prop" > /dev/null 2>&1
+          echo "ZAP_EXIT=$?" >> "$GITHUB_ENV"
+      - name: Remove ZAP Access configuration
+        if: always()
+        run: rm -f "$RUNNER_TEMP/zap/zap-auth.prop"
+      - name: Summarise findings
+        run: node tools/staging-dast.mjs summary "$RUNNER_TEMP/zap/report.json" "$ZAP_EXIT"

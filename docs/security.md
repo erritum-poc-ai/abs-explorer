@@ -20,20 +20,23 @@
 | Secretlint | `pnpm security:secrets`; `verify` | Scans working-tree tracked and non-ignored untracked files, including dotfiles, not Git history or ignored untracked files. Its wrapper suppresses raw scanner output. GitHub secret scanning and push protection were enabled when checked on 10 December 2026; periodically re-check repository settings. |
 | Dependency advisory audit | `pnpm security:audit`; `verify` | Fails high/critical advisories and scanner errors; moderate/low are reported, not gated. It depends on the registry's advisory coverage and network availability. |
 | Source dependency SBOM | `verify`; generated on PRs, uploaded only on trusted `main` runs | Pinned Syft binary and SHA-256 produce CycloneDX from `pnpm-lock.yaml`, including application and tooling dependencies. An unsigned record includes commit and file hashes. This is not a shipped-artifact inventory or attestation. |
-| CodeQL JavaScript/TypeScript and Actions | Separate configured workflow on PRs, `main`, weekly and manual; uploaded to GitHub code scanning | Requires GitHub code scanning and upload permissions. Workflow success is not proof of no findings. **Not currently a required branch-protection check**; an admin must review results and configure required checks/code-scanning merge protection after successful runs. Fork permissions and skipped runs need verification. |
+| CodeQL JavaScript/TypeScript and Actions | Separate configured workflow on PRs, `main`, weekly and manual; uploaded to GitHub code scanning | Runs the `security-extended` query suite (default queries plus lower-precision OWASP Top 10 / CWE security queries). Review new alerts after each suite change; dismiss false positives with a reason rather than lowering the suite. Requires GitHub code scanning and upload permissions. Workflow success is not proof of no findings. **Required on `main`** since 16 December 2026. The `main` ruleset requires the `CodeQL (javascript-typescript)` and `CodeQL (actions)` checks, plus code-scanning merge protection for CodeQL, which blocks new alerts at error level or with security severity high or above. Fork PR uploads and skipped runs still need verification. A fork PR whose CodeQL upload fails is blocked, not passed. |
 | Open GitHub Security and quality alerts on `main` | Separate job in the daily CI run and manual CI runs on `main` without staging deployment | Queries all pages of Code scanning (`GITHUB_TOKEN` with `security-events: read`), Dependabot vulnerabilities and malware (`/dependabot/alerts`), and Secret scanning (`/secret-scanning/alerts`) using a read-only `SECURITY_ALERTS_TOKEN` secret (lifecycle and rotation tracked in [credential lifecycle](credential-lifecycle.md)). Any open alert, missing token or API error fails the job without reporting unavailable checks as zero. GitHub Code quality (`/code-quality/findings`) is currently disabled (paid add-on) and covered instead by `verify` (`format:check`, `typecheck`, `lint`, `test`, `build`). Does not affect PR merge gates. |
 | Existing `verify` | PRs, pushes, daily and manual; required by current main ruleset | Typecheck, lint, security checks, tests and build; PR code can modify this workflow. A failed or unavailable security step fails the job. |
-| DAST, mobile security, penetration test, deployment/configuration and container scans | Proposed release gates | Not configured. Need isolated authorised staging, scope, named owner and permission. Do not scan ABS or any third party without written permission. |
+| OSV-Scanner (`pnpm-lock.yaml`) | Separate `OSV-Scanner` workflow on PRs, `main`, merge queue, weekly and manual; no secrets, read-only token | Pinned release binary verified by SHA-256. Fails on CVSS ≥ 7.0 (high/critical) or scanner errors, matching `security:audit`; moderate/low are listed, not gated. Raw output stays on the runner; the log and job summary contain only validated package names, versions, advisory IDs and scores. Complements the registry audit with the OSV database; it does not scan workflow action pins (see Scorecard). **Required on `main`** since 16 December 2026 (`OSV-Scanner (pnpm-lock.yaml)` in the `main` ruleset). |
+| OpenSSF Scorecard | Separate workflow on `main`, weekly and manual; informational | Repository posture checks (pinned dependencies, token permissions, branch protection, dangerous workflows and others). Results are neither published to the public Scorecard API nor uploaded as code-scanning alerts, so posture findings do not fail the daily alert job; the job summary lists only check names and scores. |
+| OWASP ZAP Baseline (passive DAST) | Separate `Staging DAST` workflow: manual on `main`, and weekly (Tuesday 04:17 UTC) while the `STAGING_DAST_ENABLED` variable is `true` (enabled by the owner on 16 December 2026); [details](#staging-dast) | Private staging only, using the `staging-monitor` service token. Fails on High-risk alerts, any non-staging site in the report or an incomplete scan. Passive only: it does not attack, authenticate as a user or replace a penetration test. |
+| Active DAST, mobile security, penetration test, deployment/configuration and container scans | Proposed release gates | Not configured. Need authorised scope, named owner and permission. Do not scan ABS or any third party without written permission. |
 
 **Audit baseline:** on 10 December 2026, after updating `csv-parse` and scoping a patched `minimatch` override to Expo fingerprint, `pnpm audit` returned 0 critical, 0 high and 3 moderate advisories involving `css-what`. The override crosses an upstream major-version range and needs ongoing compatibility review. Remaining findings are not accepted as harmless: the unassigned security owner must assess reachability, remediation and deadlines; see [dependency maintenance](dependency-maintenance.md). Advisory results change over time. There is no vulnerability exception file or suppression in this baseline. No severity threshold means a release is safe by itself.
 
 The secret scan and advisory gate fail closed on scanner/registry errors. The CI job summary reports whether each security step succeeded, failed or did not run; it deliberately does not paste scan findings into public logs. Run `pnpm exec secretlint --no-color --no-glob <file>` locally to investigate a specific file, and treat any resulting output as sensitive. Revoke exposed credentials, even if removed from Git; escalate through a private channel. Do not publish real tokens, sensitive findings or untrusted raw scanner output. GitHub's secret scanner has its own coverage/permissions and does not replace local scanning.
 
-`pnpm audit` uses the registry advisory database and may miss unknown vulnerabilities; static rules, CodeQL and secret scanning also have false positives and false negatives. Pin and review scanner/action updates, and do not treat untrusted PR workflow changes as independent enforcement. Before making CodeQL required, verify successful first-party and fork PR scans and check-runs, set severity and merge protection deliberately, and verify the ruleset without locking out bootstrap work.
+`pnpm audit` uses the registry advisory database and may miss unknown vulnerabilities; static rules, CodeQL and secret scanning also have false positives and false negatives. Pin and review scanner/action updates, and do not treat untrusted PR workflow changes as independent enforcement. CodeQL is now required. Still verify fork PR scans and check-runs, and review the severity thresholds and merge protection if they block legitimate work.
 
 ## Pull request test reporting
 
-The required `verify` job writes a **Test and security summary** to its GitHub Actions job summary. In the PR **Checks** tab, open the latest `verify` run. Security lint, secret scan, dependency audit and SBOM statuses appear first, followed by setup, typecheck, Vitest and build. Missing, failed, skipped and cancelled outcomes are not passes; DAST, native security testing, penetration testing, web/native E2E and accessibility audits are identified as not configured in CI. Vitest counts are shown only when a valid report exists; pending includes skipped and unfinished cases, and suite/process failures may not appear in those counts.
+The required `verify` job writes a **Test and security summary** to its GitHub Actions job summary. In the PR **Checks** tab, open the latest `verify` run. Security lint, secret scan, dependency audit and SBOM statuses appear first, followed by setup, typecheck, Vitest and build. Missing, failed, skipped and cancelled outcomes are not passes. OSV-Scanner points to its separate check, Scorecard and staging DAST are identified as running outside PRs, and native security testing, penetration testing, web/native E2E and accessibility audits are identified as not configured in CI. Vitest counts are shown only when a valid report exists; pending includes skipped and unfinished cases, and suite/process failures may not appear in those counts.
 
 After a successful install, independent checks continue even if an earlier check fails. Such failures still fail `verify`. If setup or install fails, dependent checks are skipped rather than reported as passes.
 
@@ -48,6 +51,71 @@ This approach writes no PR comments and uses no write token, so no separate comm
 - Forks: hosted fork behavior remains unverified. Use a docs-only fork PR and record any approval requirement, the actual `verify` summary and the separate CodeQL statuses. Do not grant extra token permissions to make the test pass.
 
 To reproduce the individual checks locally run `pnpm format:check`, `pnpm typecheck`, `pnpm lint`, `pnpm security:secrets`, `pnpm security:audit`, `pnpm test` and `pnpm build`; [README](../README.md#checks-and-build) documents the optional web smoke test. Local commands do not run hosted CodeQL or provide evidence for unconfigured tests.
+
+## OWASP alignment
+
+These are candidate mappings for a static, read-only single-page app with committed data snapshots and a GitHub Actions / Cloudflare pipeline. They are **not an ASVS verification or a claim of compliance**. [Issue #174](https://github.com/erritum-poc-ai/abs-explorer/issues/174) added this section. [Issue #176](https://github.com/erritum-poc-ai/abs-explorer/issues/176) tracks routine DAST, penetration testing and native security testing.
+
+### OWASP Top 10:2025
+
+| Category | Relevant here | Evidence | Gap |
+| --- | --- | --- | --- |
+| A01 Broken Access Control | Staging behind Cloudflare Access; no app accounts or server data | Signed-out redirect check, Access policy drift check, credentials sent only to the staging origin | Production is public by design; Access configuration is not independently assessed. |
+| A02 Security Misconfiguration | Response headers, Worker and Access config | `_headers` policy, header checks in staging/production monitors, ZAP Baseline | No configuration review; ZAP is passive and not routine yet (#176). |
+| A03 Software Supply Chain Failures | npm dependencies, actions, build tools | Lockfile, `security:audit`, OSV-Scanner, SHA-pinned actions (tested for every workflow), pinned Syft/OSV/ZAP by hash, SBOM, Scorecard | No automated action/dependency update bot; moderate advisories not gated. |
+| A04 Cryptographic Failures | Transport only | HTTPS-only hosts on the HSTS-preloaded `.dev` TLD, plus an explicit `Strict-Transport-Security` header | None identified for the app; TLS is Cloudflare-managed. |
+| A05 Injection | Share URLs, CSV export, rendered text | React text rendering, ABS host allowlist for links, CSV formula guards, strict CSP, CodeQL `security-extended`, security lint | Not a full XSS assessment. |
+| A06 Insecure Design | Threat model above | This document, trust boundaries | No independent design review or penetration test (#176). |
+| A07 Authentication Failures | Staging Access only | Service tokens separate from deploy credentials, expiry tracking in [credential lifecycle](credential-lifecycle.md) | Human Access sign-in policy is owner-managed. |
+| A08 Software or Data Integrity Failures | Snapshots, build artefacts | Ingestion validation and checksums, signed staging build provenance | Source checksum doesn't authenticate the ABS origin independently. |
+| A09 Security Logging and Alerting Failures | CI, monitors | Daily security alert job, staging/production monitors, workflow failure notifications | Alert delivery is unverified; no runtime telemetry. |
+| A10 Mishandling of Exceptional Conditions | Scanners and ingestion | Scanners and the audit fail closed on errors; ingestion keeps last-good snapshots | App error states not security-tested. |
+
+### OWASP ASVS 5.0 (applicable chapters)
+
+| Chapter | Applicability and evidence | Gap register |
+| --- | --- | --- |
+| V1 Encoding and Sanitization | React output encoding, CSV formula prefixing, no `dangerouslySetInnerHTML` in the app source (not enforced by a lint rule) | No independent review. |
+| V2 Validation and Business Logic | Share-URL and period parsing validated; ingestion validates structure, dimensions and periods | — |
+| V3 Web Frontend Security | CSP `default-src 'none'`, `frame-ancestors 'none'`, `X-Content-Type-Options`, COOP/CORP `same-origin`, `Referrer-Policy: no-referrer`, external links restricted to ABS hosts | `style-src 'unsafe-inline'` is required by React Native Web styles; review if the styling approach changes. |
+| V4 API and Web Service | Not applicable: no API; data is static same-origin JSON | — |
+| V5 File Handling | CSV export only (client-side download) | — |
+| V6–V10 Authentication, Session, Authorization, Tokens, OAuth | Not applicable to the app (no accounts). Staging access is delegated to Cloudflare Access | Access configuration is owner-managed and not assessed here. |
+| V11 Cryptography | No app cryptography; TLS is managed by Cloudflare | — |
+| V12 Secure Communication | HTTPS only, HSTS (`max-age=31536000`, without `includeSubDomains`/`preload` because the `workers.dev` parent is shared) | Custom domain and preload decision pending. |
+| V13 Configuration | Pinned dependencies and actions, read-only CI tokens, no persisted checkout credentials, secret inventory test | CodeQL and OSV-Scanner are required checks; fork behaviour is unverified. |
+| V14 Data Protection | Public ABS statistics only; no personal data, cookies or storage of user data | Re-assess if analytics or accounts are added. |
+| V15 Secure Coding and Architecture | Dependency audit, OSV, SBOM, CodeQL | No documented dependency update SLA (see below). |
+| V16 Security Logging and Error Handling | Scanner wrappers print only validated fields | No runtime logging (none needed for a static site). |
+| V17 WebRTC | Not applicable | — |
+
+### Secure headers
+
+`apps/explorer/public/_headers` is the single source. `tests/staging-security-headers.test.mjs` checks it, and the staging and production monitors compare live responses against it.
+
+| Header | Value | Notes |
+| --- | --- | --- |
+| Content-Security-Policy | `default-src 'none'`, `script-src 'self'`, … | `object-src`, `base-uri` and `form-action` are `'none'`. |
+| Cross-Origin-Opener-Policy | `same-origin` | Added in #174. |
+| Cross-Origin-Resource-Policy | `same-origin` | Added in #174. |
+| Strict-Transport-Security | `max-age=31536000` | Added in #174. |
+| X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, X-Robots-Tag | `nosniff`, `DENY`, `no-referrer`, camera/geolocation/microphone disabled, `noindex` | Existing. |
+| Cache-Control | Cloudflare default (`public, max-age=0, must-revalidate` for HTML) | Reviewed: responses contain only public data, so no `no-store` is needed. |
+| X-XSS-Protection, Expect-CT, Public-Key-Pins | Not sent | Deprecated; the test keeps them out. |
+
+**Rollout:** the headers added in #174 are listed in `rolloutHeaders` in `tools/staging-security-headers.mjs`. Until a deployment includes them, the monitors accept them as absent, but if one is present it must match exactly. Production is deployed manually, so remove the entries once staging and production both serve them.
+
+### Staging DAST
+
+The `Staging DAST` workflow runs the pinned OWASP ZAP image (digest-pinned 2.17.1) with `zap-baseline.py` against `https://abs-explorer-staging.ckwyil.workers.dev/` only. It first checks that signed-out access is still blocked. It then makes an authenticated preflight request and writes a ZAP replacer configuration that adds the `staging-monitor` service-token headers only to staging-origin URLs. The credentials are never passed on the command line, and the configuration file is deleted after the scan. Raw ZAP output (URLs and evidence) stays on the runner. The job summary shows only rule IDs, validated alert names, risk levels and instance counts. The workflow fails on a High-risk alert, an incomplete scan or any non-staging site in the report.
+
+Run it manually from **Actions → Staging DAST → Run workflow** on `main`. The repository variable `STAGING_DAST_ENABLED=true` enables the weekly run. Set it to any other value to pause the schedule. Do not point it at production, ABS or any other origin without written authorisation.
+
+### Scanner selection and triage
+
+- **Semgrep:** evaluated and not added for now. CodeQL `security-extended` plus `eslint-plugin-security` already cover the OWASP JavaScript rule families, and Semgrep registry rules would need pinning and a separate token-free runner. Revisit this if CodeQL misses a class of issue.
+- **Moderate advisories (for example `css-what`):** proposed SLA is triage within 30 days and a fix or a documented time-limited acceptance within 90 days. These are reported by `security:audit` and OSV but not gated.
+- **Required checks:** the owner approved making CodeQL and OSV-Scanner required on 16 December 2026, after both had run on PR #177. Confirm fork PR behaviour when the next fork PR arrives.
 
 ## ASD Essentials mapping and other jurisdictions
 
