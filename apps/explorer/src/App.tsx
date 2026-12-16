@@ -40,7 +40,7 @@ import { Chart } from './Chart';
 import { chartAxisDescription } from './chart-model';
 import { generatedSnapshots } from './generated-snapshots';
 import { PeriodPicker } from './PeriodPicker';
-import { colours as c } from './tokens';
+import { colours as c, focusRing } from './tokens';
 
 const snapshots: Record<string, Snapshot> = {
   '1.10001.10.50.Q': cpi,
@@ -104,17 +104,31 @@ function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={selected === undefined ? { disabled } : { disabled, selected }}
+      // Web toggle buttons use aria-pressed; aria-selected is not allowed on role="button".
+      accessibilityState={
+        selected === undefined || Platform.OS === 'web' ? { disabled } : { disabled, selected }
+      }
+      {...(Platform.OS === 'web' && selected !== undefined ? { 'aria-pressed': selected } : {})}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={(state) => [
         styles.button,
         secondary && styles.buttonSecondary,
-        pressed && { opacity: 0.75 },
-        disabled && { opacity: 0.45 },
+        state.pressed && { opacity: 0.75 },
+        (state as typeof state & { focused?: boolean }).focused && focusRing,
+        // Keep disabled text readable (WCAG 1.4.3) instead of fading the whole control.
+        disabled && styles.buttonDisabled,
       ]}
     >
-      <Text style={[styles.buttonText, secondary && styles.buttonSecondaryText]}>{label}</Text>
+      <Text
+        style={[
+          styles.buttonText,
+          secondary && styles.buttonSecondaryText,
+          disabled && styles.buttonDisabledText,
+        ]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -360,7 +374,7 @@ export default function App() {
                 <TextInput
                   accessibilityLabel="Search statistics"
                   placeholder="Search statistics, e.g. CPI or inflation"
-                  placeholderTextColor="#687d7a"
+                  placeholderTextColor={c.placeholder}
                   value={query}
                   onChangeText={changeQuery}
                   style={styles.searchInput}
@@ -667,12 +681,13 @@ export default function App() {
                   frequency={definition.frequency}
                   unit={definition.unit}
                   mode={chartMode}
+                  decimals={definition.decimals}
                 />
                 <Text style={styles.chartCaption}>
                   Source: Australian Bureau of Statistics, dataflow {snapshot.dataflow}. Lines do
                   not bridge missing or flagged observations. {filtered.length} observations shown.
-                  Displayed values are rounded to {definition.decimals} decimal places; CSV retains
-                  source precision.
+                  Displayed values are rounded to {definition.decimals} decimal{' '}
+                  {definition.decimals === 1 ? 'place' : 'places'}; CSV retains source precision.
                 </Text>
                 <View style={styles.actions}>
                   <Button
@@ -873,7 +888,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: c.surface,
     borderRadius: 12,
-    borderColor: '#b9cbc4',
+    borderColor: c.control,
     borderWidth: 1,
     minHeight: 60,
     maxWidth: 720,
@@ -1023,7 +1038,7 @@ const styles = StyleSheet.create({
   rangeField: { minWidth: 120, flexGrow: 1 },
   label: { color: c.muted, fontWeight: '700', fontSize: 12, marginBottom: 6 },
   input: {
-    borderColor: '#a7bbb2',
+    borderColor: c.control,
     borderWidth: 1,
     borderRadius: 8,
     paddingHorizontal: 12,
@@ -1043,9 +1058,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignSelf: 'flex-start',
   },
-  buttonSecondary: { backgroundColor: c.surface, borderWidth: 1, borderColor: '#a7bbb2' },
+  buttonSecondary: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.control },
+  buttonDisabled: { backgroundColor: c.pale, borderWidth: 1, borderColor: c.border },
   buttonText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   buttonSecondaryText: { color: c.primaryDark },
+  buttonDisabledText: { color: c.muted },
   chartCaption: { color: c.muted, fontSize: 12, lineHeight: 19, marginTop: 8 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 20 },
   table: { marginTop: 28 },

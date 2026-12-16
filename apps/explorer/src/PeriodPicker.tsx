@@ -179,9 +179,9 @@ const styles = StyleSheet.create({
   group: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, flexGrow: 1, flexBasis: 250 },
   choice: { flex: 1, minWidth: 100 },
   label: { color: c.muted, fontWeight: '700', fontSize: 12, marginBottom: 6 },
-  error: { color: '#9d2424', fontSize: 12, lineHeight: 18, marginTop: 4 },
+  error: { color: c.error, fontSize: 12, lineHeight: 18, marginTop: 4 },
   pickerBorder: {
-    borderColor: '#a7bbb2',
+    borderColor: c.control,
     borderWidth: 1,
     borderRadius: 8,
     minHeight: 48,
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   },
   picker: { color: c.ink, height: Platform.OS === 'ios' ? 210 : 48, width: '100%' },
   iosButton: {
-    borderColor: '#a7bbb2',
+    borderColor: c.control,
     borderWidth: 1,
     borderRadius: 8,
     minHeight: 48,

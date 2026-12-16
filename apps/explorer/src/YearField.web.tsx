@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { YearFieldProps } from './YearField';
+import { colours } from './tokens';
 
 /** Editable combobox: the same field accepts a year or filters the available list. */
 export function YearField({
@@ -46,7 +47,7 @@ export function YearField({
         style={{
           display: 'flex',
           alignItems: 'center',
-          border: `${invalid ? 2 : 1}px solid ${invalid ? '#9d2424' : '#a7bbb2'}`,
+          border: `${invalid ? 2 : 1}px solid ${invalid ? colours.error : colours.control}`,
           borderRadius: 8,
           backgroundColor: '#fff',
         }}
@@ -147,7 +148,7 @@ export function YearField({
             maxHeight: 240,
             overflowY: 'auto',
             backgroundColor: '#fff',
-            border: '1px solid #a7bbb2',
+            border: `1px solid ${colours.control}`,
             borderRadius: 8,
             boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
           }}

@@ -1,30 +1,32 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
+  axisFontSize,
   chartAxisLegend,
   chartHeight,
   chartModel,
-  chartWidth,
   combinedChartModel,
   displayHeight,
   formatPointSummary,
   nativeTargetSize,
   nextSelectedPointIndex,
   periodLabelY,
-  plotLeft,
-  plotRight,
   type ChartNavKey,
   type ChartProps,
   type PlottedPoint,
 } from './chart-model';
 import { colours } from './tokens';
 
+// Draw at the measured width so axis text keeps a readable size on narrow screens.
+const scale = displayHeight / chartHeight;
+
 export function Chart(props: ChartProps) {
   const mode = props.mode ?? 'line';
   const [width, setWidth] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const combined = mode === 'combined' ? combinedChartModel(props) : null;
-  const chart = combined ?? chartModel(props);
+  const layoutProps = { ...props, width: width ? width / scale : undefined };
+  const combined = mode === 'combined' ? combinedChartModel(layoutProps) : null;
+  const chart = combined ?? chartModel(layoutProps);
 
   const points: PlottedPoint[] = combined ? combined.points : (chart?.segments.flat() ?? []);
 
@@ -34,10 +36,27 @@ export function Chart(props: ChartProps) {
 
   if (!chart) return <Text>No observations in this range.</Text>;
 
-  const scale = Math.min(width / chartWidth, displayHeight / chartHeight);
-  const fontSize = Math.max(9, 12 * scale);
-  const stroke = Math.max(1.5, 3 * scale);
-  const dot = Math.max(3, 6 * scale);
+  const fontSize = axisFontSize * scale;
+  const stroke = 3 * scale;
+  const dot = 6 * scale;
+  const { plotLeft, plotRight } = chart;
+  const axisText = (y: number, label: string, side: 'left' | 'right') => (
+    <Text
+      key={`${side}-${label}`}
+      numberOfLines={1}
+      style={{
+        position: 'absolute',
+        top: y * scale - fontSize / 2 - 1,
+        color: colours.muted,
+        fontSize,
+        ...(side === 'left'
+          ? { left: 0, width: (plotLeft - 8) * scale, textAlign: 'right' as const }
+          : { left: (plotRight + 8) * scale, width: (chart.width - plotRight - 8) * scale }),
+      }}
+    >
+      {label}
+    </Text>
+  );
   const activeIndex =
     selectedIndex !== null && selectedIndex >= 0 && selectedIndex < points.length
       ? selectedIndex
@@ -52,8 +71,16 @@ export function Chart(props: ChartProps) {
   return (
     <View style={styles.container}>
       <View style={styles.axisHeader}>
-        <Text style={styles.axisLabel}>{legend.leftAxis}</Text>
-        {legend.rightAxis ? <Text style={styles.axisLabel}>{legend.rightAxis}</Text> : null}
+        <View style={styles.legendItem}>
+          <View style={combined ? styles.barSwatch : styles.lineSwatch} />
+          <Text style={styles.axisLabel}>{legend.leftAxis}</Text>
+        </View>
+        {legend.rightAxis ? (
+          <View style={styles.legendItem}>
+            <View style={styles.lineSwatch} />
+            <Text style={styles.axisLabel}>{legend.rightAxis}</Text>
+          </View>
+        ) : null}
       </View>
       <View
         accessible
@@ -61,8 +88,8 @@ export function Chart(props: ChartProps) {
         onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
         style={styles.plotOuter}
       >
-        {scale > 0 && (
-          <View style={{ width: chartWidth * scale, height: chartHeight * scale }}>
+        {width > 0 && (
+          <View style={{ width: chart.width * scale, height: chartHeight * scale }}>
             <View
               importantForAccessibility="no-hide-descendants"
               accessibilityElementsHidden
@@ -80,20 +107,7 @@ export function Chart(props: ChartProps) {
                       backgroundColor: colours.border,
                     }}
                   />
-                  <Text
-                    numberOfLines={1}
-                    style={{
-                      position: 'absolute',
-                      left: 0,
-                      width: 52 * scale,
-                      top: y * scale - fontSize / 2,
-                      textAlign: 'right',
-                      color: colours.muted,
-                      fontSize,
-                    }}
-                  >
-                    {label}
-                  </Text>
+                  {axisText(y, label, combined ? 'right' : 'left')}
                 </React.Fragment>
               ))}
               {combined && (
@@ -108,6 +122,7 @@ export function Chart(props: ChartProps) {
                       backgroundColor: colours.muted,
                     }}
                   />
+                  {combined.changeTicks.map(({ y, label }) => axisText(y, label, 'left'))}
                   {combined.bars.map((bar) => (
                     <View
                       key={bar.period}
@@ -117,7 +132,8 @@ export function Chart(props: ChartProps) {
                         top: bar.y * scale,
                         width: Math.max(bar.width * scale, 1),
                         height: Math.max(bar.height * scale, 1),
-                        backgroundColor: colours.bar,
+                        backgroundColor:
+                          bar.period === selected?.period ? colours.barSelected : colours.bar,
                       }}
                     />
                   ))}
@@ -162,23 +178,37 @@ export function Chart(props: ChartProps) {
                 }),
               )}
               {selected && (
-                <View
-                  style={{
-                    position: 'absolute',
-                    left: selected.x * scale - 5,
-                    top: selected.y * scale - 5,
-                    width: 10,
-                    height: 10,
-                    borderRadius: 5,
-                    backgroundColor: colours.primaryDark,
-                  }}
-                />
+                <>
+                  <View
+                    style={{
+                      position: 'absolute',
+                      left: selected.x * scale - 0.75,
+                      top: 30 * scale,
+                      width: 1.5,
+                      height: 206 * scale,
+                      backgroundColor: colours.primaryDark,
+                    }}
+                  />
+                  <View
+                    style={{
+                      position: 'absolute',
+                      left: selected.x * scale - 6,
+                      top: selected.y * scale - 6,
+                      width: 12,
+                      height: 12,
+                      borderRadius: 6,
+                      borderWidth: 2,
+                      borderColor: colours.surface,
+                      backgroundColor: colours.primaryDark,
+                    }}
+                  />
+                </>
               )}
               <View
                 style={{
                   position: 'absolute',
                   left: plotLeft * scale,
-                  right: (chartWidth - plotRight) * scale,
+                  right: (chart.width - plotRight) * scale,
                   top: periodLabelY * scale - fontSize,
                   flexDirection: 'row',
                   justifyContent: 'space-between',
@@ -192,7 +222,7 @@ export function Chart(props: ChartProps) {
               <Pressable
                 key={point.period}
                 accessibilityRole="button"
-                accessibilityLabel={formatPointSummary(point, props.unit, mode)}
+                accessibilityLabel={formatPointSummary(point, props.unit, mode, props.decimals)}
                 accessibilityState={{ selected: activeIndex === index }}
                 onPress={() => setSelectedIndex(index)}
                 style={{
@@ -210,48 +240,57 @@ export function Chart(props: ChartProps) {
       <View style={styles.summaryPanel}>
         <Text accessibilityLiveRegion="polite" style={styles.summaryText}>
           {selected && activeIndex !== null
-            ? `Selected point (${activeIndex + 1} of ${points.length}): ${formatPointSummary(selected, props.unit, mode)}`
+            ? `Selected point (${activeIndex + 1} of ${points.length}): ${formatPointSummary(selected, props.unit, mode, props.decimals)}`
             : `No point selected. Tap a plotted point or use Previous/Next point to inspect ${points.length} observations.`}
         </Text>
         {points.length > 0 && (
           <View style={styles.controls}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Previous point"
-              accessibilityState={{ disabled: activeIndex === 0 }}
+            <StepButton
+              label="Previous point"
               disabled={activeIndex === 0}
               onPress={() => step('ArrowLeft')}
-              style={[styles.stepButton, activeIndex === 0 && styles.stepButtonDisabled]}
-            >
-              <Text style={styles.stepButtonText}>Previous point</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Next point"
-              accessibilityState={{ disabled: activeIndex === points.length - 1 }}
+            />
+            <StepButton
+              label="Next point"
               disabled={activeIndex === points.length - 1}
               onPress={() => step('ArrowRight')}
-              style={[
-                styles.stepButton,
-                activeIndex === points.length - 1 && styles.stepButtonDisabled,
-              ]}
-            >
-              <Text style={styles.stepButtonText}>Next point</Text>
-            </Pressable>
-            {activeIndex !== null && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Clear selected point"
-                onPress={() => step('Escape')}
-                style={styles.stepButton}
-              >
-                <Text style={styles.stepButtonText}>Clear</Text>
-              </Pressable>
-            )}
+            />
+            <StepButton
+              label="Clear selected point"
+              text="Clear"
+              disabled={activeIndex === null}
+              onPress={() => step('Escape')}
+            />
           </View>
         )}
       </View>
     </View>
+  );
+}
+
+function StepButton({
+  label,
+  text = label,
+  disabled,
+  onPress,
+}: {
+  label: string;
+  text?: string;
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  // Disabled buttons stay in place so the controls never shift while navigating.
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[styles.stepButton, disabled && styles.stepButtonDisabled]}
+    >
+      <Text style={[styles.stepButtonText, disabled && styles.stepButtonTextDisabled]}>{text}</Text>
+    </Pressable>
   );
 }
 
@@ -263,7 +302,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  axisLabel: { color: colours.muted, fontSize: 12, fontWeight: '600' },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  barSwatch: { width: 12, height: 14, backgroundColor: colours.bar, borderRadius: 2 },
+  lineSwatch: { width: 22, height: 3, borderRadius: 2, backgroundColor: colours.primary },
+  axisLabel: { color: colours.ink, fontSize: 13, fontWeight: '600' },
   plotOuter: { height: displayHeight, alignItems: 'center', justifyContent: 'center' },
   summaryPanel: {
     backgroundColor: colours.pale,
@@ -282,11 +324,12 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#a7bbb2',
+    borderColor: colours.control,
     backgroundColor: colours.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepButtonDisabled: { opacity: 0.45 },
+  stepButtonDisabled: { borderColor: colours.border, backgroundColor: colours.pale },
   stepButtonText: { color: colours.primaryDark, fontSize: 13, fontWeight: '700' },
+  stepButtonTextDisabled: { color: colours.muted },
 });

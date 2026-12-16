@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { chromium } from '@playwright/test';
 const browser = await chromium.launch({
   executablePath:
@@ -250,7 +252,45 @@ if ((await page.getByLabel('To year', { exact: true }).inputValue()) !== '2024')
   throw new Error('Selected To year was not restored');
 await page.goto(`${baseUrl}/?series=unknown`, { waitUntil: 'networkidle' });
 await page.getByText(/chart link is invalid or unavailable/).waitFor();
+
+// Automated WCAG 2.2 A/AA checks (axe-core) on the catalogue and on a combined chart with a
+// selected point, at desktop and narrow widths. Only rule ids, counts and element tags print.
+const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core'), 'utf8');
+async function axeViolations(label) {
+  await page.addScriptTag({ content: axeSource });
+  const violations = await page.evaluate(async () => {
+    const result = await globalThis.axe.run(document, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+    });
+    // Catalogue cards are named "Open <visible title>": the spoken label (the title) is in the
+    // name (WCAG 2.5.3), but axe compares the name with the whole card text (topic, latest
+    // value, coverage), so this one rule is waived for those card buttons only.
+    const waived = (id, target) =>
+      id === 'label-content-name-mismatch' && /^button\[aria-label="Open /.test(target);
+    return result.violations
+      .map(({ id, nodes }) => ({
+        id,
+        targets: nodes.map(({ target }) => String(target[0])).filter((t) => !waived(id, t)),
+      }))
+      .filter(({ targets }) => targets.length)
+      .map(({ id, targets }) => ({ id, targets: targets.slice(0, 3) }));
+  });
+  return violations.map(({ id, targets }) => `${label}: ${id} at ${targets.join(', ')}`);
+}
+const axeFindings = [];
+for (const width of [1280, 390]) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto(baseUrl, { waitUntil: 'networkidle' });
+  await page.getByLabel('Search statistics').waitFor();
+  axeFindings.push(...(await axeViolations(`catalogue ${width}px`)));
+  await page.goto(`${baseUrl}/?series=gross-domestic-product`, { waitUntil: 'networkidle' });
+  await page.getByLabel(/^Combined chart\./).waitFor();
+  await page.getByRole('button', { name: 'Next point', exact: true }).click();
+  await page.getByText(/Selected point \(1 of \d+\):/).waitFor();
+  axeFindings.push(...(await axeViolations(`GDP chart ${width}px`)));
+}
+if (axeFindings.length) throw new Error(`Accessibility violations:\n${axeFindings.join('\n')}`);
 console.log(
-  'Web smoke passed: CPI, monthly unemployment, GDP, trade balance, ranges, tables, CSV content and URL reload',
+  'Web smoke passed: CPI, monthly unemployment, GDP, trade balance, ranges, tables, CSV content, URL reload and axe WCAG 2.2 AA checks',
 );
 await browser.close();

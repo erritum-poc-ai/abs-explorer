@@ -2,7 +2,9 @@ import { expect, it } from 'vitest';
 import {
   chartAxisDescription,
   chartModel,
+  chartWidth,
   combinedChartModel,
+  minChartWidth,
   periodChanges,
   plotLeft,
   plotRight,
@@ -106,6 +108,27 @@ it('labels level ticks with distinct, accurate precision for small and large ran
   expect(new Set(negative).size).toBe(3);
   expect(negative[0]).toBe('-0.42');
   expect(tickLabels([-0.0001, 0.5, 1])).toEqual(['0.0', '0.5', '1.0']);
+  // Large levels (e.g. GDP in A$ million) get thousands separators.
+  expect(tickLabels([0, 350000, 700000])).toEqual(['0', '350,000', '700,000']);
+  expect(tickLabels([-1250000, 0, 1250000])).toEqual(['-1,250,000', '0', '1,250,000']);
+});
+
+it('reserves room for long axis labels and draws at the measured width', () => {
+  const observations = [point('2026-Q1', 650000), point('2026-Q2', 700000)];
+  const props = { observations, frequency: 'quarterly' as const, unit: 'A$ million' };
+  const line = chartModel(props)!;
+  // "735,000" needs more than the default 58px left inset at 13px text.
+  expect(line.plotLeft).toBeGreaterThan(plotLeft);
+  const combined = combinedChartModel({ ...props, mode: 'combined' })!;
+  // Combined level labels sit on the right, so the right inset grows to keep them on-canvas.
+  expect(chartWidth - combined.plotRight).toBeGreaterThanOrEqual(
+    combined.ticks.at(-1)!.label.length * 7,
+  );
+  expect(combined.plotLeft).toBe(plotLeft);
+  const narrow = chartModel({ ...props, width: 360 })!;
+  expect(narrow.width).toBe(360);
+  expect(narrow.segments[0].at(-1)!.x).toBe(narrow.plotRight);
+  expect(chartModel({ ...props, width: 10 })!.width).toBe(minChartWidth);
 });
 
 it('preserves empty and single-value charts', () => {
