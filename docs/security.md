@@ -134,6 +134,9 @@ The first successful run (16 December 2026, `main` at `18c94c0`) scored 5.6 out 
 ### Scanner selection and triage
 
 - **Semgrep:** evaluated and not added for now. CodeQL `security-extended` plus `eslint-plugin-security` already cover the OWASP JavaScript rule families, and Semgrep registry rules would need pinning and a separate token-free runner. Revisit this if CodeQL misses a class of issue.
+- **First `security-extended` alerts (16 December 2026):**
+  - `js/file-system-race` in `tools/check-bundle-budget.mjs` was fixed by reading each file once.
+  - `js/file-access-to-http` (`tools/refresh-action-pins.mjs`) and `js/http-to-file-access` (`tools/refresh-toolchain-pins.mjs`) were dismissed as "won't fix" with a reason. They are the intended behaviour of the manual pin-refresh tools. Action names are regex-validated and sent only to `api.github.com`, and only exact versions, 40-character SHAs and SHA-256 digests are written back to files.
 - **Moderate advisories (for example `css-what`):** proposed SLA is triage within 30 days and a fix or a documented time-limited acceptance within 90 days. These are reported by `security:audit` and OSV but not gated.
 - **Required checks:** the owner approved making CodeQL and OSV-Scanner required on 16 December 2026, after both had run on PR #177. Confirm fork PR behaviour when the next fork PR arrives.
 
