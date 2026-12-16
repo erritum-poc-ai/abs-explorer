@@ -1,0 +1,47 @@
+name: OSV-Scanner
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  merge_group:
+    types: [checks_requested]
+  schedule:
+    - cron: '41 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: OSV-Scanner (pnpm-lock.yaml)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OSV_VERSION: v2.7.1
+      OSV_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Install pinned OSV-Scanner
+        run: |
+          curl -fsSL --proto '=https' --tlsv1.2 -o "$RUNNER_TEMP/osv-scanner" \
+            "https://github.com/google/osv-scanner/releases/download/${OSV_VERSION}/osv-scanner_linux_amd64"
+          echo "${OSV_SHA256}  $RUNNER_TEMP/osv-scanner" | sha256sum --check --strict
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+      - name: Scan the lockfile and summarise
+        # Raw scanner output (advisory text and URLs) stays in a temporary file; only validated
+        # package names, advisory IDs and severities reach the log and job summary.
+        run: |
+          set +e
+          "$RUNNER_TEMP/osv-scanner" scan source -L pnpm-lock.yaml --format json \
+            --output-file "$RUNNER_TEMP/osv.json" --verbosity error > /dev/null 2>&1
+          code=$?
+          set -e
+          node tools/osv-summary.mjs "$RUNNER_TEMP/osv.json" "$code"

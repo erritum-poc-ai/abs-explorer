@@ -1,0 +1,218 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+import { formatOsvSummary, summariseOsv } from '../tools/osv-summary.mjs';
+import { formatScorecardSummary, summariseScorecard } from '../tools/scorecard-summary.mjs';
+import { formatZapSummary, summariseZap, zapAuthConfig } from '../tools/staging-dast.mjs';
+
+const read = (file) => parse(readFileSync(`.github/workflows/${file}`, 'utf8'));
+const steps = (workflow) => Object.values(workflow.jobs).flatMap((job) => job.steps ?? []);
+const staging = 'https://abs-explorer-staging.ckwyil.workers.dev';
+
+describe('OWASP scanning workflows', () => {
+  it('pins every action in every workflow to a full commit SHA', () => {
+    for (const file of readdirSync('.github/workflows').filter((name) => name.endsWith('.yml'))) {
+      for (const step of steps(read(file)).filter((item) => item.uses)) {
+        expect(`${file}: ${step.uses}`).toMatch(/@[a-f0-9]{40}$/);
+      }
+    }
+  });
+
+  it('runs CodeQL with the security-extended query suite for both languages', () => {
+    const codeql = read('codeql.yml');
+    const init = steps(codeql).find((step) => step.uses?.startsWith('github/codeql-action/init@'));
+    expect(init.with.queries).toBe('security-extended');
+    expect(codeql.jobs.analyze.strategy.matrix.language).toEqual([
+      'javascript-typescript',
+      'actions',
+    ]);
+  });
+
+  it('runs a checksum-verified OSV-Scanner on PRs without secrets or write access', () => {
+    const osv = read('osv-scanner.yml');
+    expect(osv.permissions).toEqual({ contents: 'read' });
+    expect(Object.keys(osv.on)).toEqual(
+      expect.arrayContaining(['pull_request', 'push', 'schedule', 'workflow_dispatch']),
+    );
+    const job = osv.jobs.scan;
+    expect(job).not.toHaveProperty('permissions');
+    expect(job.env.OSV_VERSION).toMatch(/^v\d+\.\d+\.\d+$/);
+    expect(job.env.OSV_SHA256).toMatch(/^[a-f0-9]{64}$/);
+    expect(JSON.stringify(osv)).not.toContain('secrets.');
+    const [install, scan] = job.steps.filter((step) => step.run);
+    expect(install.run).toContain('sha256sum --check --strict');
+    expect(scan.run).toContain('--output-file "$RUNNER_TEMP/osv.json"');
+    expect(scan.run).toContain('> /dev/null 2>&1');
+    expect(scan.run).toContain('node tools/osv-summary.mjs');
+  });
+
+  it('keeps Scorecard informational, main-only and unpublished', () => {
+    const scorecard = read('scorecard.yml');
+    expect(scorecard.permissions).toEqual({ contents: 'read' });
+    expect(scorecard.on).not.toHaveProperty('pull_request');
+    const job = scorecard.jobs.analysis;
+    expect(job.if).toContain("github.ref == 'refs/heads/main'");
+    expect(job).not.toHaveProperty('permissions');
+    const action = job.steps.find((step) => step.uses?.startsWith('ossf/scorecard-action@'));
+    expect(action.with.publish_results).toBe(false);
+    expect(action.with.results_format).toBe('json');
+    expect(JSON.stringify(scorecard)).not.toContain('upload-sarif');
+  });
+
+  it('scans only private staging, from trusted main, with an opt-in schedule', () => {
+    const dast = read('staging-dast.yml');
+    expect(dast.permissions).toEqual({ contents: 'read' });
+    expect(Object.keys(dast.on)).toEqual(['workflow_dispatch', 'schedule']);
+    const job = dast.jobs.zap_baseline;
+    expect(job.if).toContain("github.repository == 'erritum-poc-ai/abs-explorer'");
+    expect(job.if).toContain("github.ref == 'refs/heads/main'");
+    expect(job.if).toContain("vars.STAGING_DAST_ENABLED == 'true'");
+    expect(job.environment.name).toBe('staging-monitor');
+    expect(job.env.ZAP_TARGET).toBe(`${staging}/`);
+    expect(job.env.ZAP_IMAGE).toMatch(/^ghcr\.io\/zaproxy\/zaproxy@sha256:[a-f0-9]{64}$/);
+    const text = JSON.stringify(dast);
+    expect(text).not.toMatch(/abs\.gov\.au|zap-full-scan|zap-api-scan|CLOUDFLARE_API_TOKEN/);
+  });
+
+  it('gives Access credentials only to the preflight step and keeps raw ZAP output off the log', () => {
+    const job = read('staging-dast.yml').jobs.zap_baseline;
+    const withSecrets = job.steps.filter((step) => JSON.stringify(step).includes('secrets.'));
+    expect(withSecrets).toHaveLength(1);
+    expect(withSecrets[0].run).toBe('node tools/staging-dast.mjs prepare "$RUNNER_TEMP/zap"');
+    expect(withSecrets[0].env).toEqual({
+      STAGING_ACCESS_CLIENT_ID: '${{ secrets.STAGING_ACCESS_CLIENT_ID }}',
+      STAGING_ACCESS_CLIENT_SECRET: '${{ secrets.STAGING_ACCESS_CLIENT_SECRET }}',
+    });
+    const names = job.steps.map((step) => step.name ?? step.uses);
+    expect(names.indexOf('Verify signed-out access is blocked')).toBeLessThan(
+      names.indexOf('Preflight authenticated access and write ZAP configuration'),
+    );
+    const scan = job.steps.find((step) => step.name === 'Run ZAP Baseline');
+    expect(scan.run).toContain('zap-baseline.py -t "$ZAP_TARGET"');
+    expect(scan.run).toContain('-configfile /zap/wrk/zap-auth.prop');
+    expect(scan.run).toContain('> /dev/null 2>&1');
+    const cleanup = job.steps.find((step) => step.name === 'Remove ZAP Access configuration');
+    expect(cleanup.if).toBe('always()');
+    expect(cleanup.run).toContain('zap-auth.prop');
+  });
+});
+
+describe('OSV-Scanner summary', () => {
+  const report = {
+    results: [
+      {
+        packages: [
+          {
+            package: { name: 'minimist', version: '1.2.0' },
+            groups: [{ ids: ['GHSA-xvch-5gv4-984h'], max_severity: '9.8' }],
+          },
+          {
+            package: { name: '<img src=x>', version: '1.0.0 | evil' },
+            groups: [{ ids: ['see https://example.test'], max_severity: 'bad' }],
+          },
+        ],
+      },
+    ],
+  };
+
+  it('gates on CVSS 7 or above and replaces unrecognised values', () => {
+    const summary = summariseOsv(report);
+    expect(summary.failed).toBe(true);
+    expect(summary.counts).toMatchObject({ critical: 1, unrated: 1 });
+    const text = formatOsvSummary(summary);
+    expect(text).toContain('| `minimist@1.2.0` | GHSA-xvch-5gv4-984h | 9.8 |');
+    expect(text).toContain('(unrecognised package name)');
+    expect(text).not.toMatch(/<img|evil|example\.test/);
+  });
+
+  it('passes moderate-only and empty reports and rejects malformed ones', () => {
+    const moderate = {
+      results: [
+        {
+          packages: [
+            {
+              package: { name: 'css-what', version: '5.1.0' },
+              groups: [{ ids: ['GHSA-q8pj-2vqx-8ggc'], max_severity: '5.3' }],
+            },
+          ],
+        },
+      ],
+    };
+    expect(summariseOsv(moderate).failed).toBe(false);
+    expect(summariseOsv({ results: [] })).toMatchObject({ failed: false, findings: [] });
+    expect(() => summariseOsv({})).toThrow('Invalid OSV-Scanner report.');
+  });
+});
+
+describe('Scorecard summary', () => {
+  it('prints check names and scores only', () => {
+    const text = formatScorecardSummary(
+      summariseScorecard({
+        score: 6.4,
+        checks: [
+          { name: 'Pinned-Dependencies', score: 10, reason: 'secret https://x.test' },
+          { name: 'Fuzzing', score: -1, details: ['<script>'] },
+          { name: 'bad name <b>', score: 3 },
+        ],
+      }),
+    );
+    expect(text).toContain('**6.4** / 10');
+    expect(text).toContain('| Fuzzing | n/a |');
+    expect(text).toContain('| Pinned-Dependencies | 10 |');
+    expect(text).not.toMatch(/x\.test|<script>|bad name/);
+    expect(() => summariseScorecard({ checks: [] })).toThrow('no recognised checks');
+  });
+});
+
+describe('ZAP Baseline helper', () => {
+  it('restricts the Access headers to the staging origin', () => {
+    const config = zapAuthConfig('client.id-1234', 'secret-value-5678');
+    const urls = config.split('\n').filter((line) => line.includes(').url='));
+    expect(urls).toHaveLength(2);
+    for (const line of urls) {
+      expect(line).toContain('=^https://abs-explorer-staging[.]ckwyil[.]workers[.]dev/.*');
+    }
+    expect(config).toContain('matchstr=CF-Access-Client-Id');
+    expect(config).toContain('matchstr=CF-Access-Client-Secret');
+    expect(config).not.toContain('\\');
+  });
+
+  it('refuses missing or malformed credentials without echoing them', () => {
+    expect(() => zapAuthConfig(undefined, 'secret-value-5678')).toThrow(
+      'Staging Access service credentials are missing or malformed.',
+    );
+    expect(() => zapAuthConfig('client.id-1234', 'bad\nreplacer.x=1')).toThrow(/^Staging/);
+  });
+
+  it('fails on High risk or off-site results and drops untrusted alert text', () => {
+    const passing = summariseZap({
+      site: [
+        {
+          '@name': staging,
+          alerts: [
+            {
+              alertRef: '10049',
+              name: 'Storable and Cacheable Content',
+              riskcode: '0',
+              count: '4',
+            },
+            { alertRef: '10055-6', name: '<a href=//evil>', riskcode: '2', count: 'x' },
+          ],
+        },
+      ],
+    });
+    expect(passing.failed).toBe(false);
+    expect(passing.counts).toEqual({ High: 0, Medium: 1, Low: 0, Informational: 1 });
+    const text = formatZapSummary(passing);
+    expect(text).toContain('| 10055-6 | (unrecognised alert name) | Medium | 1 |');
+    expect(text).not.toContain('evil');
+
+    const high = summariseZap({
+      site: [{ '@name': staging, alerts: [{ alertRef: '1', name: 'X', riskcode: '3' }] }],
+    });
+    expect(high.failed).toBe(true);
+    const offSite = summariseZap({ site: [{ '@name': 'https://www.abs.gov.au', alerts: [] }] });
+    expect(offSite).toMatchObject({ failed: true, offSite: 1 });
+    expect(() => summariseZap({})).toThrow('Invalid ZAP report.');
+  });
+});

@@ -21,7 +21,10 @@ export function buildSummary(env, report) {
     ['Source dependency SBOM', status(env.SBOM_STATUS)],
     ['SBOM upload (main only)', status(env.SBOM_UPLOAD_STATUS)],
     ['CodeQL (JavaScript/TypeScript and Actions)', 'See separate CodeQL checks'],
-    ['Dynamic scanning, penetration testing and native security testing', 'Not configured'],
+    ['OSV-Scanner (pnpm-lock.yaml)', 'See separate OSV-Scanner check'],
+    ['OpenSSF Scorecard', 'Informational; main and weekly only'],
+    ['Dynamic scanning (OWASP ZAP Baseline)', 'Private staging, manual or opt-in; not a PR check'],
+    ['Penetration testing and native security testing', 'Not configured'],
     ['Checkout', status(env.CHECKOUT_STATUS)],
     ['pnpm setup', status(env.PNPM_STATUS)],
     ['Node setup', status(env.NODE_STATUS)],
@@ -85,7 +88,7 @@ export function buildSummary(env, report) {
     '',
     counts,
     '',
-    'The PR Checks view is authoritative for this commit, including the separate CodeQL and Branch name workflows. A summary belongs to one run; inspect the latest run for the current PR head. Skipped, unavailable or unconfigured checks are not passes.',
+    'The PR Checks view is authoritative for this commit, including the separate CodeQL, OSV-Scanner and Branch name workflows. A summary belongs to one run; inspect the latest run for the current PR head. Skipped, unavailable or unconfigured checks are not passes.',
     '',
   ].join('\n');
 }
