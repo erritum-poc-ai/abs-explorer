@@ -45,8 +45,8 @@ export const secretInventory = {
     expiryVars: [],
   },
   CLOUDFLARE_ACCESS_READ_TOKEN: {
-    classification: 'unprovisioned-optional',
-    expiryVars: [],
+    classification: 'tracked',
+    expiryVars: ['CLOUDFLARE_ACCESS_READ_TOKEN_EXPIRES_ON'],
   },
   CLOUDFLARE_ACCOUNT_ID: {
     classification: 'non-secret-config',

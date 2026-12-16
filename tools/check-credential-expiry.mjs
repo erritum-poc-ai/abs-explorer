@@ -23,12 +23,19 @@ export function checkCredentialExpiries(env, now = Date.now()) {
   const monitoring = expiryStatus(env.STAGING_ACCESS_TOKEN_EXPIRES_ON, now);
   const preview = expiryStatus(env.PREVIEW_DEPLOY_TOKEN_EXPIRES_ON, now);
   const production = expiryStatus(env.PRODUCTION_DEPLOY_TOKEN_EXPIRES_ON, now);
+  const accessDriftRead = expiryStatus(env.CLOUDFLARE_ACCESS_READ_TOKEN_EXPIRES_ON, now);
   const securityAlerts = expiryStatus(env.SECURITY_ALERTS_TOKEN_EXPIRES_ON, now);
   const appKey = expiryStatus(env.AUTOMATED_PR_APP_KEY_ROTATE_BY, now);
 
-  const requiredOk = [deployment, monitoring, preview, production, securityAlerts, appKey].every(
-    (value) => value === 'Outside rotation window',
-  );
+  const requiredOk = [
+    deployment,
+    monitoring,
+    preview,
+    production,
+    accessDriftRead,
+    securityAlerts,
+    appKey,
+  ].every((value) => value === 'Outside rotation window');
   const ok = requiredOk;
 
   const summary = [
@@ -40,6 +47,7 @@ export function checkCredentialExpiries(env, now = Date.now()) {
     `| Cloudflare Access monitor | ${monitoring} |`,
     `| Cloudflare preview deploy | ${preview} |`,
     `| Cloudflare production deploy | ${production} |`,
+    `| Cloudflare Access drift read | ${accessDriftRead} |`,
     `| GitHub security alerts PAT | ${securityAlerts} |`,
     `| GitHub App PR signing key | ${appKey} |`,
     '',
