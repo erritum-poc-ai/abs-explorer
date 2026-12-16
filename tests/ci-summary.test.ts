@@ -55,8 +55,9 @@ describe('CI summary', () => {
     );
     expect(text).toContain('| OSV-Scanner (pnpm-lock.yaml) | See separate OSV-Scanner check |');
     expect(text).toContain(
-      '| Dynamic scanning (OWASP ZAP Baseline) | Private staging, manual or opt-in; not a PR check |',
+      '| Dynamic scanning (OWASP ZAP Baseline, passive) | Private staging only, in the separate Staging DAST workflow: after each successful staging deploy, weekly when STAGING_DAST_ENABLED is true, or manual; not a PR check |',
     );
+    expect(text).not.toMatch(/active scan|full scan|preview/i);
     expect(text).toContain('| Penetration testing and native security testing | Not configured |');
     expect(text).toContain('5 tests: 3 passed, 1 failed, 1 pending/unfinished');
   });

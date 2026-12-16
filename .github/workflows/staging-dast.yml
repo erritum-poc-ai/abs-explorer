@@ -5,20 +5,67 @@ on:
   schedule:
     # Opt-in: runs only when the STAGING_DAST_ENABLED repository variable is 'true'.
     - cron: '17 4 * * 2'
+  # After each successful private-staging deployment from CI on main. GitHub always runs the
+  # default-branch copy of this file for workflow_run, so PR code cannot change it, and the
+  # checkouts below use main, never the triggering run's code.
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
-concurrency:
-  group: staging-dast
-  cancel-in-progress: false
 jobs:
+  staging_deploy:
+    name: Check the CI run deployed staging
+    # Same-repository main push or manual CI runs only; pull_request and fork runs never qualify.
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.repository == 'erritum-poc-ai/abs-explorer' &&
+      github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Read-only job list of the triggering run; no checkout, environment or secrets.
+    permissions:
+      actions: read
+    outputs:
+      deployed: ${{ steps.check.outputs.deployed }}
+    steps:
+      - name: Confirm the staging deploy job succeeded
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          [[ "$RUN_ID" =~ ^[1-9][0-9]*$ && "$RUN_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
+          deployed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
+            --jq '[.jobs[] | select(.name == "Deploy private web staging" and .conclusion == "success")] | length')
+          if [ "$deployed" = 1 ]; then
+            echo 'deployed=true' >> "$GITHUB_OUTPUT"
+            echo "CI run $RUN_ID (attempt $RUN_ATTEMPT) deployed private staging; scanning it." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'deployed=false' >> "$GITHUB_OUTPUT"
+            echo "CI run $RUN_ID (attempt $RUN_ATTEMPT) did not deploy staging; nothing to scan." >> "$GITHUB_STEP_SUMMARY"
+          fi
   zap_baseline:
     name: OWASP ZAP Baseline (staging)
+    needs: staging_deploy
     if: >-
+      !cancelled() &&
       github.repository == 'erritum-poc-ai/abs-explorer' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'schedule' && vars.STAGING_DAST_ENABLED == 'true'))
+       (github.event_name == 'schedule' && vars.STAGING_DAST_ENABLED == 'true') ||
+       (github.event_name == 'workflow_run' && needs.staging_deploy.outputs.deployed == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Job-level, so skipped workflow_run runs never displace a queued scan.
+    concurrency:
+      group: staging-dast
+      cancel-in-progress: false
     environment:
       name: staging-monitor
     env:
