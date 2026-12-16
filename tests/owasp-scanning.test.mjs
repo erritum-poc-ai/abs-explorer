@@ -122,7 +122,7 @@ describe('OSV-Scanner summary', () => {
     const text = formatOsvSummary(summary);
     expect(text).toContain('| `minimist@1.2.0` | GHSA-xvch-5gv4-984h | 9.8 |');
     expect(text).toContain('(unrecognised package name)');
-    expect(text).not.toMatch(/<img|evil|example\.test/);
+    for (const leaked of ['img', 'evil', 'example.test']) expect(text).not.toContain(leaked);
   });
 
   it('passes moderate-only and empty reports and rejects malformed ones', () => {
@@ -159,7 +159,7 @@ describe('Scorecard summary', () => {
     expect(text).toContain('**6.4** / 10');
     expect(text).toContain('| Fuzzing | n/a |');
     expect(text).toContain('| Pinned-Dependencies | 10 |');
-    expect(text).not.toMatch(/x\.test|<script>|bad name/);
+    for (const leaked of ['x.test', 'script', 'bad name']) expect(text).not.toContain(leaked);
     expect(() => summariseScorecard({ checks: [] })).toThrow('no recognised checks');
   });
 });
