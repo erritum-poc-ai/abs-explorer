@@ -104,3 +104,36 @@ jobs:
           done
           echo 'The verification app stayed running, but its catalogue screen was not confirmed.' >&2
           exit 1
+  static_scan:
+    name: MobSF static scan (simulator test-only build)
+    # MobSF needs Docker, which GitHub's macOS runners do not provide.
+    needs: build
+    if: github.repository == 'erritum-poc-ai/abs-explorer' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MOBSF_IMAGE: opensecurity/mobile-security-framework-mobsf@sha256:1b45341273da0e3e520a979903b5c75a5814d165e31e3093fe20540ae70dec96 # v4.7.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Download this run's simulator build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios-simulator-test-only
+          path: ${{ runner.temp }}/ios-artifact
+      - name: Package the app bundle in IPA layout for MobSF
+        # MobSF expects Payload/<name>.app. This is still an unsigned simulator build.
+        run: |
+          mkdir -p "$RUNNER_TEMP/ios-ipa/Payload" "$RUNNER_TEMP/mobsf-input"
+          unzip -q "$RUNNER_TEMP/ios-artifact/ios-simulator-test-only.zip" -d "$RUNNER_TEMP/ios-ipa/Payload"
+          test -d "$RUNNER_TEMP/ios-ipa/Payload/ExplorerVerification.app"
+          (cd "$RUNNER_TEMP/ios-ipa" && zip -qry "$RUNNER_TEMP/mobsf-input/ios-simulator-test-only.ipa" Payload)
+      - name: Pull the digest-pinned MobSF image
+        run: docker pull --quiet "$MOBSF_IMAGE"
+      - name: Scan offline and summarise counts
+        # MobSF runs with no network. Its report stays in memory; only counts are printed.
+        run: node tools/native-static-scan.mjs ios "$RUNNER_TEMP/mobsf-input/ios-simulator-test-only.ipa"
