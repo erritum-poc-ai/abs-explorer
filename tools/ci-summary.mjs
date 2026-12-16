@@ -26,6 +26,7 @@ export function buildSummary(env, report) {
     ['pnpm setup', status(env.PNPM_STATUS)],
     ['Node setup', status(env.NODE_STATUS)],
     ['Dependency installation', status(env.INSTALL_STATUS)],
+    ['Expo dependency check', status(env.EXPO_CHECK_STATUS)],
     ['Typecheck', status(env.TYPE_STATUS)],
     ['Formatting', status(env.FORMAT_STATUS)],
     ['Unit, data and security tests', status(env.TEST_STATUS)],

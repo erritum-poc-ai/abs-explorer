@@ -34,6 +34,7 @@ describe('CI summary', () => {
   it('shows failure, skips and missing steps without marking external checks as passed', () => {
     const text = summarise(
       {
+        EXPO_CHECK_STATUS: 'success',
         STATIC_STATUS: 'success',
         SECRET_STATUS: 'failure',
         AUDIT_STATUS: 'skipped',
@@ -43,6 +44,7 @@ describe('CI summary', () => {
       },
       counts,
     );
+    expect(text).toContain('| Expo dependency check | Passed |');
     expect(text).toContain('| Security lint | Passed |');
     expect(text).toContain('| Secret scan | Failed |');
     expect(text).toContain('| Dependency audit (high/critical gate) | Skipped |');
