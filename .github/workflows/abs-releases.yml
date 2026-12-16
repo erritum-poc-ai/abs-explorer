@@ -2,7 +2,8 @@ name: ABS latest releases
 on:
   workflow_dispatch:
   schedule:
-    - cron: '47 21 * * *'
+    # 02:17 UTC is after ABS's usual 11:30am Canberra-time release in both AEDT (1:17pm) and AEST (12:17pm).
+    - cron: '17 2 * * *'
 permissions:
   contents: read
 concurrency:
