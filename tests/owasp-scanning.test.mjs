@@ -200,15 +200,19 @@ describe('ZAP Baseline helper', () => {
               riskcode: '0',
               count: '4',
             },
-            { alertRef: '10055-6', name: '<a href=//evil>', riskcode: '2', count: 'x' },
+            { alertRef: '10055-6', name: 'CSP: style-src unsafe-inline', riskcode: '2' },
+            { alertRef: '10020', name: '<a href=//evil>', riskcode: '1', count: 'x' },
+            { alertRef: '10021', name: 'a | b', riskcode: '1', count: '2' },
           ],
         },
       ],
     });
     expect(passing.failed).toBe(false);
-    expect(passing.counts).toEqual({ High: 0, Medium: 1, Low: 0, Informational: 1 });
+    expect(passing.counts).toEqual({ High: 0, Medium: 1, Low: 2, Informational: 1 });
     const text = formatZapSummary(passing);
-    expect(text).toContain('| 10055-6 | (unrecognised alert name) | Medium | 1 |');
+    expect(text).toContain('| 10055-6 | CSP: style-src unsafe-inline | Medium | 1 |');
+    expect(text).toContain('| 10020 | (unrecognised alert name) | Low | 1 |');
+    expect(text).toContain('| 10021 | (unrecognised alert name) | Low | 2 |');
     expect(text).not.toContain('evil');
 
     const high = summariseZap({
