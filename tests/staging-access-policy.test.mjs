@@ -42,9 +42,19 @@ describe('staging Access policy drift', () => {
     );
   });
 
-  it('rejects the old monitor policy name even with the approved service token', () => {
-    const oldMonitor = { ...policies[1], name: 'abs-explorer-staging-monitor service auth' };
-    expect(() => checkPolicy(app, [policies[0], oldMonitor], email, tokenId)).toThrow(
+  it('matches policies by action and rule rather than display name', () => {
+    const renamedHuman = { ...policies[0], name: 'renamed allowlist' };
+    const renamedMonitor = { ...policies[1], name: 'abs-explorer-staging-monitor-v3 service auth' };
+    expect(() => checkPolicy(app, [renamedHuman, renamedMonitor], email, tokenId)).not.toThrow();
+  });
+
+  it('rejects duplicate decisions or unexpected policy actions', () => {
+    const duplicateAllow = [policies[0], { ...policies[0], name: 'second allow' }];
+    expect(() => checkPolicy(app, duplicateAllow, email, tokenId)).toThrow(
+      'Service Auth policy differs',
+    );
+    const bypassInstead = [policies[0], { ...policies[1], decision: 'bypass' }];
+    expect(() => checkPolicy(app, bypassInstead, email, tokenId)).toThrow(
       'Service Auth policy differs',
     );
   });

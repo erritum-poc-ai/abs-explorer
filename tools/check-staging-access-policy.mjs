@@ -26,17 +26,12 @@ export function checkPolicy(app, policies, email, serviceTokenId) {
   if (!Array.isArray(policies) || policies.length !== 2) {
     throw new Error('Expected exactly two staging Access policies.');
   }
-  const human = policies.find((policy) => policy?.name === 'abs-explorer-staging allowlist');
-  if (human?.decision !== 'allow' || !hasOnlyRule(human, 'email', 'email', email)) {
+  const human = policies.find((policy) => policy?.decision === 'allow');
+  if (!human || !hasOnlyRule(human, 'email', 'email', email)) {
     throw new Error('The staging human Allow policy differs from its approved baseline.');
   }
-  const monitor = policies.find(
-    (policy) => policy?.name === 'abs-explorer-staging-monitor-v2 service auth',
-  );
-  if (
-    monitor?.decision !== 'non_identity' ||
-    !hasOnlyRule(monitor, 'service_token', 'token_id', serviceTokenId)
-  ) {
+  const monitor = policies.find((policy) => policy?.decision === 'non_identity');
+  if (!monitor || !hasOnlyRule(monitor, 'service_token', 'token_id', serviceTokenId)) {
     throw new Error('The staging Service Auth policy differs from its approved baseline.');
   }
 }
