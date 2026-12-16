@@ -101,12 +101,12 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderColor: '#a7bbb2',
+    borderColor: c.control,
     borderWidth: 1,
     borderRadius: 8,
     minHeight: 48,
   },
-  invalid: { borderColor: '#9d2424', borderWidth: 2 },
+  invalid: { borderColor: c.error, borderWidth: 2 },
   input: { flex: 1, color: c.ink, fontSize: 15, paddingHorizontal: 12, minHeight: 46 },
   toggle: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   arrow: { fontSize: 18, color: c.ink },
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   },
   title: { color: c.ink, fontWeight: '700', fontSize: 16, marginBottom: 12 },
   search: {
-    borderColor: '#a7bbb2',
+    borderColor: c.control,
     borderWidth: 1,
     borderRadius: 8,
     paddingHorizontal: 12,
