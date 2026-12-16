@@ -44,6 +44,12 @@ export function checkCredentialExpiries(env, now = Date.now()) {
     `| GitHub App PR signing key | ${appKey} |`,
     '',
     'This checks recorded expiry/rotation dates, not whether credentials are valid or rotated.',
+    ...(ok
+      ? []
+      : [
+          '',
+          'See the [credential lifecycle runbook](https://github.com/erritum-poc-ai/abs-explorer/blob/main/docs/credential-lifecycle.md) for checking missing metadata or arranging supervised rotation.',
+        ]),
   ].join('\n');
   return { ok, summary };
 }

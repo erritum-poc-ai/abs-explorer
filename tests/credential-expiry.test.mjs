@@ -27,6 +27,7 @@ it('fails if any expiry is at risk and never prints variable values', () => {
   );
   expect(ok).toBe(false);
   expect(summary).toContain('Invalid expiry metadata');
+  expect(summary).toContain('/blob/main/docs/credential-lifecycle.md');
   expect(summary).not.toContain('2027-01-01');
   expect(summary).not.toContain('unexpected-input');
 });
