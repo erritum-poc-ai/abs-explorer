@@ -121,6 +121,16 @@ The `Staging DAST` workflow runs the pinned OWASP ZAP image (digest-pinned 2.17.
 
 Run it manually from **Actions → Staging DAST → Run workflow** on `main`. The repository variable `STAGING_DAST_ENABLED=true` enables the weekly run. Set it to any other value to pause the schedule. Do not point it at production, ABS or any other origin without written authorisation.
 
+### Scorecard baseline
+
+The first successful run (16 December 2026, `main` at `18c94c0`) scored 5.6 out of 10. Binary-Artifacts, CI-Tests, Dangerous-Workflow, Pinned-Dependencies, SAST, Security-Policy and Vulnerabilities scored 10, and Token-Permissions scored 9. Low scores and their triage:
+
+- **Code-Review (0), Branch-Protection (4):** this is a single-maintainer repository, and the ruleset requires PRs and status checks but no approving review. Adding a required reviewer needs a second maintainer, which is an owner decision.
+- **Dependency-Update-Tool (0):** there is no Dependabot or Renovate configuration. Updates follow [dependency maintenance](dependency-maintenance.md). This is a candidate follow-up.
+- **License (0):** there is no licence file. Choosing one is an owner or legal decision.
+- **Maintained (0):** the repository is under 90 days old, and this score improves with age.
+- **CII-Best-Practices (0), Fuzzing (0):** not planned at this stage.
+
 ### Scanner selection and triage
 
 - **Semgrep:** evaluated and not added for now. CodeQL `security-extended` plus `eslint-plugin-security` already cover the OWASP JavaScript rule families, and Semgrep registry rules would need pinning and a separate token-free runner. Revisit this if CodeQL misses a class of issue.
