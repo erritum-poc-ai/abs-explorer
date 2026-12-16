@@ -37,6 +37,12 @@ jobs:
           node-version-file: .nvmrc
       - name: Update dependencies, Expo packages, and lockfile
         run: pnpm update -r --include-workspace-root --latest --lockfile-only --ignore-scripts --ignore-pnpmfile
+      - name: Align Expo-managed dependencies
+        run: |
+          node tools/align-expo-dependencies.mjs
+          if ! git diff --quiet -- apps/explorer/package.json; then
+            pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts --ignore-pnpmfile
+          fi
       - name: Mint GitHub App token for the update PR
         id: pr_app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
