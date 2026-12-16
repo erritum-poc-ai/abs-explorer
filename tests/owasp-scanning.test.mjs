@@ -56,6 +56,10 @@ describe('OWASP scanning workflows', () => {
     const action = job.steps.find((step) => step.uses?.startsWith('ossf/scorecard-action@'));
     expect(action.with.publish_results).toBe(false);
     expect(action.with.results_format).toBe('json');
+    // The action runs in a container that mounts only the workspace, not runner.temp.
+    expect(action.with.results_file).toBe('scorecard.json');
+    const summary = job.steps.find((step) => step.name === 'Summarise check scores');
+    expect(summary.run).toBe('node tools/scorecard-summary.mjs scorecard.json');
     expect(JSON.stringify(scorecard)).not.toContain('upload-sarif');
   });
 

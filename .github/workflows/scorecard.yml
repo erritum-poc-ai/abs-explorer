@@ -20,15 +20,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The action runs in a container that only mounts the workspace, so results go there.
       # JSON results stay on the runner; they are not published to the Scorecard API or
       # uploaded as code-scanning alerts (posture checks would fail the daily alert job).
       - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
         with:
-          results_file: ${{ runner.temp }}/scorecard.json
+          results_file: scorecard.json
           results_format: json
           publish_results: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - name: Summarise check scores
-        run: node tools/scorecard-summary.mjs "$RUNNER_TEMP/scorecard.json"
+        run: node tools/scorecard-summary.mjs scorecard.json
