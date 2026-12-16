@@ -143,11 +143,25 @@ describe('Expo dependency alignment', () => {
     const updateIdx = steps.findIndex(
       (s) => s.name === 'Update dependencies, Expo packages, and lockfile',
     );
+    const installIdx = steps.findIndex((s) => s.name === 'Install pinned root tooling');
     const alignIdx = steps.findIndex((s) => s.name === 'Align Expo-managed dependencies');
     const mintIdx = steps.findIndex((s) => s.id === 'pr_app');
+    expect(installIdx).toBeGreaterThanOrEqual(0);
+    expect(updateIdx).toBe(installIdx + 1);
+    expect(steps[installIdx].run).toBe(
+      'pnpm --filter abs-statistics-explorer install --frozen-lockfile --ignore-scripts --ignore-pnpmfile',
+    );
     expect(alignIdx).toBe(updateIdx + 1);
     expect(mintIdx).toBe(alignIdx + 1);
-    expect(steps[alignIdx].run).toContain('node tools/align-expo-dependencies.mjs');
-    expect(steps[alignIdx].run).toContain('--ignore-scripts --ignore-pnpmfile');
+    // Regenerate even when alignment restores the original manifest: the lockfile can still drift.
+    expect(
+      steps[alignIdx].run
+        .trim()
+        .split('\n')
+        .filter((line) => !line.startsWith('#')),
+    ).toEqual([
+      'node tools/align-expo-dependencies.mjs',
+      'pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts --ignore-pnpmfile',
+    ]);
   });
 });
