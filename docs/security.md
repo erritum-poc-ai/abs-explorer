@@ -132,6 +132,27 @@ The `Staging DAST` workflow runs the pinned OWASP ZAP image (digest-pinned 2.17.
 
 The scan job uses a job-level `staging-dast` concurrency group, so scans never overlap. If several deployments land during a scan, GitHub keeps only the newest queued scan, which checks the latest staging build. Do not point it at production, ABS or any other origin without written authorisation.
 
+#### Reviewing staging DAST results
+
+The repository maintainer is the proposed reviewer until a security owner is named. Review the job summary even when the run passes. Compare rule IDs, severity and instance counts with the last triaged run; review new rules, higher severities, and increases in count before treating them as part of the baseline. A passed gate is not a clean bill of health.
+
+- Prioritize High findings and incomplete scans. Check configuration, application source and dependency versions as applicable. For a confirmed issue, record an owner, priority and next action. Use private vulnerability reporting for sensitive findings and keep raw scanner evidence out of public issues.
+- For an expected finding, record why it applies or why it is likely a false positive, and what would trigger another review. Do not suppress alerts or relax staging access just to pass the scan.
+- After a fix reaches staging, review the next completed scan or manually dispatch the existing baseline workflow on `main`. Link the sanitized result to the tracking issue. If there is nothing to fix, record that and link the reviewed run instead.
+
+**Follow-up [#218](https://github.com/erritum-poc-ai/abs-explorer/issues/218):** [run 50012937394](https://github.com/erritum-poc-ai/abs-explorer/actions/runs/50012937394), reviewed against the preceding completed scan, had the same eight rule IDs, severities and instance counts. No new finding requiring remediation was identified from the sanitized report:
+
+| Rule | Severity | Instances | Disposition |
+| --- | --- | ---: | --- |
+| 10055-6 | Medium | 1 | Known inline-style allowance for React Native Web. Keep the script policy unchanged; revisit when the styling approach changes. |
+| 10096 | Low | 5 | Consistent with the known numeric matches in public data or bundled code. Recheck if the matched values could disclose private metadata. |
+| 10110 | Low | 1 | Consistent with the dependency baseline. No matching dynamic-code or raw HTML APIs found in the app source review. Recheck on a changed finding or dependency. |
+| 90004-2 | Low | 1 | No cross-origin isolation requirement. Revisit if the app adds an isolation-dependent feature. |
+| 10015 | Informational | 2 | Public assets and data; retain the existing cache policy review. |
+| 10049-2 | Informational | 2 | Storable/non-cacheable content notice; no sensitive app data identified. |
+| 10049-3 | Informational | 2 | Cacheable content notice; revisit if the app starts serving private or user-specific data. |
+| 10109 | Informational | 1 | Expected single-page application notice; not a vulnerability. |
+
 ### DAST evaluation: PR preview and active scans
 
 These are recommendations only. Neither is implemented. Each needs owner sign-off, a named security owner and written scope before any work starts.

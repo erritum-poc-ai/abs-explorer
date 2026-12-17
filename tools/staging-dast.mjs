@@ -109,6 +109,10 @@ export function formatZapSummary({ alerts, counts, offSite, failed }) {
     for (const alert of alerts)
       lines.push(`| ${alert.id} | ${alert.name} | ${risks[alert.risk]} | ${alert.count} |`);
   }
+  lines.push(
+    '',
+    '[Review staging DAST results](https://github.com/erritum-poc-ai/abs-explorer/blob/main/docs/security.md#reviewing-staging-dast-results), even when the gate passes. Report sensitive findings privately.',
+  );
   return `${lines.join('\n')}\n`;
 }
 

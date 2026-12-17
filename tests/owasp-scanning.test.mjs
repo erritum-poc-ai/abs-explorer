@@ -260,6 +260,7 @@ describe('ZAP Baseline helper', () => {
     expect(text).toContain('| 10055-6 | CSP: style-src unsafe-inline | Medium | 1 |');
     expect(text).toContain('| 10020 | (unrecognised alert name) | Low | 1 |');
     expect(text).toContain('| 10021 | (unrecognised alert name) | Low | 2 |');
+    expect(text).toContain('docs/security.md#reviewing-staging-dast-results');
     expect(text).not.toContain('evil');
 
     const high = summariseZap({
