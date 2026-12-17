@@ -80,6 +80,13 @@ describe('automatic ABS dataflow proposals', () => {
       (step: { id?: string }) => step.id === 'prepare',
     );
     expect(prepare.run).not.toContain('${{');
+    const reportUpload = proposal.jobs.propose.steps.find(
+      (step: { id?: string }) => step.id === 'dataset_list',
+    );
+    expect(reportUpload.if).toBe("steps.prepare.outputs.overflow_report != ''");
+    expect(reportUpload.with.path).toBe('${{ steps.prepare.outputs.overflow_report }}');
+    expect(reportUpload.with['if-no-files-found']).toBe('error');
+    expect(pr.with.body).toContain('steps.dataset_list.outputs.artifact-url');
   });
 });
 
@@ -121,6 +128,31 @@ describe('applying a dataflow proposal', () => {
     expect(all.list).toEqual([newer, old, rt]);
     const none = await applyBatch(report([flow('RT')], [], []), files, [rt], annual);
     expect(none.changed).toBe(false);
+  });
+
+  it.each([317, 2500])('lists all %i validated datasets without truncating', async (count) => {
+    const inventory: DataflowEntry[] = Array.from({ length: count }, (_, i) => [
+      `TEST_VALIDATED_FLOW_${String(i).padStart(4, '0')}`,
+      '1.0.0',
+      'Test dataset',
+    ]);
+    const outcome = await applyBatch(
+      report([...inventory.map(([id]) => flow(id)), flow('NOT_IN_INVENTORY')], [], []),
+      files,
+      inventory,
+      ok,
+    );
+    const entries = inventory.map(([id, version]) => `- \`ABS:${id}(${version})\``);
+    if (count === 317) {
+      expect(outcome.body).toContain('<summary>Show all 317 validated datasets</summary>');
+      expect(outcome.body.match(/^- `ABS:.*$/gm)).toEqual(entries);
+      expect(outcome.overflowReport).toBeUndefined();
+    } else {
+      expect(outcome.body).toContain('exceeds the PR description limit');
+      expect(outcome.body).not.toContain('- `ABS:');
+      expect(outcome.overflowReport?.match(/^- `ABS:.*$/gm)).toEqual(entries);
+    }
+    expect(outcome.body).toContain('1 candidate was not applied');
   });
 
   it('adds a dataflow only after the check passes, keeping the list sorted', async () => {

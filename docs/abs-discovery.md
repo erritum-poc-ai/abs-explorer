@@ -59,6 +59,8 @@ Live pilot validation on 17 December 2026 inventoried 1,229 ABS dataflows and ve
 
 After a successful discovery run on `main`, **Propose adding ABS statistics** validates every eligible addition and version update from the report against the current ABS inventory, with no per-run dataflow cap. It opens or updates one PR from `chore/abs-catalogue-batch` containing the datasets that pass, along with their topic and search-index entries. Failed candidates are left out, as are versions already recorded as excluded. An empty batch opens no PR. Check the current head before reviewing because a later discovery can update the proposal.
 
+Expand **Show all … validated datasets** in the PR description for the full list of IDs and versions. If the list exceeds GitHub's PR description size limit, the PR links to a downloadable Markdown list instead. That Actions artifact expires under the repository's retention settings; the catalogue diff under **Files changed** remains available.
+
 Discovery still reports missing dataflows, but the batch does not remove them: inventory omissions can be temporary. Manual dispatch of **Propose adding ABS statistics** still accepts an action (`add`, `update` or `remove`), a dataflow ID and an optional version for a targeted change or recheck.
 
 Review the PR against the official ABS source. Let the normal required checks run, then merge it yourself or close it. The workflow does not approve, merge, or deploy the PR. Series from a merged dataflow load live and are labelled not reviewed.
