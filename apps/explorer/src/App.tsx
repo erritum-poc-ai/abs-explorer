@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentProps, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   Linking,
   Platform,
@@ -161,21 +161,28 @@ function Button({
   secondary = false,
   disabled = false,
   selected,
+  disclosure,
 }: {
   label: string;
   onPress: () => void;
   secondary?: boolean;
   disabled?: boolean;
   selected?: boolean;
+  disclosure?: { expanded: boolean; controls: string };
 }) {
   return (
     <Pressable
       accessibilityRole="button"
       // Web toggle buttons use aria-pressed; aria-selected is not allowed on role="button".
       accessibilityState={
-        selected === undefined || Platform.OS === 'web' ? { disabled } : { disabled, selected }
+        Platform.OS === 'web'
+          ? { disabled }
+          : { disabled, selected, expanded: disclosure?.expanded }
       }
       {...(Platform.OS === 'web' && selected !== undefined ? { 'aria-pressed': selected } : {})}
+      {...(Platform.OS === 'web' && disclosure
+        ? { 'aria-expanded': disclosure.expanded, 'aria-controls': disclosure.controls }
+        : {})}
       disabled={disabled}
       onPress={onPress}
       style={(state) => [
@@ -231,18 +238,12 @@ function Link({ label, url }: { label: string; url: string }) {
   );
 }
 
-const appTabs = [
-  { id: 'discover', label: 'Discover' },
-  { id: 'help', label: 'Help' },
-] as const;
-type AppTab = (typeof appTabs)[number]['id'];
+const guidePanelId = 'user-guide';
 
 export default function App() {
   const [initial] = useState(initialView);
   const [detail, setDetail] = useState(initial.detail);
-  const [activeTab, setActiveTab] = useState<AppTab>('discover');
-  const tabRefs = useRef<Partial<Record<AppTab, ComponentRef<typeof Pressable> | null>>>({});
-  const showHelp = activeTab === 'help';
+  const [guidePreference, setGuidePreference] = useState<boolean | null>(null);
   const [datasetId, setDatasetId] = useState<string | null>(initial.dataset);
   const [datasetFilters, setDatasetFilters] = useState<Record<string, string>>(initial.filters);
   // Compared series apply only to the dataset first opened from a shared link.
@@ -267,7 +268,11 @@ export default function App() {
   const [showTable, setShowTable] = useState(false);
   const [chartMode, setChartMode] = useState<'line' | 'combined'>('combined');
   const { width } = useWindowDimensions();
-  const compact = width < 760;
+  const sideBySide = width >= 1024;
+  const showGuide = guidePreference ?? sideBySide;
+  const guideWidth = Math.min(440, Math.max(320, width * 0.32));
+  const explorerWidth = sideBySide && showGuide ? width - guideWidth : width;
+  const compact = explorerWidth < 760;
   const definition = seriesDefinitions.find((item) => item.id === selectedId)!;
   const snapshot = snapshots[selectedId];
   const observations = snapshot.observations;
@@ -503,76 +508,18 @@ export default function App() {
           <Text style={styles.brand}>STATISTICS EXPLORER</Text>
           <Text style={styles.brandSub}>A clearer view of Australian data</Text>
         </View>
-        {!compact && <Text style={styles.headerNote}>An independent project · ABS data</Text>}
+        {sideBySide && <Text style={styles.headerNote}>An independent project · ABS data</Text>}
+        <Button
+          label={showGuide ? 'Hide guide' : 'Show guide'}
+          disclosure={{ expanded: showGuide, controls: guidePanelId }}
+          secondary
+          onPress={() => setGuidePreference(!showGuide)}
+        />
       </View>
-      <View accessibilityRole="tablist" accessibilityLabel="Explorer views" style={styles.tabList}>
-        {appTabs.map(({ id, label }) => {
-          const selected = activeTab === id;
-          return (
-            <Pressable
-              key={id}
-              ref={(tab) => {
-                tabRefs.current[id] = tab;
-              }}
-              nativeID={`${id}-tab`}
-              accessibilityRole="tab"
-              accessibilityState={Platform.OS === 'web' ? undefined : { selected }}
-              {...(Platform.OS === 'web' && {
-                'aria-selected': selected,
-                'aria-controls': `${id}-panel`,
-                tabIndex: selected ? (0 as const) : (-1 as const),
-                onKeyDown: (
-                  event: Parameters<NonNullable<ComponentProps<typeof Pressable>['onKeyDown']>>[0],
-                ) => {
-                  let next: AppTab;
-                  switch (event.nativeEvent.key) {
-                    case 'ArrowLeft':
-                    case 'ArrowRight':
-                      next = id === 'discover' ? 'help' : 'discover';
-                      break;
-                    case 'Home':
-                      next = 'discover';
-                      break;
-                    case 'End':
-                      next = 'help';
-                      break;
-                    default:
-                      return;
-                  }
-                  event.preventDefault();
-                  setActiveTab(next);
-                  tabRefs.current[next]?.focus();
-                },
-              })}
-              onPress={() => setActiveTab(id)}
-              style={(state) => [
-                styles.tab,
-                selected && styles.selectedTab,
-                (state as typeof state & { focused?: boolean }).focused && focusRing,
-              ]}
-            >
-              <Text style={[styles.tabLabel, selected && styles.selectedTabLabel]}>{label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <View style={styles.layout}>
-        {!compact && (
-          <View style={styles.sidebar}>
-            <Text style={styles.sidebarLabel}>ABOUT THIS PROJECT</Text>
-            <Text style={styles.sidebarCopy}>
-              A small, independent explorer of official ABS data. Built for curiosity, not
-              conclusions.
-            </Text>
-          </View>
-        )}
+      <View style={[styles.layout, sideBySide && styles.layoutWide]}>
         <ScrollView
-          nativeID="discover-panel"
-          {...(Platform.OS === 'web' && {
-            role: 'tabpanel' as const,
-            'aria-labelledby': 'discover-tab',
-          })}
-          style={[styles.scroll, showHelp && styles.hiddenPanel]}
+          role="main"
+          style={styles.scroll}
           contentContainerStyle={[styles.main, compact && styles.mainCompact]}
           keyboardShouldPersistTaps="handled"
         >
@@ -1151,16 +1098,18 @@ export default function App() {
           </View>
         </ScrollView>
         <ScrollView
-          nativeID="help-panel"
-          {...(Platform.OS === 'web' && {
-            role: 'tabpanel' as const,
-            'aria-labelledby': 'help-tab',
-            tabIndex: 0 as const,
-          })}
-          style={[styles.scroll, !showHelp && styles.hiddenPanel]}
-          contentContainerStyle={[styles.main, compact && styles.mainCompact]}
+          nativeID={guidePanelId}
+          role="complementary"
+          accessibilityLabel="User guide"
+          {...(Platform.OS === 'web' ? { tabIndex: 0 as const } : {})}
+          style={[
+            styles.guidePanel,
+            sideBySide ? [styles.guidePanelWide, { width: guideWidth }] : styles.guidePanelStacked,
+            !showGuide && styles.hiddenPanel,
+          ]}
+          contentContainerStyle={styles.guideContent}
         >
-          {showHelp && <Help />}
+          {showGuide && <Help />}
         </ScrollView>
       </View>
     </View>
@@ -1191,44 +1140,13 @@ const styles = StyleSheet.create({
   brand: { color: c.ink, fontSize: 12, fontWeight: '800', letterSpacing: 1.3 },
   brandSub: { color: c.muted, fontSize: 12, marginTop: 2 },
   headerNote: { color: c.muted, fontSize: 12 },
-  layout: { flex: 1, flexDirection: 'row' },
-  sidebar: {
-    width: 230,
-    backgroundColor: c.surface,
-    borderRightWidth: 1,
-    borderColor: c.border,
-    padding: 24,
-  },
-  sidebarLabel: {
-    color: c.muted,
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1.4,
-    marginBottom: 14,
-  },
-  sidebarCopy: { color: c.muted, fontSize: 13, lineHeight: 20, marginBottom: 12 },
-  tabList: {
-    flexDirection: 'row',
-    gap: 4,
-    paddingHorizontal: 20,
-    paddingVertical: 4,
-    backgroundColor: c.surface,
-    borderBottomWidth: 1,
-    borderColor: c.border,
-  },
-  tab: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    minHeight: 48,
-    paddingHorizontal: 18,
-    borderBottomWidth: 3,
-    borderColor: 'transparent',
-    borderRadius: 6,
-  },
-  selectedTab: { backgroundColor: c.pale, borderBottomColor: c.primary },
-  tabLabel: { color: c.muted, fontWeight: '700', fontSize: 15 },
-  selectedTabLabel: { color: c.primaryDark },
-  scroll: { flex: 1 },
+  layout: { flex: 1, minHeight: 0 },
+  layoutWide: { flexDirection: 'row' },
+  scroll: { flex: 1, minWidth: 0, minHeight: 0 },
+  guidePanel: { backgroundColor: c.surface, borderColor: c.border },
+  guidePanelWide: { flexGrow: 0, borderLeftWidth: 1 },
+  guidePanelStacked: { flexGrow: 0, height: '45%', borderTopWidth: 1 },
+  guideContent: { padding: 24 },
   hiddenPanel: { display: 'none' },
   main: {
     paddingVertical: 35,
