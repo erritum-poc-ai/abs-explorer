@@ -49,7 +49,37 @@ const cards = page.getByRole('button', { name: /^Explore dataset / });
 const cardOrder = () =>
   cards.evaluateAll((items) => items.map((item) => item.getAttribute('aria-label')));
 // The home page browses by ABS topic; every dataset is also in one sortable list.
-await page.getByRole('heading', { name: 'Browse by topic' }).waitFor();
+const browseHeading = page.getByRole('heading', { name: 'Browse by topic' });
+const clearSearch = page.getByRole('button', { name: 'Clear search', exact: true });
+await browseHeading.waitFor();
+await clearSearch.waitFor({ state: 'hidden' });
+await search.fill('retail');
+await page.getByRole('heading', { name: 'Datasets and series' }).waitFor();
+await clearSearch.click();
+await browseHeading.waitFor();
+await clearSearch.waitFor({ state: 'hidden' });
+if (
+  (await search.inputValue()) !== '' ||
+  !(await search.evaluate((el) => el === document.activeElement))
+)
+  throw new Error('Clearing search should empty the field and return focus');
+
+const desktopViewport = page.viewportSize();
+await page.setViewportSize({ width: 375, height: 800 });
+await search.fill('retail');
+await search.press('Tab');
+if (!(await clearSearch.evaluate((el) => el === document.activeElement)))
+  throw new Error('Clear search should be reachable from the search field by keyboard');
+await page.keyboard.press('Enter');
+await browseHeading.waitFor();
+await clearSearch.waitFor({ state: 'hidden' });
+if (
+  (await search.inputValue()) !== '' ||
+  !(await search.evaluate((el) => el === document.activeElement))
+)
+  throw new Error('Keyboard activation should clear search and return focus on a narrow viewport');
+await page.setViewportSize(desktopViewport);
+
 if (await cards.count())
   throw new Error('Expected topic tiles, not dataset cards, on the home page');
 await page.getByRole('button', { name: /^Economy\s*\d+ datasets/ }).click();
