@@ -181,7 +181,8 @@
   {
     "id": "unemployment-rate-looking-for-full-time-work",
     "title": "Unemployment rate: looking for full-time work",
-    "explanation": "The unemployment rate for people looking for full-time work. Seasonal adjustment reduces recurring seasonal effects.",
+    "cardDefinition": "Unemployed people seeking full-time work as a share of the full-time labour force.",
+    "explanation": "This rate divides the number of unemployed people seeking full-time work by the full-time labour force: people employed full-time plus unemployed people seeking full-time work. Seasonal adjustment reduces recurring seasonal effects.",
     "keywords": "unemployment unemployed full-time work labour labor percent",
     "dataflow": "ABS:LF(1.0.0)",
     "seriesKey": "M14.3.1599.20.AUS.M",

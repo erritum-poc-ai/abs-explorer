@@ -131,7 +131,21 @@ await page.reload({ waitUntil: 'networkidle' });
 await page.getByText('How it has changed').waitFor();
 await page.goto(baseUrl, { waitUntil: 'networkidle' });
 await page.getByLabel('Search statistics').fill('unemployment');
-await page.getByRole('button', { name: 'Open Unemployment rate', exact: true }).click();
+const overallRate = page.getByRole('button', { name: 'Open Unemployment rate', exact: true });
+const fullTimeRate = page.getByRole('button', {
+  name: 'Open Unemployment rate: looking for full-time work',
+  exact: true,
+});
+// The rate definitions must distinguish the cards even when their displayed values match.
+await overallRate
+  .getByText('All unemployed people as a share of the total labour force.', { exact: true })
+  .waitFor();
+await fullTimeRate
+  .getByText('Unemployed people seeking full-time work as a share of the full-time labour force.', {
+    exact: true,
+  })
+  .waitFor();
+await overallRate.click();
 await page.getByLabel('From year', { exact: true }).fill('1978');
 if (await page.getByLabel('From month').locator('option[value="01"]').count())
   throw new Error('Off-range start month offered');
@@ -160,8 +174,13 @@ if (rateCsv.suggestedFilename() !== 'abs-unemployment-rate-observations.csv')
   throw new Error('Wrong series CSV');
 const fs = await import('node:fs/promises');
 const contents = await fs.readFile(await rateCsv.path(), 'utf8');
+const rateSnapshot = JSON.parse(
+  readFileSync(new URL('../apps/explorer/data/unemployment-rate.json', import.meta.url), 'utf8'),
+);
+const januaryRate = rateSnapshot.observations.find(({ period }) => period === '2024-01');
 if (
-  !contents.includes('4.08967041') ||
+  !januaryRate?.valueText ||
+  !contents.includes(`"2024-01","${januaryRate.valueText}"`) ||
   !contents.includes('per cent') ||
   contents.includes('2024-03')
 )
@@ -265,12 +284,12 @@ async function axeViolations(label) {
     // Catalogue cards are named "Open <visible title>": the spoken label (the title) is in the
     // name (WCAG 2.5.3), but axe compares the name with the whole card text (topic, latest
     // value, coverage), so this one rule is waived for those card buttons only.
-    const waived = (id, target) =>
-      id === 'label-content-name-mismatch' && /^button\[aria-label="Open /.test(target);
+    const waived = (id, node) =>
+      id === 'label-content-name-mismatch' && /^<button aria-label="Open /.test(node.html ?? '');
     return result.violations
       .map(({ id, nodes }) => ({
         id,
-        targets: nodes.map(({ target }) => String(target[0])).filter((t) => !waived(id, t)),
+        targets: nodes.filter((node) => !waived(id, node)).map(({ target }) => String(target[0])),
       }))
       .filter(({ targets }) => targets.length)
       .map(({ id, targets }) => ({ id, targets: targets.slice(0, 3) }));

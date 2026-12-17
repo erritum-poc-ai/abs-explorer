@@ -446,6 +446,7 @@ export default function App() {
                           ? 'Open Consumer Price Index, all groups, Australia'
                           : `Open ${item.title}`
                       }
+                      accessibilityHint={item.cardDefinition}
                       onPress={() => openSeries(item.id)}
                       style={({ pressed }) => [styles.card, pressed && { opacity: 0.8 }]}
                     >
@@ -455,6 +456,9 @@ export default function App() {
                       </View>
                       <Text style={styles.cardTitle}>{item.title}</Text>
                       <Text style={styles.cardDescription}>{item.subtitle}</Text>
+                      {item.cardDefinition && (
+                        <Text style={styles.cardDescription}>{item.cardDefinition}</Text>
+                      )}
                       <View style={styles.cardDivider} />
                       <View style={styles.facts}>
                         <View>

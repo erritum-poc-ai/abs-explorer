@@ -114,6 +114,7 @@ describe('ABS statistics discovery', () => {
   it('deduplicates against a configured series even if the catalogue pins a different version', async () => {
     const { fetcher } = mock();
     const verified = await verifyPilotCandidate('labour', candidate, fetcher);
+    expect(verified.definition.cardDefinition).toBeUndefined();
     const existing = [{ ...verified.definition, dataflow: 'ABS:LF(0.9.0)', id: 'already-present' }];
     const report = await discoverAbsStatistics({
       selected: ['labour'],

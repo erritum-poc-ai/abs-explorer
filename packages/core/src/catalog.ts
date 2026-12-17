@@ -11,6 +11,7 @@ export type SeriesDefinition = {
   allowNegative?: boolean;
   title: string;
   subtitle: string;
+  cardDefinition?: string;
   topic: string;
   unit: string;
   decimals: number;
@@ -122,13 +123,16 @@ export const seriesDefinitions: SeriesDefinition[] = [
     sourcePage:
       'https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia',
   },
-  labour(
-    'M13',
-    'unemployment-rate',
-    'Unemployment rate',
-    'The unemployment rate is the proportion of the labour force who are unemployed. Seasonal adjustment reduces recurring seasonal effects.',
-    'unemployment unemployed work jobs labour labor percent',
-  ),
+  {
+    ...labour(
+      'M13',
+      'unemployment-rate',
+      'Unemployment rate',
+      'The unemployment rate is the proportion of the labour force who are unemployed. Seasonal adjustment reduces recurring seasonal effects.',
+      'unemployment unemployed work jobs labour labor percent',
+    ),
+    cardDefinition: 'All unemployed people as a share of the total labour force.',
+  },
   labour(
     'M12',
     'participation-rate',
