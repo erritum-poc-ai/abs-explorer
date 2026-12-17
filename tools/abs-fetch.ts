@@ -1,8 +1,16 @@
 const ABS_HOST = 'data.api.abs.gov.au';
 export const MAX_RESPONSE_BYTES = 10_000_000;
 
+export function fetchAbsCsv(url: string, fetchImpl: typeof fetch = fetch): Promise<Buffer> {
+  return fetchAbs(url, 'application/vnd.sdmx.data+csv;version=1.0.0;labels=both', fetchImpl);
+}
+
+export function fetchAbsMetadata(url: string, fetchImpl: typeof fetch = fetch): Promise<Buffer> {
+  return fetchAbs(url, 'application/vnd.sdmx.structure+json', fetchImpl);
+}
+
 /** Fetch only the official HTTPS endpoint; never follow redirects. */
-export async function fetchAbsCsv(url: string, fetchImpl: typeof fetch = fetch): Promise<Buffer> {
+async function fetchAbs(url: string, accept: string, fetchImpl: typeof fetch): Promise<Buffer> {
   const parsed = new URL(url);
   if (
     parsed.protocol !== 'https:' ||
@@ -15,7 +23,7 @@ export async function fetchAbsCsv(url: string, fetchImpl: typeof fetch = fetch):
   }
   const response = await fetchImpl(url, {
     headers: {
-      Accept: 'application/vnd.sdmx.data+csv;version=1.0.0;labels=both',
+      Accept: accept,
       'User-Agent': 'ABS-Statistics-Explorer/0.1',
     },
     redirect: 'error',
