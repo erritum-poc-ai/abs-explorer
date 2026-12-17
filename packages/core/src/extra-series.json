@@ -1,5 +1,42 @@
 [
   {
+    "id": "abs-prices-1-1144-10-50-q",
+    "dataflow": "ABS:CPI(2.0.0)",
+    "seriesKey": "1.1144.10.50.Q",
+    "dimensions": {
+      "MEASURE": "1",
+      "INDEX": "1144",
+      "TSEST": "10",
+      "REGION": "50",
+      "FREQ": "Q"
+    },
+    "columns": [
+      "DATAFLOW",
+      "MEASURE",
+      "INDEX",
+      "TSEST",
+      "REGION",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNIT_MEASURE",
+      "OBS_STATUS",
+      "DECIMALS",
+      "OBS_COMMENT",
+      "BASE_PERIOD"
+    ],
+    "unitCode": "IN",
+    "frequency": "quarterly",
+    "title": "CPI: Other financial services",
+    "subtitle": "All groups CPI · Australia · Original",
+    "topic": "PRICES & INFLATION",
+    "unit": "index points",
+    "decimals": 2,
+    "keywords": "prices CPI: Other financial services",
+    "explanation": "ABS Consumer Price Index series: Other financial services. See the ABS source for definitions and methodology.",
+    "sourcePage": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia"
+  },
+  {
     "id": "balance-on-goods",
     "dataflow": "ABS:ITGS(1.2.0)",
     "seriesKey": "M1.170.20.AUS.M",
