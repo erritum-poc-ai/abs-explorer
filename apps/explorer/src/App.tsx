@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Linking,
   Platform,
@@ -32,7 +32,19 @@ import {
   latestDataPeriodEnds,
   type CatalogueSort,
 } from './catalogue-results';
-import { buildDatasets, datasetResults } from './dataset-results';
+import dataflowTopics from '../../../packages/core/src/abs-dataflow-topics.json';
+import {
+  buildDatasets,
+  datasetResults,
+  decodeFilters,
+  encodeFilters,
+  findDataset,
+  seriesMatches,
+  topicGroups,
+  type DatasetItem,
+  type DataflowTopics,
+  type SearchIndex,
+} from './dataset-results';
 import { buildLabel, commitUrl, deployedCommit } from './build-info';
 import { downloadCsv } from './csv-download';
 import { latestObservation, movementSummary } from './series-summary';
@@ -53,7 +65,25 @@ const snapshots: Record<string, Snapshot> = {
 };
 const periodEnds = latestDataPeriodEnds(seriesDefinitions, snapshots);
 // One catalogue entry per ABS dataflow; reviewed series are featured views of their dataflow.
-const datasets = buildDatasets(liveDataflows, seriesDefinitions);
+const datasets = buildDatasets(
+  liveDataflows,
+  seriesDefinitions,
+  dataflowTopics as unknown as DataflowTopics,
+);
+const topics = topicGroups(datasets);
+const allTopics = 'All datasets';
+
+/** Load the filter-value search index (web only; a separate file so it loads on first search). */
+async function loadSearchIndex(): Promise<SearchIndex> {
+  const response = await fetch(new URL('abs-search-index.json', document.baseURI), {
+    credentials: 'omit',
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const index = (await response.json()) as SearchIndex;
+  if (!Array.isArray(index?.names) || typeof index?.flows !== 'object')
+    throw new Error('Invalid search index');
+  return index;
+}
 const format = (value: number | null, decimals: number) =>
   value === null
     ? 'Not available'
@@ -67,7 +97,12 @@ function initialView() {
       ? new URLSearchParams(window.location.search)
       : new URLSearchParams();
   const requestedDataset = params.get('dataset');
-  const dataset = datasets.find((item) => item.flow[0] === requestedDataset);
+  const dataset = findDataset(datasets, requestedDataset);
+  const requestedTopic = params.get('topic');
+  const topic =
+    requestedTopic === allTopics || topics.some((group) => group.topic === requestedTopic)
+      ? requestedTopic
+      : null;
   const requested = params.get('series');
   const definition =
     seriesDefinitions.find((item) => item.id === requested) ?? seriesDefinitions[0];
@@ -85,7 +120,9 @@ function initialView() {
   if (dataset && !requested)
     return {
       id: seriesDefinitions[0].id,
-      dataset: dataset.flow[0],
+      dataset: requestedDataset,
+      filters: decodeFilters(params.get('filters')),
+      topic,
       detail: false,
       start: cpi.observations[0].period,
       end: cpi.observations.at(-1)!.period,
@@ -95,6 +132,8 @@ function initialView() {
     return {
       id: seriesDefinitions[0].id,
       dataset: null,
+      filters: {},
+      topic,
       detail: false,
       start: cpi.observations[0].period,
       end: cpi.observations.at(-1)!.period,
@@ -103,6 +142,8 @@ function initialView() {
   return {
     id: definition.id,
     dataset: null,
+    filters: {},
+    topic,
     detail: requested === definition.id,
     start,
     end,
@@ -190,6 +231,10 @@ export default function App() {
   const [initial] = useState(initialView);
   const [detail, setDetail] = useState(initial.detail);
   const [datasetId, setDatasetId] = useState<string | null>(initial.dataset);
+  const [datasetFilters, setDatasetFilters] = useState<Record<string, string>>(initial.filters);
+  const [topic, setTopic] = useState<string | null>(initial.topic);
+  const [searchIndex, setSearchIndex] = useState<SearchIndex | null>(null);
+  const [indexStatus, setIndexStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [selectedId, setSelectedId] = useState(initial.id);
   const [query, setQuery] = useState('');
   const [catalogueSort, setCatalogueSort] = useState<CatalogueSort>('period-newest');
@@ -225,8 +270,98 @@ export default function App() {
     (item) => item.status || item.comment || item.value === null,
   ).length;
   const missing = missingPeriods(observations, definition.frequency);
-  const openDataset = datasetId ? datasets.find((item) => item.flow[0] === datasetId) : undefined;
+  const openDataset = findDataset(datasets, datasetId);
+  const searching = query.trim() !== '';
+  const listed = topic === allTopics || searching;
   const catalogue = datasetResults(datasets, query, catalogueSort, periodEnds, cataloguePage);
+  const matches = seriesMatches(datasets, searchIndex, query);
+  const topicGroup = topics.find((group) => group.topic === topic);
+
+  // The filter-value index loads once, on the first search.
+  useEffect(() => {
+    if (!searching || indexStatus !== 'idle' || Platform.OS !== 'web') return;
+    setIndexStatus('loading');
+    loadSearchIndex()
+      .then((index) => {
+        setSearchIndex(index);
+        setIndexStatus('ready');
+      })
+      .catch(() => setIndexStatus('error'));
+  }, [searching, indexStatus]);
+
+  const datasetCard = ({ flow, name, topic, featured, versions }: DatasetItem) => (
+    <View key={flow[0]} style={styles.card}>
+      <View style={styles.cardTop}>
+        <Text style={styles.pill}>{topic[1].toUpperCase()}</Text>
+        <Text style={featured.length ? styles.reviewedBadge : styles.liveBadge}>
+          {featured.length ? 'REVIEWED' : 'NOT REVIEWED'}
+        </Text>
+      </View>
+      <Text style={styles.cardTitle}>{name}</Text>
+      <Text style={styles.cardDescription}>
+        Dataflow ABS:{flow[0]}({flow[1]})
+        {versions.length > 1
+          ? ` · ${versions.length} versions (${versions.at(-1)!.label} to ${versions[0].label})`
+          : ''}
+        {featured.length
+          ? ` · ${featured.length} reviewed series with saved data`
+          : ' · series load live from ABS'}
+      </Text>
+      {featured.map((item) => {
+        const points = snapshots[item.id].observations;
+        const newest = latestObservation(points) ?? points.at(-1)!;
+        return (
+          <Pressable
+            key={item.id}
+            accessibilityRole="button"
+            accessibilityLabel={
+              item.id === '1.10001.10.50.Q'
+                ? 'Open Consumer Price Index, all groups, Australia'
+                : `Open ${item.title}`
+            }
+            accessibilityHint={item.cardDefinition}
+            onPress={() => openSeries(item.id)}
+            style={({ pressed }) => [styles.featured, pressed && { opacity: 0.8 }]}
+          >
+            <Text style={styles.featuredTitle}>{item.title}</Text>
+            <Text style={styles.cardDescription}>{item.subtitle}</Text>
+            {item.cardDefinition && (
+              <Text style={styles.cardDescription}>{item.cardDefinition}</Text>
+            )}
+            <View style={styles.facts}>
+              <View>
+                <Text style={styles.factLabel}>LATEST AVAILABLE</Text>
+                <Text style={styles.factValue}>
+                  {format(newest.value, item.decimals)}{' '}
+                  <Text style={styles.factUnit}>{item.unit}</Text>
+                </Text>
+                <Text style={styles.factSmall}>{newest.period}</Text>
+              </View>
+              <View>
+                <Text style={styles.factLabel}>RETURNED COVERAGE</Text>
+                <Text style={styles.factValueSmall}>
+                  {points[0].period} – {newest.period}
+                </Text>
+                <Text style={styles.factSmall}>{item.frequency}</Text>
+              </View>
+            </View>
+            <Text style={styles.cardAction}>Explore this statistic →</Text>
+          </Pressable>
+        );
+      })}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Explore dataset ${name}`}
+        onPress={() => showDataset(flow[0])}
+        style={({ pressed }) => [styles.explore, pressed && { opacity: 0.8 }]}
+      >
+        <Text style={styles.exploreText}>
+          {featured.length ? 'Explore every series in this dataset →' : 'Explore this dataset →'}
+        </Text>
+      </Pressable>
+      <Text style={styles.sourceLine}>Source: Australian Bureau of Statistics</Text>
+    </View>
+  );
 
   function changeQuery(value: string) {
     setQuery(value);
@@ -243,28 +378,30 @@ export default function App() {
   function navigateDetail(show: boolean, nextStart = start, nextEnd = end, nextId = selectedId) {
     setDetail(show);
     setDatasetId(null);
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.search = '';
-      if (show) {
-        url.searchParams.set('series', nextId);
-        url.searchParams.set('start', nextStart);
-        url.searchParams.set('end', nextEnd);
-      }
-      window.history.replaceState(null, '', url);
-    }
+    replaceUrl(show ? { series: nextId, start: nextStart, end: nextEnd } : { topic: topic ?? '' });
   }
 
-  function showDataset(id: string) {
+  function replaceUrl(params: Record<string, string>) {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.search = '';
+    for (const [name, value] of Object.entries(params))
+      if (value) url.searchParams.set(name, value);
+    window.history.replaceState(null, '', url);
+  }
+
+  function showDataset(id: string, filters: Record<string, string> = {}) {
     setDetail(false);
     setDatasetId(id);
+    setDatasetFilters(filters);
     setMessage('');
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.search = '';
-      url.searchParams.set('dataset', id);
-      window.history.replaceState(null, '', url);
-    }
+    replaceUrl({ dataset: id, filters: encodeFilters(filters) });
+  }
+
+  function showTopic(next: string | null) {
+    setTopic(next);
+    setCataloguePage(1);
+    replaceUrl({ topic: next ?? '' });
   }
 
   function openSeries(id: string) {
@@ -403,9 +540,14 @@ export default function App() {
                 <Text style={styles.backText}>← Back to discover</Text>
               </Pressable>
               <DatasetView
-                key={openDataset.flow[0]}
+                key={`${openDataset.flow[0]}|${encodeFilters(datasetFilters)}`}
                 item={openDataset}
+                initialFlowId={datasetId}
+                initialFilters={datasetFilters}
                 onOpenFeatured={openSeries}
+                onChange={(flowId, selection) =>
+                  replaceUrl({ dataset: flowId, filters: encodeFilters(selection) })
+                }
               />
             </>
           ) : !detail ? (
@@ -429,144 +571,190 @@ export default function App() {
                   style={styles.searchInput}
                 />
               </View>
-              <View style={styles.sectionHeader}>
-                <View>
-                  <Text style={styles.sectionKicker}>YOUR STARTING POINT</Text>
-                  <Text accessibilityRole="header" style={styles.sectionTitle}>
-                    Explore the catalogue
+              {searching ? (
+                <View style={styles.sectionHeader}>
+                  <View>
+                    <Text style={styles.sectionKicker}>SEARCH RESULTS</Text>
+                    <Text accessibilityRole="header" style={styles.sectionTitle}>
+                      Datasets and series
+                    </Text>
+                  </View>
+                  <Text style={styles.count}>
+                    {catalogue.total} {catalogue.total === 1 ? 'dataset' : 'datasets'}
                   </Text>
                 </View>
-                <Text style={styles.count}>
-                  {catalogue.total} {catalogue.total === 1 ? 'dataset' : 'datasets'}
-                </Text>
-              </View>
-              <Text style={styles.bodyMuted}>
-                Each statistic is an ABS dataset (dataflow) with monthly or quarterly data. Reviewed
-                datasets show their reviewed series with saved data; every series in every dataset
-                can be explored live from ABS.
-              </Text>
-              <View style={styles.catalogueControls}>
-                <Text style={styles.factLabel}>SORT STATISTICS</Text>
-                <Picker
-                  accessibilityLabel="Sort statistics"
-                  selectedValue={catalogueSort}
-                  onValueChange={changeSort}
-                  style={styles.cataloguePicker}
-                >
-                  {catalogueSortOptions.map((option) => (
-                    <Picker.Item key={option.value} {...option} />
-                  ))}
-                </Picker>
-                {catalogue.total > 0 && (
-                  <View style={styles.cataloguePager}>
-                    <Text accessibilityLiveRegion="polite" style={styles.bodyMuted}>
-                      Page {catalogue.page} of {catalogue.pageCount} · Showing{' '}
-                      {catalogue.offset + 1}–{catalogue.offset + catalogue.items.length} of{' '}
-                      {catalogue.total}
+              ) : topic ? (
+                <>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => showTopic(null)}
+                    style={styles.back}
+                  >
+                    <Text style={styles.backText}>← All topics</Text>
+                  </Pressable>
+                  <View style={styles.sectionHeader}>
+                    <View>
+                      <Text style={styles.sectionKicker}>TOPIC</Text>
+                      <Text accessibilityRole="header" style={styles.sectionTitle}>
+                        {topic}
+                      </Text>
+                    </View>
+                    <Text style={styles.count}>
+                      {topicGroup?.count ?? datasets.length}{' '}
+                      {(topicGroup?.count ?? datasets.length) === 1 ? 'dataset' : 'datasets'}
                     </Text>
-                    {catalogue.pageCount > 1 && (
+                  </View>
+                </>
+              ) : (
+                <>
+                  <View style={styles.sectionHeader}>
+                    <View>
+                      <Text style={styles.sectionKicker}>YOUR STARTING POINT</Text>
+                      <Text accessibilityRole="header" style={styles.sectionTitle}>
+                        Browse by topic
+                      </Text>
+                    </View>
+                    <Text style={styles.count}>{datasets.length} datasets</Text>
+                  </View>
+                  <Text style={styles.bodyMuted}>
+                    Each statistic is an ABS dataset (dataflow) with monthly or quarterly data,
+                    grouped by ABS topic. Reviewed datasets show their reviewed series with saved
+                    data; every series in every dataset can be explored live from ABS. Search finds
+                    datasets and the series inside them.
+                  </Text>
+                  <View style={styles.tiles}>
+                    {[
+                      ...topics.map((group) => ({
+                        name: group.topic,
+                        count: group.count,
+                        detail: group.subtopics.map(({ subtopic }) => subtopic).join(' · '),
+                      })),
+                      {
+                        name: allTopics,
+                        count: datasets.length,
+                        detail: 'Every dataset in one list, sortable by name or latest data',
+                      },
+                    ].map((tile) => (
+                      <Pressable
+                        key={tile.name}
+                        accessibilityRole="button"
+                        accessibilityHint="Shows the datasets in this group"
+                        onPress={() => showTopic(tile.name)}
+                        style={({ pressed }) => [styles.tile, pressed && { opacity: 0.8 }]}
+                      >
+                        <Text style={styles.tileTitle}>{tile.name}</Text>
+                        <Text style={styles.tileCount}>
+                          {tile.count} {tile.count === 1 ? 'dataset' : 'datasets'}
+                        </Text>
+                        <Text style={styles.cardDescription}>{tile.detail}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </>
+              )}
+              {searching && (
+                <View style={styles.matches}>
+                  <Text style={styles.factLabel}>MATCHING SERIES</Text>
+                  {indexStatus === 'loading' && !searchIndex ? (
+                    <Text accessibilityLiveRegion="polite" style={styles.bodyMuted}>
+                      Searching series…
+                    </Text>
+                  ) : indexStatus === 'error' || (Platform.OS !== 'web' && !searchIndex) ? (
+                    <Text style={styles.bodyMuted}>
+                      Series search is unavailable right now; dataset names are still searched.
+                    </Text>
+                  ) : matches.total ? (
+                    <>
+                      <Text accessibilityLiveRegion="polite" style={styles.bodyMuted}>
+                        {matches.total > matches.items.length
+                          ? `Top ${matches.items.length} of ${matches.total} series filters. Add words to narrow them.`
+                          : `${matches.total} ${matches.total === 1 ? 'series filter' : 'series filters'}`}
+                      </Text>
+                      {matches.items.map((match) => (
+                        <Pressable
+                          key={`${match.item.flow[0]}|${match.dimension}|${match.code}`}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Open series ${match.codeName} in ${match.item.name}`}
+                          onPress={() =>
+                            showDataset(match.item.flow[0], { [match.dimension]: match.code })
+                          }
+                          style={({ pressed }) => [styles.match, pressed && { opacity: 0.8 }]}
+                        >
+                          <Text style={styles.matchTitle}>{match.codeName}</Text>
+                          <Text style={styles.cardDescription}>
+                            {match.item.name} · {match.dimensionName}
+                            {match.item.featured.length ? ' · reviewed dataset' : ''}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </>
+                  ) : (
+                    <Text style={styles.bodyMuted}>No series filters match.</Text>
+                  )}
+                </View>
+              )}
+              {listed ? (
+                <>
+                  <View style={styles.catalogueControls}>
+                    <Text style={styles.factLabel}>SORT STATISTICS</Text>
+                    <Picker
+                      accessibilityLabel="Sort statistics"
+                      selectedValue={catalogueSort}
+                      onValueChange={changeSort}
+                      style={styles.cataloguePicker}
+                    >
+                      {catalogueSortOptions.map((option) => (
+                        <Picker.Item key={option.value} {...option} />
+                      ))}
+                    </Picker>
+                    {catalogue.total > 0 && (
                       <View style={styles.cataloguePager}>
-                        <Button
-                          label="Previous page"
-                          secondary
-                          disabled={catalogue.page === 1}
-                          onPress={() => setCataloguePage(catalogue.page - 1)}
-                        />
-                        <Button
-                          label="Next page"
-                          secondary
-                          disabled={catalogue.page === catalogue.pageCount}
-                          onPress={() => setCataloguePage(catalogue.page + 1)}
-                        />
+                        <Text accessibilityLiveRegion="polite" style={styles.bodyMuted}>
+                          Page {catalogue.page} of {catalogue.pageCount} · Showing{' '}
+                          {catalogue.offset + 1}–{catalogue.offset + catalogue.items.length} of{' '}
+                          {catalogue.total}
+                        </Text>
+                        {catalogue.pageCount > 1 && (
+                          <View style={styles.cataloguePager}>
+                            <Button
+                              label="Previous page"
+                              secondary
+                              disabled={catalogue.page === 1}
+                              onPress={() => setCataloguePage(catalogue.page - 1)}
+                            />
+                            <Button
+                              label="Next page"
+                              secondary
+                              disabled={catalogue.page === catalogue.pageCount}
+                              onPress={() => setCataloguePage(catalogue.page + 1)}
+                            />
+                          </View>
+                        )}
                       </View>
                     )}
                   </View>
-                )}
-              </View>
-              {catalogue.items.length ? (
-                catalogue.items.map(({ flow, featured }) => (
-                  <View key={flow[0]} style={styles.card}>
-                    <View style={styles.cardTop}>
-                      <Text style={styles.pill}>
-                        {featured.length ? featured[0].topic : 'LIVE FROM ABS'}
+                  {catalogue.items.length ? (
+                    catalogue.items.map(datasetCard)
+                  ) : (
+                    <View style={styles.empty}>
+                      <Text style={styles.cardTitle}>No matching statistics</Text>
+                      <Text style={styles.bodyMuted}>
+                        Try “CPI”, “unemployment”, “retail” or “building”. Only ABS datasets with
+                        monthly or quarterly data are listed.
                       </Text>
-                      <Text style={featured.length ? styles.reviewedBadge : styles.liveBadge}>
-                        {featured.length ? 'REVIEWED' : 'NOT REVIEWED'}
-                      </Text>
+                      <Button label="Clear search" secondary onPress={() => changeQuery('')} />
                     </View>
-                    <Text style={styles.cardTitle}>{flow[2]}</Text>
-                    <Text style={styles.cardDescription}>
-                      Dataflow ABS:{flow[0]}({flow[1]})
-                      {featured.length
-                        ? ` · ${featured.length} reviewed series with saved data`
-                        : ' · series load live from ABS'}
+                  )}
+                </>
+              ) : (
+                topicGroup?.subtopics.map(({ subtopic, items }) => (
+                  <View key={subtopic} style={styles.subtopic}>
+                    <Text accessibilityRole="header" style={styles.subtopicTitle}>
+                      {subtopic}
                     </Text>
-                    {featured.map((item) => {
-                      const points = snapshots[item.id].observations;
-                      const newest = latestObservation(points) ?? points.at(-1)!;
-                      return (
-                        <Pressable
-                          key={item.id}
-                          accessibilityRole="button"
-                          accessibilityLabel={
-                            item.id === '1.10001.10.50.Q'
-                              ? 'Open Consumer Price Index, all groups, Australia'
-                              : `Open ${item.title}`
-                          }
-                          accessibilityHint={item.cardDefinition}
-                          onPress={() => openSeries(item.id)}
-                          style={({ pressed }) => [styles.featured, pressed && { opacity: 0.8 }]}
-                        >
-                          <Text style={styles.featuredTitle}>{item.title}</Text>
-                          <Text style={styles.cardDescription}>{item.subtitle}</Text>
-                          {item.cardDefinition && (
-                            <Text style={styles.cardDescription}>{item.cardDefinition}</Text>
-                          )}
-                          <View style={styles.facts}>
-                            <View>
-                              <Text style={styles.factLabel}>LATEST AVAILABLE</Text>
-                              <Text style={styles.factValue}>
-                                {format(newest.value, item.decimals)}{' '}
-                                <Text style={styles.factUnit}>{item.unit}</Text>
-                              </Text>
-                              <Text style={styles.factSmall}>{newest.period}</Text>
-                            </View>
-                            <View>
-                              <Text style={styles.factLabel}>RETURNED COVERAGE</Text>
-                              <Text style={styles.factValueSmall}>
-                                {points[0].period} – {newest.period}
-                              </Text>
-                              <Text style={styles.factSmall}>{item.frequency}</Text>
-                            </View>
-                          </View>
-                          <Text style={styles.cardAction}>Explore this statistic →</Text>
-                        </Pressable>
-                      );
-                    })}
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`Explore dataset ${flow[2]}`}
-                      onPress={() => showDataset(flow[0])}
-                      style={({ pressed }) => [styles.explore, pressed && { opacity: 0.8 }]}
-                    >
-                      <Text style={styles.exploreText}>
-                        {featured.length
-                          ? 'Explore every series in this dataset →'
-                          : 'Explore this dataset →'}
-                      </Text>
-                    </Pressable>
-                    <Text style={styles.sourceLine}>Source: Australian Bureau of Statistics</Text>
+                    {items.map(datasetCard)}
                   </View>
                 ))
-              ) : (
-                <View style={styles.empty}>
-                  <Text style={styles.cardTitle}>No matching statistics</Text>
-                  <Text style={styles.bodyMuted}>
-                    Try “CPI”, “unemployment”, “retail” or “building”. Only ABS datasets with
-                    monthly or quarterly data are listed.
-                  </Text>
-                  <Button label="Clear search" secondary onPress={() => changeQuery('')} />
-                </View>
               )}
               <View style={styles.infoBand}>
                 <Text style={styles.infoTitle}>A note on coverage</Text>
@@ -1048,6 +1236,31 @@ const styles = StyleSheet.create({
   factSmall: { color: c.muted, fontSize: 13, marginTop: 5 },
   sourceLine: { color: c.muted, fontSize: 12, marginTop: 18 },
   cardAction: { color: c.primary, fontWeight: '700', marginTop: 12 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 16, maxWidth: 720 },
+  tile: {
+    flexGrow: 1,
+    flexBasis: 220,
+    minHeight: 120,
+    padding: 18,
+    gap: 4,
+    backgroundColor: c.surface,
+    borderColor: c.border,
+    borderWidth: 1,
+    borderRadius: 14,
+  },
+  tileTitle: { color: c.ink, fontSize: 19, fontWeight: '700' },
+  tileCount: { color: c.primary, fontSize: 13, fontWeight: '700' },
+  subtopic: { marginTop: 24, maxWidth: 720 },
+  subtopicTitle: { color: c.ink, fontSize: 19, fontWeight: '700' },
+  matches: { gap: 8, marginTop: 16, maxWidth: 720 },
+  match: {
+    padding: 14,
+    backgroundColor: c.surface,
+    borderColor: c.border,
+    borderWidth: 1,
+    borderRadius: 12,
+  },
+  matchTitle: { color: c.ink, fontSize: 16, fontWeight: '700' },
   reviewedBadge: { color: c.primary, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
   liveBadge: { color: c.amber, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
   featured: {

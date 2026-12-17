@@ -5,9 +5,15 @@ import {
   buildDatasets,
   choiceOrder,
   datasetResults,
+  decodeFilters,
   dimensionChoices,
+  encodeFilters,
+  findDataset,
   headlineCode,
   reviewedFlow,
+  seriesMatches,
+  topicGroups,
+  type SearchIndex,
 } from '../apps/explorer/src/dataset-results';
 
 const flows: DataflowEntry[] = [
@@ -108,5 +114,123 @@ describe('headline series', () => {
     expect(headlineCode(freq, ['A'])).toBeUndefined();
     expect(dimensionChoices(freq, ['A', 'Q'])).toEqual([code('Q', 'Quarterly')]);
     expect(choiceOrder([region, freq, sex]).map(({ id }) => id)).toEqual(['FREQ', 'REGION', 'SEX']);
+  });
+});
+
+describe('topics, yearly families and series search', () => {
+  const lga = (year: number): DataflowEntry => [
+    `BA_LGA${year}`,
+    '1.0.0',
+    `Building Approvals by Local Government Area (LGA ${year})`,
+  ];
+  const list: DataflowEntry[] = [
+    ...flows,
+    lga(2024),
+    lga(2026),
+    lga(2025),
+    ['BA_SA2_201116', '1.0.0', 'Building Approvals by SA2, 2011 to 2016'],
+  ];
+  const topics = {
+    CPI: ['Economy', 'Price indexes and inflation'],
+    LF: ['Labour', 'Employment and unemployment'],
+    RT: ['Industries', 'Retail and wholesale trade'],
+    BA_GCCSA: ['Industries', 'Building and construction'],
+    BA_LGA2026: ['Industries', 'Building and construction'],
+  } as const;
+  const items = buildDatasets(list, seriesDefinitions, topics);
+  const index: SearchIndex = {
+    names: [
+      'Measure',
+      'Unemployment rate',
+      'Employed persons',
+      'Index',
+      'Food',
+      'All groups CPI',
+      'Type',
+      'Houses',
+    ],
+    flows: {
+      LF: [
+        [
+          'MEASURE',
+          0,
+          [
+            ['M13', 1],
+            ['M3', 2],
+          ],
+        ],
+      ],
+      CPI: [
+        [
+          'INDEX',
+          3,
+          [
+            ['20001', 4],
+            ['10001', 5],
+          ],
+        ],
+      ],
+      BA_LGA2026: [['TYPE', 6, [['1', 7]]]],
+    },
+  };
+
+  it('collapses dataflows that differ only by year into one entry, newest first', () => {
+    const family = items.filter(({ flow }) => flow[0].startsWith('BA_LGA'));
+    expect(family).toHaveLength(1);
+    expect(family[0].flow[0]).toBe('BA_LGA2026');
+    expect(family[0].name).toBe('Building Approvals by Local Government Area');
+    expect(family[0].versions.map(({ label }) => label)).toEqual([
+      'LGA 2026',
+      'LGA 2025',
+      'LGA 2024',
+    ]);
+    expect(findDataset(items, 'BA_LGA2024')).toBe(family[0]);
+    expect(findDataset(items, 'BA_SA2_201116')?.versions).toEqual([]);
+    expect(findDataset(items, 'NOPE')).toBeUndefined();
+  });
+
+  it('groups datasets by topic and sub-topic, subject topics first and Other last', () => {
+    const groups = topicGroups(items);
+    expect(groups.map(({ topic }) => topic)).toEqual(['Economy', 'Labour', 'Industries', 'Other']);
+    const industries = groups.find(({ topic }) => topic === 'Industries')!;
+    expect(industries.count).toBe(3);
+    expect(industries.subtopics.map(({ subtopic }) => subtopic)).toEqual([
+      'Building and construction',
+      'Retail and wholesale trade',
+    ]);
+    expect(groups.at(-1)!.subtopics[0].items.map(({ flow }) => flow[0])).toContain('BA_SA2_201116');
+  });
+
+  it('searches topics as part of dataset text', () => {
+    const search = (query: string) =>
+      ids(datasetResults(items, query, 'name-asc', new Map(), 1, 100));
+    expect(search('construction')).toEqual(['BA_GCCSA', 'BA_LGA2026']);
+    expect(search('lga 2024')).toEqual(['BA_LGA2026']);
+  });
+
+  it('finds series by filter value names and ranks name matches first', () => {
+    const found = seriesMatches(items, index, 'unemployment rate');
+    expect(found.items[0]).toMatchObject({
+      dimension: 'MEASURE',
+      code: 'M13',
+      codeName: 'Unemployment rate',
+    });
+    expect(found.items[0].item.flow[0]).toBe('LF');
+    // Words may also match the dataset, but at least one must be in the value name.
+    expect(seriesMatches(items, index, 'consumer food').items.map(({ code }) => code)).toEqual([
+      '20001',
+    ]);
+    expect(seriesMatches(items, index, 'consumer').total).toBe(0);
+    expect(seriesMatches(items, index, 'houses').items[0].item.flow[0]).toBe('BA_LGA2026');
+    expect(seriesMatches(items, null, 'food').total).toBe(0);
+    expect(seriesMatches(items, index, '  ').total).toBe(0);
+    expect(seriesMatches(items, index, 'e', 1)).toMatchObject({ items: [expect.anything()] });
+  });
+
+  it('round-trips filters for shareable links and drops malformed parts', () => {
+    expect(encodeFilters({ MEASURE: 'M13', SEX: '3' })).toBe('MEASURE=M13;SEX=3');
+    expect(decodeFilters('MEASURE=M13;SEX=3')).toEqual({ MEASURE: 'M13', SEX: '3' });
+    expect(decodeFilters('A=1=2;B=<x>;=3;C=')).toEqual({});
+    expect(decodeFilters(null)).toEqual({});
   });
 });

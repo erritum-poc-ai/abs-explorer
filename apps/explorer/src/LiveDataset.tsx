@@ -79,12 +79,24 @@ const failure = (error: unknown) => (error instanceof Error ? error.message : 'F
  * and the chart reloads.
  */
 export function DatasetView({
-  item: { flow, featured },
+  item: { flow: headFlow, name, featured, versions },
+  initialFlowId,
+  initialFilters,
   onOpenFeatured,
+  onChange,
 }: {
   item: DatasetItem;
+  /** A version of a yearly family to open instead of the newest. */
+  initialFlowId?: string | null;
+  /** Values to choose first (from a search match or a shared link), where ABS has data. */
+  initialFilters?: Readonly<Record<string, string>>;
   onOpenFeatured: (id: string) => void;
+  /** Called with the dataflow and full selection once a series is chosen, for the URL. */
+  onChange?: (flowId: string, selection: Record<string, string>) => void;
 }) {
+  const [flow, setFlow] = useState<DataflowEntry>(
+    () => versions.find((version) => version.flow[0] === initialFlowId)?.flow ?? headFlow,
+  );
   const [structure, setStructure] = useState<LiveStructure | null>(null);
   const [selection, setSelection] = useState<Record<string, string>>({});
   const [options, setOptions] = useState<Record<string, string[]>>({});
@@ -96,6 +108,8 @@ export function DatasetView({
   const [showMore, setShowMore] = useState(false);
   // Ignore responses that arrive after the user has moved on.
   const request = useRef(0);
+  // Starting filters apply to the version first opened, not to one chosen later.
+  const startFlow = useRef(flow);
 
   async function walk(
     nextStructure: LiveStructure,
@@ -121,6 +135,7 @@ export function DatasetView({
     }
     setOptions(nextOptions);
     setSelection(picked);
+    onChange?.(flow[0], picked);
     setLoad({ status: 'loading', message: 'Loading the series from ABS…' });
     const key = seriesKey(nextStructure, picked);
     const loaded = await loadSeries(flow, key, fetcher);
@@ -136,7 +151,11 @@ export function DatasetView({
       .then((nextStructure) => {
         if (id !== request.current) return;
         setStructure(nextStructure);
-        return walk(nextStructure, {}, featured[0]?.dimensions ?? {}, {}, id);
+        const reviewed = featured.find(
+          ({ dataflow }) => dataflow === `ABS:${flow[0]}(${flow[1]})`,
+        )?.dimensions;
+        const preferred = { ...reviewed, ...(flow === startFlow.current ? initialFilters : {}) };
+        return walk(nextStructure, {}, preferred, {}, id);
       })
       .catch((error: unknown) => {
         if (id === request.current) setLoad({ status: 'error', message: failure(error) });
@@ -144,9 +163,19 @@ export function DatasetView({
     return () => {
       request.current++;
     };
-    // Load once per dataset. `flow` and `featured` come from the module-level dataset list,
-    // so they keep their identity; the view is remounted (keyed by ID) for another dataset.
+    // Load once per dataflow version. `featured` and the filters come from the module-level
+    // dataset list and the first render; the view is remounted (keyed by ID) for another dataset.
   }, [flow, featured]);
+
+  function chooseVersion(id: string) {
+    const next = versions.find((version) => version.flow[0] === id)?.flow;
+    if (!next || next === flow) return;
+    setStructure(null);
+    setSeries(null);
+    setOptions({});
+    setSelection({});
+    setFlow(next);
+  }
 
   function choose(dimensionId: string, code: string) {
     if (!structure || !code || code === selection[dimensionId]) return;
@@ -210,11 +239,34 @@ export function DatasetView({
           : 'LIVE FROM ABS · NOT REVIEWED'}
       </Text>
       <Text accessibilityRole="header" style={styles.title}>
-        {flow[2]}
+        {name}
       </Text>
       <Text style={styles.rowMeta}>
         Dataflow ABS:{flow[0]}({flow[1]})
       </Text>
+      {versions.length > 1 && (
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>VERSION</Text>
+          <Picker
+            accessibilityLabel="Dataset version"
+            enabled={load.status !== 'loading'}
+            selectedValue={flow[0]}
+            onValueChange={(value) => chooseVersion(String(value))}
+            style={styles.picker}
+          >
+            {versions.map((version, index) => (
+              <Picker.Item
+                key={version.flow[0]}
+                label={index ? version.label : `${version.label} (newest)`}
+                value={version.flow[0]}
+              />
+            ))}
+          </Picker>
+          <Text style={styles.muted}>
+            ABS publishes this dataset once per set of boundaries. The newest is shown first.
+          </Text>
+        </View>
+      )}
       {featured.length > 0 && (
         <View style={styles.group}>
           <Text style={styles.fieldLabel}>REVIEWED SERIES WITH SAVED DATA</Text>

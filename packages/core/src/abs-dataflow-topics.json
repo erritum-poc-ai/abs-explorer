@@ -1,0 +1,322 @@
+{
+ "ABS_DEM_QIM": [
+  "People",
+  "Population"
+ ],
+ "ANA_AGG": [
+  "Economy",
+  "National accounts"
+ ],
+ "ANA_EXP": [
+  "Economy",
+  "National accounts"
+ ],
+ "ANA_INC": [
+  "Economy",
+  "National accounts"
+ ],
+ "ANA_IND_GVA": [
+  "Economy",
+  "National accounts"
+ ],
+ "ANA_SFD": [
+  "Economy",
+  "National accounts"
+ ],
+ "BA_GCCSA": [
+  "Industries",
+  "Building and construction"
+ ],
+ "BA_LGA2018": [
+  "Industries",
+  "Building and construction"
+ ],
+ "BA_LGA2019": [
+  "Industries",
+  "Building and construction"
+ ],
+ "BA_LGA2020": [
+  "Industries",
+  "Building and construction"
+ ],
+ "BA_LGA2021": [
+  "Industries",
+  "Building and construction"
+ ],
+ "BA_LGA2022": [
+  "Industries",
+  "Building and construction"
+ ],
+ "BA_LGA2023": [
+  "Industries",
+  "Building and construction"
+ ],
+ "BA_LGA2024": [
+  "Industries",
+  "Building and construction"
+ ],
+ "BA_LGA2025": [
+  "Industries",
+  "Building and construction"
+ ],
+ "BA_LGA2026": [
+  "Industries",
+  "Building and construction"
+ ],
+ "BA_SA2": [
+  "Industries",
+  "Building and construction"
+ ],
+ "BA_SA2_201116": [
+  "Industries",
+  "Building and construction"
+ ],
+ "BA_SA2_2016-21": [
+  "Industries",
+  "Building and construction"
+ ],
+ "BOP": [
+  "Economy",
+  "International trade"
+ ],
+ "BOP_FACTOR": [
+  "Economy",
+  "International trade"
+ ],
+ "BOP_GOODS": [
+  "Economy",
+  "International trade"
+ ],
+ "BOP_STATE": [
+  "Economy",
+  "International trade"
+ ],
+ "BUILDING_ACTIVITY": [
+  "Industries",
+  "Building and construction"
+ ],
+ "BUSINESS_TURNOVER": [
+  "Economy",
+  "Business indicators"
+ ],
+ "BWD": [
+  "Industries",
+  "Building and construction"
+ ],
+ "CAPEX": [
+  "Economy",
+  "Business indicators"
+ ],
+ "COVID_HI": [
+  "Snapshots",
+  "COVID-19"
+ ],
+ "COVID_HS": [
+  "Snapshots",
+  "COVID-19"
+ ],
+ "COVID_SALTS": [
+  "Snapshots",
+  "COVID-19"
+ ],
+ "COVID_SC": [
+  "Snapshots",
+  "COVID-19"
+ ],
+ "CPI": [
+  "Economy",
+  "Price indexes and inflation"
+ ],
+ "CPI_M": [
+  "Economy",
+  "Price indexes and inflation"
+ ],
+ "CPI_Q": [
+  "Economy",
+  "Price indexes and inflation"
+ ],
+ "CPI_WEIGHTS": [
+  "Economy",
+  "Price indexes and inflation"
+ ],
+ "CWD": [
+  "Industries",
+  "Building and construction"
+ ],
+ "ERP_COMP_Q": [
+  "People",
+  "Population"
+ ],
+ "ERP_Q": [
+  "People",
+  "Population"
+ ],
+ "EWD": [
+  "Industries",
+  "Building and construction"
+ ],
+ "HSI_M": [
+  "Economy",
+  "Finance"
+ ],
+ "HSI_Q": [
+  "Economy",
+  "Finance"
+ ],
+ "HSI_RETAIL_TURNOVER": [
+  "Economy",
+  "Finance"
+ ],
+ "IIP": [
+  "Economy",
+  "International trade"
+ ],
+ "ITGS": [
+  "Economy",
+  "International trade"
+ ],
+ "ITPI_EXP": [
+  "Economy",
+  "Price indexes and inflation"
+ ],
+ "ITPI_IMP": [
+  "Economy",
+  "Price indexes and inflation"
+ ],
+ "JV": [
+  "Labour",
+  "Employment and unemployment"
+ ],
+ "LABOUR_ACCT_Q": [
+  "Labour",
+  "Employment and unemployment"
+ ],
+ "LCI": [
+  "Economy",
+  "Price indexes and inflation"
+ ],
+ "LCI_WEIGHTS": [
+  "Economy",
+  "Price indexes and inflation"
+ ],
+ "LEND_BUSINESS": [
+  "Economy",
+  "Finance"
+ ],
+ "LEND_HOUSING": [
+  "Economy",
+  "Finance"
+ ],
+ "LEND_PERSONAL": [
+  "Economy",
+  "Finance"
+ ],
+ "LF": [
+  "Labour",
+  "Employment and unemployment"
+ ],
+ "LF_AGES": [
+  "Labour",
+  "Employment and unemployment"
+ ],
+ "LF_EDU": [
+  "Labour",
+  "Employment and unemployment"
+ ],
+ "LF_HOURS": [
+  "Labour",
+  "Employment and unemployment"
+ ],
+ "LF_STAT_EMP": [
+  "Labour",
+  "Employment and unemployment"
+ ],
+ "LF_UNDER": [
+  "Labour",
+  "Employment and unemployment"
+ ],
+ "LF_WEEKLY_HOURS": [
+  "Labour",
+  "Employment and unemployment"
+ ],
+ "LSTOCK_MEAT": [
+  "Industries",
+  "Agriculture"
+ ],
+ "LSTOCK_SLAUGHT": [
+  "Industries",
+  "Agriculture"
+ ],
+ "MERCH_EXP": [
+  "Economy",
+  "International trade"
+ ],
+ "MERCH_IMP": [
+  "Economy",
+  "International trade"
+ ],
+ "MIN_EXP": [
+  "Industries",
+  "Mining"
+ ],
+ "MODELLERS_DB": [
+  "Economy",
+  "National accounts"
+ ],
+ "OAD_COUNTRY": [
+  "Industries",
+  "Tourism and transport"
+ ],
+ "OAD_REASON": [
+  "Industries",
+  "Tourism and transport"
+ ],
+ "OMAD_VISA": [
+  "People",
+  "Population"
+ ],
+ "PET_EXP": [
+  "Industries",
+  "Mining"
+ ],
+ "POPULATION_CLOCK": [
+  "People",
+  "Population"
+ ],
+ "PPI": [
+  "Economy",
+  "Price indexes and inflation"
+ ],
+ "PPI_FD": [
+  "Economy",
+  "Price indexes and inflation"
+ ],
+ "QBIS": [
+  "Economy",
+  "Business indicators"
+ ],
+ "RES_DWELL": [
+  "Economy",
+  "Price indexes and inflation"
+ ],
+ "RES_DWELL_ST": [
+  "Economy",
+  "Price indexes and inflation"
+ ],
+ "RPPI": [
+  "Economy",
+  "Price indexes and inflation"
+ ],
+ "RT": [
+  "Industries",
+  "Retail and wholesale trade"
+ ],
+ "SECURITISERS": [
+  "Economy",
+  "Finance"
+ ],
+ "WPI": [
+  "Economy",
+  "Price indexes and inflation"
+ ]
+}

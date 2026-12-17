@@ -18,9 +18,12 @@ import {
   type ExcludedDataflow,
 } from './check-abs-dataflows';
 import { proposalBranch, type DataflowProposal } from './abs-proposal-selection';
+import { paths as searchPaths, refreshSearchFiles } from './abs-search-index';
 
 export const paths = {
   list: 'packages/core/src/abs-dataflows.json',
+  topics: searchPaths.topics,
+  index: searchPaths.index,
   excluded: 'docs/evidence/abs-dataflows-excluded.json',
   markdown: 'docs/abs-dataflows-excluded.md',
 };
@@ -156,6 +159,8 @@ async function main() {
     await writeFile(paths.list, JSON.stringify(outcome.list, null, 1) + '\n');
     await writeFile(paths.excluded, JSON.stringify(outcome.excluded, null, 1) + '\n');
     await writeFile(paths.markdown, excludedMarkdown(outcome.excluded, outcome.list.length));
+    // Keep the topic tiles and series search in step with the dataset list.
+    await refreshSearchFiles(outcome.list, { only: [proposal.id] });
   }
   const delimiter = `EOF_${Math.random().toString(36).slice(2)}`;
   await writeFile(

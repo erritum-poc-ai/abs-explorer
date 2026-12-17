@@ -116,6 +116,8 @@ jobs:
             packages/core/src/abs-dataflows.json
             docs/evidence/abs-dataflows-excluded.json
             docs/abs-dataflows-excluded.md
+            packages/core/src/abs-dataflow-topics.json
+            apps/explorer/public/abs-search-index.json
           commit-message: ${{ steps.prepare.outputs.title }}
           title: ${{ steps.prepare.outputs.title }}
           body: |

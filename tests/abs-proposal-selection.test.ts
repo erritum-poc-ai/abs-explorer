@@ -96,6 +96,8 @@ describe('automatic ABS dataflow proposals', () => {
       'packages/core/src/abs-dataflows.json',
       'docs/evidence/abs-dataflows-excluded.json',
       'docs/abs-dataflows-excluded.md',
+      'packages/core/src/abs-dataflow-topics.json',
+      'apps/explorer/public/abs-search-index.json',
     ]);
     // Untrusted ABS text reaches the PR only through action inputs, never a shell script.
     const prepare = proposal.jobs.propose.steps.find(

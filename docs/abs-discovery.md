@@ -6,6 +6,13 @@
 
 The catalogue lists one entry per ABS dataflow: every dataflow in `packages/core/src/abs-dataflows.json` (`[id, version, name]`), plus the dataflows of reviewed series. Reviewed series appear inside their dataflow's card as featured views with saved snapshots, marked **REVIEWED**; other dataflows are marked **NOT REVIEWED**.
 
+Two generated files support browsing and search; both are written by `tools/abs-search-index.ts`:
+
+- `packages/core/src/abs-dataflow-topics.json` maps each listed dataflow to an ABS topic and sub-topic, taken from the ABS category schemes. A dataflow ABS has not filed under a topic takes the topic of a dataflow whose ID it extends (for example `BA_SA2_201116` from `BA_SA2`), otherwise **Other**.
+- `apps/explorer/public/abs-search-index.json` lists, for each dataflow, the filter values ABS has data for, so search can find series. Frequency, adjustment, single-value dimensions and dimensions with more than 300 values (small-area geography) are left out; they can still be chosen on the dataset page. The web app fetches this file on the first search, so it is not part of the JavaScript bundle.
+
+Dataflows whose IDs differ only by a trailing year (`BA_LGA2018` to `BA_LGA2026`) are shown as one dataset, newest first.
+
 **Explore dataset** opens the dataflow (`?dataset=<ID>`). The app loads its structure from the ABS Data API and opens on a headline series: the first reviewed series' dimensions if there is one, otherwise Australia, Persons, Seasonally adjusted and All groups or Total where available, monthly before quarterly. Frequency is chosen first and only monthly or quarterly values are offered. After each choice the app asks ABS (`availableconstraint`) which values still have data; later choices keep their previous value if it still has data. Dimensions with a single value are shown as text, and frequency and adjustment sit under **More options**. When the selection matches a reviewed series, the page links to it.
 
 The list is generated, not hand-written:
@@ -46,7 +53,7 @@ Live pilot validation on 17 December 2026 inventoried 1,229 ABS dataflows and ve
 
 ## Propose a candidate
 
-After a successful discovery run on `main`, **Propose adding ABS statistics** opens one PR per dataflow change in the report's `catalogue` comparison, not one per series:
+After a successful discovery run on `main`, **Propose adding ABS statistics** opens one PR per dataflow change in the report's `catalogue` comparison, not one per series. Each PR also refreshes that dataflow's topic and search index entry:
 
 - **add**: a dataflow ABS publishes that the app does not list (branch `chore/198-add-<id>-<version>`).
 - **update**: a listed dataflow with a new version (`chore/198-update-…`).

@@ -48,6 +48,24 @@ const next = page.getByRole('button', { name: 'Next page', exact: true });
 const cards = page.getByRole('button', { name: /^Explore dataset / });
 const cardOrder = () =>
   cards.evaluateAll((items) => items.map((item) => item.getAttribute('aria-label')));
+// The home page browses by ABS topic; every dataset is also in one sortable list.
+await page.getByRole('heading', { name: 'Browse by topic' }).waitFor();
+if (await cards.count())
+  throw new Error('Expected topic tiles, not dataset cards, on the home page');
+await page.getByRole('button', { name: /^Economy\s*\d+ datasets/ }).click();
+await page.getByRole('heading', { name: 'Price indexes and inflation' }).waitFor();
+await page
+  .getByRole('button', { name: 'Explore dataset Consumer Price Index (CPI)', exact: true })
+  .waitFor();
+if (!page.url().includes('topic=Economy')) throw new Error('Topic not shared in URL');
+await page
+  .getByRole('button', { name: 'Explore dataset Consumer Price Index (CPI)', exact: true })
+  .click();
+await page.getByText('EXPLORER / DATASET').waitFor();
+await page.getByRole('button', { name: /Back to discover/ }).click();
+await page.getByRole('heading', { name: 'Price indexes and inflation' }).waitFor();
+await page.getByRole('button', { name: '← All topics' }).click();
+await page.getByRole('button', { name: /^All datasets\s*\d+ datasets/ }).click();
 const initialOrder = await cardOrder();
 if ((await sort.inputValue()) !== 'period-newest')
   throw new Error('Expected the home catalogue to default to Latest data period first');
@@ -314,6 +332,23 @@ if (
 )
   throw new Error('Changing a filter did not load the matching series');
 // ABS failures are explained instead of showing an empty chart.
+// Search finds series inside datasets; a match opens its dataset with that filter chosen.
+await page.goto(baseUrl, { waitUntil: 'networkidle' });
+await search.fill('unemployment rate');
+const seriesMatch = page.getByRole('button', {
+  name: 'Open series Unemployment rate in Labour Force',
+  exact: true,
+});
+await seriesMatch.waitFor();
+await seriesMatch.click();
+await page.getByText('EXPLORER / DATASET').waitFor();
+if (!decodeURIComponent(page.url()).includes('filters=MEASURE=M13'))
+  throw new Error('Series match did not open its dataset with the filter chosen');
+// Datasets ABS splits by year of boundaries are one entry with a version picker.
+await page.goto(`${baseUrl}/?dataset=BA_LGA2019`, { waitUntil: 'networkidle' });
+if ((await page.getByLabel('Dataset version').inputValue()) !== 'BA_LGA2019')
+  throw new Error('Shared link did not open the requested dataset version');
+await page.getByText('Dataflow ABS:BA_LGA2019(1.0.0)').waitFor();
 await page.goto(`${baseUrl}/?dataset=LF`, { waitUntil: 'networkidle' });
 await page.getByText(/Could not load from ABS/).waitFor();
 await page
@@ -355,13 +390,16 @@ for (const width of [1280, 390]) {
   await page.getByRole('button', { name: 'Next point', exact: true }).click();
   await page.getByText(/Selected point \(1 of \d+\):/).waitFor();
   axeFindings.push(...(await axeViolations(`GDP chart ${width}px`)));
+  await page.goto(baseUrl, { waitUntil: 'networkidle' });
+  await page.getByRole('heading', { name: 'Browse by topic' }).waitFor();
+  axeFindings.push(...(await axeViolations(`topic tiles ${width}px`)));
   await page.goto(`${baseUrl}/?dataset=RT`, { waitUntil: 'networkidle' });
   await page.getByText('LIVE ABS DATA · NOT REVIEWED').waitFor();
   axeFindings.push(...(await axeViolations(`live dataset ${width}px`)));
 }
 if (axeFindings.length) throw new Error(`Accessibility violations:\n${axeFindings.join('\n')}`);
 console.log(
-  'Web smoke passed: dataset catalogue, CPI, monthly unemployment, GDP, trade balance, live dataset filters (mocked ABS), ranges, tables, CSV content, URL reload and axe WCAG 2.2 AA checks',
+  'Web smoke passed: topic tiles, dataset catalogue, series search, dataset versions, CPI, monthly unemployment, GDP, trade balance, live dataset filters (mocked ABS), ranges, tables, CSV content, URL reload and axe WCAG 2.2 AA checks',
 );
 await browser.close();
 
