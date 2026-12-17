@@ -70,7 +70,7 @@ The **Staging Access policy drift** workflow checks the staging hostname and its
 
 ## Browser response policy
 
-Cloudflare reads the `_headers` file copied into the web export. The static app limits scripts and network requests to its own origin, denies framing and unnecessary browser permissions, prevents MIME sniffing, suppresses referrers, and asks search engines not to index staging. Inline styles remain allowed for the Expo reset and React Native Web. A search-engine directive or response header is not a substitute for Cloudflare Access.
+Cloudflare reads the `_headers` file copied into the web export. The static app limits scripts and network requests to its own origin, denies framing and unnecessary browser permissions, prevents MIME sniffing, suppresses referrers, and asks search engines not to index staging. The web export loads the Expo reset and React Native Web styles from same-origin stylesheets, so the CSP does not need an inline-style exception. A search-engine directive or response header is not a substitute for Cloudflare Access.
 
 After the build containing `_headers` is deployed, run **Staging monitor** on `main` with **verify security headers** enabled. It checks the authenticated homepage headers and then exercises the chart flow with the policy in effect. Only after this passes, set `STAGING_VERIFY_HEADERS=true` if the normal and scheduled monitor should enforce the headers continuously. Clear that variable before a deliberate rollback to a build that predates the header policy, then re-verify before enabling it again. Monitor failures report header names, not response values.
 

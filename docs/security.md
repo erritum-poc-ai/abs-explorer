@@ -78,7 +78,7 @@ These are candidate mappings for a static, read-only single-page app with commit
 | --- | --- | --- |
 | V1 Encoding and Sanitization | React output encoding, CSV formula prefixing, no `dangerouslySetInnerHTML` in the app source (not enforced by a lint rule) | No independent review. |
 | V2 Validation and Business Logic | Share-URL and period parsing validated; ingestion validates structure, dimensions and periods | — |
-| V3 Web Frontend Security | CSP `default-src 'none'`, `frame-ancestors 'none'`, `X-Content-Type-Options`, COOP/CORP `same-origin`, `Referrer-Policy: no-referrer`, external links restricted to ABS hosts | `style-src 'unsafe-inline'` is required by React Native Web styles; review if the styling approach changes. |
+| V3 Web Frontend Security | CSP `default-src 'none'`, `frame-ancestors 'none'`, `X-Content-Type-Options`, COOP/CORP `same-origin`, `Referrer-Policy: no-referrer`, external links restricted to ABS hosts | The web export uses `style-src 'self'`; regression-test the stylesheets when upgrading Expo or React Native Web. |
 | V4 API and Web Service | Not applicable: no API; data is static same-origin JSON | — |
 | V5 File Handling | CSV export only (client-side download) | — |
 | V6–V10 Authentication, Session, Authorization, Tokens, OAuth | Not applicable to the app (no accounts). Staging access is delegated to Cloudflare Access | Access configuration is owner-managed and not assessed here. |
@@ -104,7 +104,11 @@ These are candidate mappings for a static, read-only single-page app with commit
 | Cache-Control | Cloudflare default (`public, max-age=0, must-revalidate` for HTML) | Reviewed: responses contain only public data, so no `no-store` is needed. |
 | X-XSS-Protection, Expect-CT, Public-Key-Pins | Not sent | Deprecated; the test keeps them out. |
 
-**ABS connections (#198):** `connect-src` allows `'self'` and `https://data.api.abs.gov.au` only, so the All ABS datasets section can load structures, availability and series live. Requests send no cookies or referrer and refuse redirects. Until production serves the new policy, the monitors also accept the exact previous CSP (`rolloutPreviousValues` in `tools/staging-security-headers.mjs`); any other value still fails. Remove that entry once staging and production both serve the new policy.
+**ABS connections (#198):** `connect-src` allows `'self'` and `https://data.api.abs.gov.au` only, so the All ABS datasets section can load structures, availability and series live. Requests send no cookies or referrer and refuse redirects.
+
+**Same-origin styles (#234):** Expo uses `apps/explorer/public/index.html` for the web export. The template loads the reset as CSS and supplies an initially empty same-origin `react-native-stylesheet` link. React Native Web inserts its rules into that sheet; the policy does not allow inline style markup. For an export smoke test served with `_headers`, set `E2E_VERIFY_STYLE_CSP=1` when running `tests/web.e2e.mjs` to check the effective policy, stylesheet population and browser style violations.
+
+Until production serves the strict style policy, the monitors also accept the exact earlier CSP values (`rolloutPreviousValues` in `tools/staging-security-headers.mjs`); any other value still fails. Remove those exceptions once staging and production both serve the new policy.
 
 **Rollout:** the headers added in #174 are listed in `rolloutHeaders` in `tools/staging-security-headers.mjs`. Until a deployment includes them, the monitors accept them as absent, but if one is present it must match exactly. Production is deployed manually, so remove the entries once staging and production both serve them.
 
@@ -116,7 +120,7 @@ The `Staging DAST` workflow runs the pinned OWASP ZAP image (digest-pinned 2.17.
 
 | Rule | Risk | Triage |
 | --- | --- | --- |
-| 10055-6 CSP: `style-src 'unsafe-inline'` | Medium | Known and accepted for now: React Native Web injects inline styles (see ASVS V3 above). Revisit if the styling approach changes. |
+| 10055-6 CSP: `style-src 'unsafe-inline'` | Medium | Removed from the web export in #234; confirm against the next completed staging scan before closing the follow-up. |
 | 90004-2 Cross-Origin-Embedder-Policy missing | Low | Not adopted: COEP `require-corp` brings no benefit to a page without cross-origin isolation needs and could block future embeds. COOP and CORP are sent. |
 | 10096 Timestamp Disclosure (Unix) | Low | Expected false positive: numeric values in the bundled statistics and JS bundle. |
 | 10110 Dangerous JS Functions | Low | Matches inside the bundled third-party libraries; the app source has no `eval` or `innerHTML` use. Recheck if it starts pointing at app code. |

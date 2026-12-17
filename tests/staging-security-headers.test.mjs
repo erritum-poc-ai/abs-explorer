@@ -8,7 +8,7 @@ import {
   unexpectedHeaders,
 } from '../tools/staging-security-headers.mjs';
 
-it('disallows inline scripts, embedding, referrer disclosure and browser permissions', () => {
+it('disallows inline scripts and styles, embedding, referrer disclosure and browser permissions', () => {
   const headers = configuredAssetHeaders();
   const directives = Object.fromEntries(
     headers['content-security-policy'].split(';').map((directive) => {
@@ -18,7 +18,9 @@ it('disallows inline scripts, embedding, referrer disclosure and browser permiss
   );
   expect(directives['default-src']).toEqual(["'none'"]);
   expect(directives['script-src']).toEqual(["'self'"]);
-  expect(directives['style-src']).toEqual(["'self'", "'unsafe-inline'"]);
+  expect(directives['style-src']).toEqual(["'self'"]);
+  expect(directives['style-src-elem']).toBeUndefined();
+  expect(directives['style-src-attr']).toBeUndefined();
   expect(directives['frame-ancestors']).toEqual(["'none'"]);
   expect(headers['referrer-policy']).toBe('no-referrer');
   expect(headers['permissions-policy']).toBe('camera=(), geolocation=(), microphone=()');
@@ -66,11 +68,14 @@ it('allows connections only to the app itself and the ABS Data API', () => {
   expect(connect).toEqual(['connect-src', "'self'", 'https://data.api.abs.gov.au']);
 });
 
-it('accepts only the exact previous CSP while the ABS connection rolls out', () => {
+it('accepts only the exact previously deployed CSP values during rollout', () => {
   const expected = configuredAssetHeaders();
-  const previous = rolloutPreviousValues.get('content-security-policy');
-  expect(previous).toBe(
-    expected['content-security-policy'].replace(' https://data.api.abs.gov.au', ''),
+  const previous = expected['content-security-policy'].replace(
+    "style-src 'self';",
+    "style-src 'self' 'unsafe-inline';",
+  );
+  expect(rolloutPreviousValues.get('content-security-policy')).toEqual(
+    new Set([previous, previous.replace(' https://data.api.abs.gov.au', '')]),
   );
   expect(unexpectedHeaders({ ...expected, 'content-security-policy': previous })).toEqual([]);
   expect(
@@ -79,6 +84,13 @@ it('accepts only the exact previous CSP while the ABS connection rolls out', () 
       'content-security-policy': previous.replace("connect-src 'self'", 'connect-src *'),
     }),
   ).toEqual(['content-security-policy']);
+});
+
+it('gives React Native Web a same-origin stylesheet without inline markup', () => {
+  const html = readFileSync('apps/explorer/public/index.html', 'utf8');
+  expect(html).toContain('<link id="react-native-stylesheet" rel="stylesheet" href="/rnw.css"');
+  expect(html).toContain('<link rel="stylesheet" href="/expo-reset.css"');
+  expect(html).not.toMatch(/<(script|style)\b|\sstyle=/i);
 });
 
 it('detects missing or weakened staging headers without printing response values', () => {
