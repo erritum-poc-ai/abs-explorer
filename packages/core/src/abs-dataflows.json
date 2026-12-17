@@ -1,0 +1,402 @@
+[
+ [
+  "ABS_DEM_QIM",
+  "1.1.0",
+  "Interstate Migration by States and Territories of Arrival and Departure by Sex"
+ ],
+ [
+  "ANA_AGG",
+  "1.0.0",
+  "Australian National Accounts Key Aggregates"
+ ],
+ [
+  "ANA_EXP",
+  "1.0.0",
+  "Australian National Accounts - Expenditure on Gross Domestic Product (GDP (E))"
+ ],
+ [
+  "ANA_INC",
+  "1.0.0",
+  "Australian National Accounts - Income from Gross Domestic Product (GDP (I))"
+ ],
+ [
+  "ANA_IND_GVA",
+  "1.0.0",
+  "Australian National Accounts - Production of Gross Domestic Product (GDP (P))"
+ ],
+ [
+  "ANA_SFD",
+  "1.0.0",
+  "Australian National Accounts - State Final Demand"
+ ],
+ [
+  "BA_GCCSA",
+  "1.0.0",
+  "Building Approvals by Greater Capital Cities Statistical Area (GCCSA) and above"
+ ],
+ [
+  "BA_LGA2018",
+  "1.0.0",
+  "Building Approvals by Local Government Area (LGA 2018)"
+ ],
+ [
+  "BA_LGA2019",
+  "1.0.0",
+  "Building Approvals by Local Government Area (LGA 2019)"
+ ],
+ [
+  "BA_LGA2020",
+  "1.0.0",
+  "Building Approvals by Local Government Area (LGA 2020)"
+ ],
+ [
+  "BA_LGA2021",
+  "1.0.0",
+  "Building Approvals by Local Government Area (LGA 2021)"
+ ],
+ [
+  "BA_LGA2022",
+  "1.0.0",
+  "Building Approvals by Local Government Area (LGA 2022)"
+ ],
+ [
+  "BA_LGA2023",
+  "1.0.0",
+  "Building Approvals by Local Government Area (LGA 2023)"
+ ],
+ [
+  "BA_LGA2024",
+  "1.0.0",
+  "Building Approvals by Local Government Area (LGA 2024)"
+ ],
+ [
+  "BA_LGA2025",
+  "1.0.0",
+  "Building Approvals by Local Government Area (LGA 2025)"
+ ],
+ [
+  "BA_LGA2026",
+  "1.0.0",
+  "Building Approvals by Local Government Area (LGA 2026)"
+ ],
+ [
+  "BA_SA2",
+  "2.0.0",
+  "Building Approvals by SA2 and above, from July 2021 onwards"
+ ],
+ [
+  "BA_SA2_201116",
+  "1.0.0",
+  "Building Approvals by SA2 and above, July 2011 to June 2016"
+ ],
+ [
+  "BA_SA2_2016-21",
+  "1.0.0",
+  "Building Approvals by SA2 and above, 2016 to 2021"
+ ],
+ [
+  "BOP",
+  "1.0.0",
+  "Balance of Payments"
+ ],
+ [
+  "BOP_FACTOR",
+  "1.0.0",
+  "Balance of Payments: Combined seasonal adjustment factors"
+ ],
+ [
+  "BOP_GOODS",
+  "1.0.0",
+  "Balance of Payments: Goods Exports and Imports"
+ ],
+ [
+  "BOP_STATE",
+  "1.0.0",
+  "Balance of Payments by State"
+ ],
+ [
+  "BUILDING_ACTIVITY",
+  "1.0.0",
+  "Building Activity"
+ ],
+ [
+  "BUSINESS_TURNOVER",
+  "1.3.0",
+  "Monthly Business Turnover Indicator"
+ ],
+ [
+  "BWD",
+  "1.0.0",
+  "Building Work Done, Preliminary"
+ ],
+ [
+  "CAPEX",
+  "1.0.0",
+  "Private New Capital Expenditure and Expected Expenditure"
+ ],
+ [
+  "COVID_HI",
+  "1.0.0",
+  "Household Impacts of COVID-19 Survey, Household Income"
+ ],
+ [
+  "COVID_HS",
+  "1.0.0",
+  "Household Impacts of COVID-19 Survey, Household Spending"
+ ],
+ [
+  "COVID_SALTS",
+  "1.0.0",
+  "Household Impacts of COVID-19 Survey by Sex, Age and Location"
+ ],
+ [
+  "COVID_SC",
+  "1.0.0",
+  "Household Impacts of COVID-19 Survey, Selected Characteristics"
+ ],
+ [
+  "CPI",
+  "2.0.0",
+  "Consumer Price Index (CPI)"
+ ],
+ [
+  "CPI_M",
+  "1.2.0",
+  "Monthly Consumer Price Index (CPI) indicator"
+ ],
+ [
+  "CPI_Q",
+  "1.0.0",
+  "Consumer Price Index (CPI) Quarterly"
+ ],
+ [
+  "CPI_WEIGHTS",
+  "1.0.0",
+  "Consumer Price Index (CPI) Weights"
+ ],
+ [
+  "CWD",
+  "1.0.0",
+  "Construction Work Done, Preliminary"
+ ],
+ [
+  "ERP_COMP_Q",
+  "1.0.0",
+  "Population and components of change - national, states and territories"
+ ],
+ [
+  "ERP_Q",
+  "1.0.0",
+  "Quarterly Population Estimates (ERP), by State/Territory, Sex and Age"
+ ],
+ [
+  "EWD",
+  "1.0.0",
+  "Engineering Construction Work Done, Preliminary"
+ ],
+ [
+  "HSI_M",
+  "1.6.0",
+  "Monthly Household Spending Indicator"
+ ],
+ [
+  "HSI_Q",
+  "1.2.0",
+  "Quarterly Household Spending Indicator"
+ ],
+ [
+  "HSI_RETAIL_TURNOVER",
+  "1.0.0",
+  "Monthly Household Spending Indicator: Retail Turnover"
+ ],
+ [
+  "IIP",
+  "1.0.0",
+  "International Investment Position"
+ ],
+ [
+  "ITGS",
+  "1.2.0",
+  "International Trade in Goods"
+ ],
+ [
+  "ITPI_EXP",
+  "1.0.0",
+  "Export Price Index"
+ ],
+ [
+  "ITPI_IMP",
+  "1.0.0",
+  "Import Price Index"
+ ],
+ [
+  "JV",
+  "1.0",
+  "Job Vacancies"
+ ],
+ [
+  "LABOUR_ACCT_Q",
+  "1.0.0",
+  "Labour Account Australia, Final Quarterly Balanced: Subdivision, Division and Total All Industries"
+ ],
+ [
+  "LCI",
+  "1.0.0",
+  "Selected Living Cost Indexes"
+ ],
+ [
+  "LCI_WEIGHTS",
+  "1.0.0",
+  "Selected Living Cost Indexes Weights"
+ ],
+ [
+  "LEND_BUSINESS",
+  "1.1",
+  "Lending Indicators Business Finance"
+ ],
+ [
+  "LEND_HOUSING",
+  "1.1",
+  "Lending Indicators Housing Finance"
+ ],
+ [
+  "LEND_PERSONAL",
+  "1.1",
+  "Lending Indicators Personal Finance"
+ ],
+ [
+  "LF",
+  "1.0.0",
+  "Labour Force"
+ ],
+ [
+  "LF_AGES",
+  "1.0.0",
+  "Labour Force: Age Groups"
+ ],
+ [
+  "LF_EDU",
+  "1.0.0",
+  "Labour Force Educational Attendance"
+ ],
+ [
+  "LF_HOURS",
+  "1.0.0",
+  "Labour Force: Hours worked by sector"
+ ],
+ [
+  "LF_STAT_EMP",
+  "1.0.0",
+  "Labour Force: Status in employment of main job and Sex"
+ ],
+ [
+  "LF_UNDER",
+  "1.0.1",
+  "Labour force - underemployment and underutilisation"
+ ],
+ [
+  "LF_WEEKLY_HOURS",
+  "1.0.0",
+  "Labour Force: Employed persons by Hours worked in all jobs and Sex"
+ ],
+ [
+  "LSTOCK_MEAT",
+  "1.0.0",
+  "Meat produced"
+ ],
+ [
+  "LSTOCK_SLAUGHT",
+  "1.0.0",
+  "Livestock slaughtered"
+ ],
+ [
+  "MERCH_EXP",
+  "1.1.0",
+  "Merchandise Exports by Commodity (SITC), Country and State"
+ ],
+ [
+  "MERCH_IMP",
+  "1.1.0",
+  "Merchandise Imports by Commodity (SITC), Country and State"
+ ],
+ [
+  "MIN_EXP",
+  "1.0.0",
+  "Mineral Exploration"
+ ],
+ [
+  "MODELLERS_DB",
+  "1.0.0",
+  "Modellers' Database"
+ ],
+ [
+  "OAD_COUNTRY",
+  "1.1.0",
+  "Visitor arrivals and resident returns, Selected Countries of Residence/Destinations"
+ ],
+ [
+  "OAD_REASON",
+  "1.0.0",
+  "Visitor arrivals and resident returns, Intended Length of Stay and Main Reason for Journey"
+ ],
+ [
+  "OMAD_VISA",
+  "1.0.0",
+  "Overseas migrant arrivals and departures by visa group by state, quarterly and financial years, from September quarter 2006 onwards"
+ ],
+ [
+  "PET_EXP",
+  "1.0.0",
+  "Petroleum Exploration"
+ ],
+ [
+  "POPULATION_CLOCK",
+  "1.0.0",
+  "Population Clock Component Data"
+ ],
+ [
+  "PPI",
+  "1.1.3",
+  "Producer Price Indexes by Industry"
+ ],
+ [
+  "PPI_FD",
+  "1.1.0",
+  "Producer Price Indexes, Final Demand"
+ ],
+ [
+  "QBIS",
+  "1.0.0",
+  "Business Indicators"
+ ],
+ [
+  "RES_DWELL",
+  "1.0.0",
+  "Residential Dwellings: Unstratified Medians and Transfer Counts by Dwelling Type, GCCSA and Rest of State"
+ ],
+ [
+  "RES_DWELL_ST",
+  "1.0.0",
+  "Residential Dwellings: Values, Mean Price and Number by State and Territories"
+ ],
+ [
+  "RPPI",
+  "1.0.0",
+  "Residential Property Price Index"
+ ],
+ [
+  "RT",
+  "1.0.0",
+  "Retail Trade"
+ ],
+ [
+  "SECURITISERS",
+  "1.0.0",
+  "Assets and Liabilities of Australian Securitisers"
+ ],
+ [
+  "WPI",
+  "1.2.0",
+  "Wage Price Index"
+ ]
+]

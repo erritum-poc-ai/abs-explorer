@@ -28,17 +28,18 @@ import {
 } from '../../../packages/core/src/domain';
 import { seriesDefinitions } from '../../../packages/core/src/catalog';
 import {
-  catalogueResults,
   catalogueSortOptions,
   latestDataPeriodEnds,
   type CatalogueSort,
 } from './catalogue-results';
+import { buildDatasets, datasetResults } from './dataset-results';
 import { buildLabel, commitUrl, deployedCommit } from './build-info';
 import { downloadCsv } from './csv-download';
 import { latestObservation, movementSummary } from './series-summary';
 import { Chart } from './Chart';
 import { chartAxisDescription } from './chart-model';
 import { generatedSnapshots } from './generated-snapshots';
+import { DatasetView, liveDataflows } from './LiveDataset';
 import { PeriodPicker } from './PeriodPicker';
 import { colours as c, focusRing } from './tokens';
 
@@ -51,6 +52,8 @@ const snapshots: Record<string, Snapshot> = {
   ...generatedSnapshots,
 };
 const periodEnds = latestDataPeriodEnds(seriesDefinitions, snapshots);
+// One catalogue entry per ABS dataflow; reviewed series are featured views of their dataflow.
+const datasets = buildDatasets(liveDataflows, seriesDefinitions);
 const format = (value: number | null, decimals: number) =>
   value === null
     ? 'Not available'
@@ -63,6 +66,8 @@ function initialView() {
     Platform.OS === 'web' && typeof window !== 'undefined'
       ? new URLSearchParams(window.location.search)
       : new URLSearchParams();
+  const requestedDataset = params.get('dataset');
+  const dataset = datasets.find((item) => item.flow[0] === requestedDataset);
   const requested = params.get('series');
   const definition =
     seriesDefinitions.find((item) => item.id === requested) ?? seriesDefinitions[0];
@@ -77,15 +82,32 @@ function initialView() {
     start <= end &&
     start >= first &&
     end <= last;
-  if ((requested && requested !== definition.id) || !valid)
+  if (dataset && !requested)
     return {
       id: seriesDefinitions[0].id,
+      dataset: dataset.flow[0],
+      detail: false,
+      start: cpi.observations[0].period,
+      end: cpi.observations.at(-1)!.period,
+      message: '',
+    };
+  if ((requested && requested !== definition.id) || !valid || (requestedDataset && !dataset))
+    return {
+      id: seriesDefinitions[0].id,
+      dataset: null,
       detail: false,
       start: cpi.observations[0].period,
       end: cpi.observations.at(-1)!.period,
       message: 'That chart link is invalid or unavailable. Showing the catalogue instead.',
     };
-  return { id: definition.id, detail: requested === definition.id, start, end, message: '' };
+  return {
+    id: definition.id,
+    dataset: null,
+    detail: requested === definition.id,
+    start,
+    end,
+    message: '',
+  };
 }
 
 function Button({
@@ -167,6 +189,7 @@ function Link({ label, url }: { label: string; url: string }) {
 export default function App() {
   const [initial] = useState(initialView);
   const [detail, setDetail] = useState(initial.detail);
+  const [datasetId, setDatasetId] = useState<string | null>(initial.dataset);
   const [selectedId, setSelectedId] = useState(initial.id);
   const [query, setQuery] = useState('');
   const [catalogueSort, setCatalogueSort] = useState<CatalogueSort>('period-newest');
@@ -202,13 +225,8 @@ export default function App() {
     (item) => item.status || item.comment || item.value === null,
   ).length;
   const missing = missingPeriods(observations, definition.frequency);
-  const catalogue = catalogueResults(
-    seriesDefinitions,
-    query,
-    catalogueSort,
-    periodEnds,
-    cataloguePage,
-  );
+  const openDataset = datasetId ? datasets.find((item) => item.flow[0] === datasetId) : undefined;
+  const catalogue = datasetResults(datasets, query, catalogueSort, periodEnds, cataloguePage);
 
   function changeQuery(value: string) {
     setQuery(value);
@@ -224,6 +242,7 @@ export default function App() {
 
   function navigateDetail(show: boolean, nextStart = start, nextEnd = end, nextId = selectedId) {
     setDetail(show);
+    setDatasetId(null);
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.search = '';
@@ -232,6 +251,18 @@ export default function App() {
         url.searchParams.set('start', nextStart);
         url.searchParams.set('end', nextEnd);
       }
+      window.history.replaceState(null, '', url);
+    }
+  }
+
+  function showDataset(id: string) {
+    setDetail(false);
+    setDatasetId(id);
+    setMessage('');
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.search = '';
+      url.searchParams.set('dataset', id);
       window.history.replaceState(null, '', url);
     }
   }
@@ -349,7 +380,7 @@ export default function App() {
         >
           <View style={styles.breadcrumb}>
             <Text style={styles.breadcrumbText}>
-              EXPLORER / {detail ? 'SERIES DETAIL' : 'DISCOVER'}
+              EXPLORER / {openDataset ? 'DATASET' : detail ? 'SERIES DETAIL' : 'DISCOVER'}
             </Text>
           </View>
           {message ? (
@@ -359,7 +390,25 @@ export default function App() {
               </Text>
             </View>
           ) : null}
-          {!detail ? (
+          {openDataset ? (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  navigateDetail(false);
+                  setMessage('');
+                }}
+                style={styles.back}
+              >
+                <Text style={styles.backText}>← Back to discover</Text>
+              </Pressable>
+              <DatasetView
+                key={openDataset.flow[0]}
+                item={openDataset}
+                onOpenFeatured={openSeries}
+              />
+            </>
+          ) : !detail ? (
             <>
               <Text style={styles.eyebrow}>THE DATA, IN CONTEXT</Text>
               <Text accessibilityRole="header" style={styles.headline}>
@@ -373,7 +422,7 @@ export default function App() {
                 <Text style={styles.searchIcon}>⌕</Text>
                 <TextInput
                   accessibilityLabel="Search statistics"
-                  placeholder="Search statistics, e.g. CPI or inflation"
+                  placeholder="Search datasets, e.g. CPI, retail or building"
                   placeholderTextColor={c.placeholder}
                   value={query}
                   onChangeText={changeQuery}
@@ -388,12 +437,13 @@ export default function App() {
                   </Text>
                 </View>
                 <Text style={styles.count}>
-                  {catalogue.total} {catalogue.total === 1 ? 'statistic' : 'statistics'}
+                  {catalogue.total} {catalogue.total === 1 ? 'dataset' : 'datasets'}
                 </Text>
               </View>
               <Text style={styles.bodyMuted}>
-                A small collection of prices, labour and economic series. Other ABS statistics are
-                not yet catalogued.
+                Each statistic is an ABS dataset (dataflow) with monthly or quarterly data. Reviewed
+                datasets show their reviewed series with saved data; every series in every dataset
+                can be explored live from ABS.
               </Text>
               <View style={styles.catalogueControls}>
                 <Text style={styles.factLabel}>SORT STATISTICS</Text>
@@ -434,63 +484,86 @@ export default function App() {
                 )}
               </View>
               {catalogue.items.length ? (
-                catalogue.items.map((item) => {
-                  const points = snapshots[item.id].observations;
-                  const newest = latestObservation(points) ?? points.at(-1)!;
-                  return (
-                    <Pressable
-                      key={item.id}
-                      accessibilityRole="button"
-                      accessibilityLabel={
-                        item.id === '1.10001.10.50.Q'
-                          ? 'Open Consumer Price Index, all groups, Australia'
-                          : `Open ${item.title}`
-                      }
-                      accessibilityHint={item.cardDefinition}
-                      onPress={() => openSeries(item.id)}
-                      style={({ pressed }) => [styles.card, pressed && { opacity: 0.8 }]}
-                    >
-                      <View style={styles.cardTop}>
-                        <Text style={styles.pill}>{item.topic}</Text>
-                        <Text style={styles.cardArrow}>↗</Text>
-                      </View>
-                      <Text style={styles.cardTitle}>{item.title}</Text>
-                      <Text style={styles.cardDescription}>{item.subtitle}</Text>
-                      {item.cardDefinition && (
-                        <Text style={styles.cardDescription}>{item.cardDefinition}</Text>
-                      )}
-                      <View style={styles.cardDivider} />
-                      <View style={styles.facts}>
-                        <View>
-                          <Text style={styles.factLabel}>LATEST AVAILABLE</Text>
-                          <Text style={styles.factValue}>
-                            {format(newest.value, item.decimals)}{' '}
-                            <Text style={styles.factUnit}>{item.unit}</Text>
-                          </Text>
-                          <Text style={styles.factSmall}>{newest.period}</Text>
-                        </View>
-                        <View>
-                          <Text style={styles.factLabel}>RETURNED COVERAGE</Text>
-                          <Text style={styles.factValueSmall}>
-                            {points[0].period} – {newest.period}
-                          </Text>
-                          <Text style={styles.factSmall}>{item.frequency}</Text>
-                        </View>
-                      </View>
-                      <Text style={styles.sourceLine}>
-                        Source: Australian Bureau of Statistics · {item.frequency} · data to{' '}
-                        {newest.period}
+                catalogue.items.map(({ flow, featured }) => (
+                  <View key={flow[0]} style={styles.card}>
+                    <View style={styles.cardTop}>
+                      <Text style={styles.pill}>
+                        {featured.length ? featured[0].topic : 'LIVE FROM ABS'}
                       </Text>
-                      <Text style={styles.cardAction}>Explore this statistic →</Text>
+                      <Text style={featured.length ? styles.reviewedBadge : styles.liveBadge}>
+                        {featured.length ? 'REVIEWED' : 'NOT REVIEWED'}
+                      </Text>
+                    </View>
+                    <Text style={styles.cardTitle}>{flow[2]}</Text>
+                    <Text style={styles.cardDescription}>
+                      Dataflow ABS:{flow[0]}({flow[1]})
+                      {featured.length
+                        ? ` · ${featured.length} reviewed series with saved data`
+                        : ' · series load live from ABS'}
+                    </Text>
+                    {featured.map((item) => {
+                      const points = snapshots[item.id].observations;
+                      const newest = latestObservation(points) ?? points.at(-1)!;
+                      return (
+                        <Pressable
+                          key={item.id}
+                          accessibilityRole="button"
+                          accessibilityLabel={
+                            item.id === '1.10001.10.50.Q'
+                              ? 'Open Consumer Price Index, all groups, Australia'
+                              : `Open ${item.title}`
+                          }
+                          accessibilityHint={item.cardDefinition}
+                          onPress={() => openSeries(item.id)}
+                          style={({ pressed }) => [styles.featured, pressed && { opacity: 0.8 }]}
+                        >
+                          <Text style={styles.featuredTitle}>{item.title}</Text>
+                          <Text style={styles.cardDescription}>{item.subtitle}</Text>
+                          {item.cardDefinition && (
+                            <Text style={styles.cardDescription}>{item.cardDefinition}</Text>
+                          )}
+                          <View style={styles.facts}>
+                            <View>
+                              <Text style={styles.factLabel}>LATEST AVAILABLE</Text>
+                              <Text style={styles.factValue}>
+                                {format(newest.value, item.decimals)}{' '}
+                                <Text style={styles.factUnit}>{item.unit}</Text>
+                              </Text>
+                              <Text style={styles.factSmall}>{newest.period}</Text>
+                            </View>
+                            <View>
+                              <Text style={styles.factLabel}>RETURNED COVERAGE</Text>
+                              <Text style={styles.factValueSmall}>
+                                {points[0].period} – {newest.period}
+                              </Text>
+                              <Text style={styles.factSmall}>{item.frequency}</Text>
+                            </View>
+                          </View>
+                          <Text style={styles.cardAction}>Explore this statistic →</Text>
+                        </Pressable>
+                      );
+                    })}
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Explore dataset ${flow[2]}`}
+                      onPress={() => showDataset(flow[0])}
+                      style={({ pressed }) => [styles.explore, pressed && { opacity: 0.8 }]}
+                    >
+                      <Text style={styles.exploreText}>
+                        {featured.length
+                          ? 'Explore every series in this dataset →'
+                          : 'Explore this dataset →'}
+                      </Text>
                     </Pressable>
-                  );
-                })
+                    <Text style={styles.sourceLine}>Source: Australian Bureau of Statistics</Text>
+                  </View>
+                ))
               ) : (
                 <View style={styles.empty}>
                   <Text style={styles.cardTitle}>No matching statistics</Text>
                   <Text style={styles.bodyMuted}>
-                    Try “CPI”, “unemployment”, “employment” or “GDP”. This catalogue contains only a
-                    small selection.
+                    Try “CPI”, “unemployment”, “retail” or “building”. Only ABS datasets with
+                    monthly or quarterly data are listed.
                   </Text>
                   <Button label="Clear search" secondary onPress={() => changeQuery('')} />
                 </View>
@@ -498,8 +571,9 @@ export default function App() {
               <View style={styles.infoBand}>
                 <Text style={styles.infoTitle}>A note on coverage</Text>
                 <Text style={styles.infoCopy}>
-                  This is a bounded preview, not a complete catalogue. The ABS API is a beta service
-                  and may not contain the latest release or every historical record.
+                  Reviewed series use validated snapshots. Other datasets load live from the ABS
+                  Data API and are not reviewed. The ABS API is a beta service and may not contain
+                  the latest release or every historical record.
                 </Text>
               </View>
             </>
@@ -974,6 +1048,28 @@ const styles = StyleSheet.create({
   factSmall: { color: c.muted, fontSize: 13, marginTop: 5 },
   sourceLine: { color: c.muted, fontSize: 12, marginTop: 18 },
   cardAction: { color: c.primary, fontWeight: '700', marginTop: 12 },
+  reviewedBadge: { color: c.primary, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
+  liveBadge: { color: c.amber, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
+  featured: {
+    marginTop: 16,
+    padding: 16,
+    borderColor: c.border,
+    borderWidth: 1,
+    borderRadius: 12,
+    gap: 4,
+  },
+  featuredTitle: { color: c.ink, fontSize: 18, fontWeight: '700' },
+  explore: {
+    marginTop: 16,
+    alignSelf: 'flex-start',
+    minHeight: 44,
+    paddingHorizontal: 16,
+    justifyContent: 'center',
+    borderRadius: 10,
+    borderColor: c.primary,
+    borderWidth: 1,
+  },
+  exploreText: { color: c.primary, fontWeight: '700', fontSize: 14 },
   empty: {
     backgroundColor: c.surface,
     padding: 24,

@@ -64,7 +64,9 @@ Find the other series IDs in [`packages/core/src/catalog.ts`](packages/core/src/
 
 Each fetch uses the official ABS HTTPS host, rejects redirects and enforces the 10 MB response limit while streaming. It validates the CSV and preserves the last good snapshot if that series fails validation or a previously ingested period is missing. If a later series fails, earlier successful refreshes remain in place. The snapshot records the request, retrieval time and SHA-256 checksum; the refresh command reports the row count.
 
-The [Refresh existing ABS statistics](docs/abs-release-sync.md) workflow updates the configured series daily from the ABS Data API and proposes changes through a PR. [Find new ABS statistics](docs/abs-discovery.md) searches for additional series daily, and **Propose adding ABS statistics** opens a separate PR for each newly verified candidate for review.
+The [Refresh existing ABS statistics](docs/abs-release-sync.md) workflow updates the configured series daily from the ABS Data API and proposes changes through a PR. [Find new ABS statistics](docs/abs-discovery.md) checks the ABS dataflow inventory monthly, and **Propose adding ABS statistics** opens one PR per new, changed or removed dataflow for review.
+
+The catalogue lists one card per ABS dataflow with monthly or quarterly data (80 of 1,229 on 17 December 2026). Reviewed series appear as featured views inside their dataflow's card. **Explore dataset** opens the dataflow on a headline series that loads live from the ABS Data API, labelled not reviewed; filters narrow it to any other series ABS has data for. See [All ABS datasets](docs/abs-discovery.md#all-abs-datasets-live-not-reviewed) for how the list is generated and why some dataflows are left out.
 
 The catalogue shows six statistics per page and opens with **Latest data period first**. Search filters the full catalogue, and **Sort statistics** lets you switch to an alphabetical order or show the oldest data period first. Data-period sorting uses the observations bundled with the app, not ABS publication dates. Series with no available observations appear last in either direction. Each statistic page summarises its latest value, period and annual movement, and explains the reference period, revisions, and ABS source beside the chart.
 
@@ -94,7 +96,7 @@ Open the PR’s **Checks** tab and select the latest **verify** run for its test
 
 ## Current limitations
 
-This prototype does not yet provide a complete metadata-driven catalogue, comparison or indexing, saved charts, native sharing or CSV export, or automatic device refresh. It also has no production API, database, refresh scheduler, alerting or other production operational safeguards. Accessibility and device verification are incomplete.
+Live ABS datasets are not reviewed, have no saved copy if ABS is unavailable, and annual or census-only dataflows are not listed. This prototype does not yet provide comparison or indexing, saved charts, native sharing or CSV export, or automatic device refresh. It also has no production API, database, refresh scheduler, alerting or other production operational safeguards. Accessibility and device verification are incomplete.
 
 ## Documentation
 

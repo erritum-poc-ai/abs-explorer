@@ -80,6 +80,7 @@ describe('ABS statistics discovery', () => {
       fetcher,
       pause: noPause,
       baseline: [lf, { ...cpi, version: '1.0.0' }],
+      catalogue: [lf, { ...cpi, version: '1.0.0' }, { ...lf, id: 'RETIRED' }],
     });
     expect(report).toMatchObject({
       status: 'inventory-complete',
@@ -87,6 +88,11 @@ describe('ABS statistics discovery', () => {
         newFlows: [newFlow],
         versionChanges: [{ ...cpi, previousVersion: '1.0.0' }],
         missingFlows: [],
+      },
+      catalogue: {
+        newFlows: [newFlow],
+        versionChanges: [{ ...cpi, previousVersion: '1.0.0' }],
+        missingFlows: [{ ...lf, id: 'RETIRED' }],
       },
       topics: [
         {
@@ -145,6 +151,7 @@ describe('ABS statistics discovery', () => {
       status: 'inventory-unavailable',
       inventory: null,
       changes: null,
+      catalogue: null,
       topics: [],
     });
   });

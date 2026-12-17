@@ -2,15 +2,19 @@ name: Propose adding ABS statistics
 on:
   workflow_dispatch:
     inputs:
-      topic:
-        description: Discovery pilot topic
+      action:
+        description: Dataflow change to check and propose
         type: choice
-        options: [labour, prices]
+        options: [add, update, remove]
         required: true
-      series_key:
-        description: Exact definition.seriesKey from the discovery report
+      dataflow:
+        description: ABS dataflow ID, e.g. RT
         type: string
         required: true
+      version:
+        description: Dataflow version (leave empty for the version ABS publishes now)
+        type: string
+        required: false
   workflow_run:
     workflows: [Find new ABS statistics]
     types: [completed]
@@ -46,7 +50,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
-      - name: Read the trusted discovery report and proposal history
+      - name: Read the trusted discovery report and dataflow PR history
         id: select
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,7 +61,7 @@ jobs:
           gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" \
             --name "abs-discovery-$RUN_ATTEMPT" --dir "$RUNNER_TEMP/abs-proposal"
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=all&base=main&per_page=100" \
-            | jq '[.[][] | select(.head.label == (.base.repo.owner.login + ":" + .head.ref) and (.head.ref | startswith("chore/189-"))) | .head.ref]' \
+            | jq '[.[][] | select(.head.label == (.base.repo.owner.login + ":" + .head.ref) and (.head.ref | startswith("chore/198-"))) | .head.ref]' \
             > "$RUNNER_TEMP/abs-proposal-history.json"
           pnpm exec tsx tools/abs-proposal-selection.ts "$RUNNER_TEMP/abs-proposal/abs-discovery.json" "$RUNNER_TEMP/abs-proposal-history.json"
   propose:
@@ -74,7 +78,7 @@ jobs:
           ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[{"manual":true}]' || needs.select.outputs.candidates || '[]') }}
     environment: automated-pr-publisher
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -85,13 +89,15 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
-      - name: Re-verify selected series and prepare snapshot
+      - name: Check the dataflow and update the dataset list
         id: prepare
         env:
-          ABS_TOPIC: ${{ inputs.topic || matrix.topic }}
-          ABS_SERIES_KEY: ${{ inputs.series_key || matrix.key }}
-        run: pnpm onboard:abs --topic "$ABS_TOPIC" --key "$ABS_SERIES_KEY"
+          ABS_ACTION: ${{ inputs.action || matrix.action }}
+          ABS_DATAFLOW: ${{ inputs.dataflow || matrix.id }}
+          ABS_VERSION: ${{ inputs.version || matrix.version }}
+        run: pnpm exec tsx tools/propose-abs-dataflow.ts --action "$ABS_ACTION" --id "$ABS_DATAFLOW" --version "$ABS_VERSION"
       - name: Mint publisher token
+        if: steps.prepare.outputs.changed == 'true'
         id: pr_app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -99,18 +105,20 @@ jobs:
           private-key: ${{ secrets.AUTOMATED_PR_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
-      - name: Propose validated snapshot and catalogue entry
+      - name: Propose the dataflow change
+        if: steps.prepare.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           token: ${{ steps.pr_app.outputs.token }}
-          branch: chore/189-${{ steps.prepare.outputs.series_id }}
+          branch: ${{ steps.prepare.outputs.branch }}
           base: main
           add-paths: |
-            apps/explorer/data/${{ steps.prepare.outputs.series_id }}.json
-            apps/explorer/src/generated-snapshots.ts
-            packages/core/src/extra-series.json
-          commit-message: 'data: propose ${{ steps.prepare.outputs.series_id }}'
-          title: 'data: propose ${{ steps.prepare.outputs.series_id }}'
+            packages/core/src/abs-dataflows.json
+            docs/evidence/abs-dataflows-excluded.json
+            docs/abs-dataflows-excluded.md
+          commit-message: ${{ steps.prepare.outputs.title }}
+          title: ${{ steps.prepare.outputs.title }}
           body: |
-            Validated ABS candidate from the SDMX discovery pilot (#189).
-            Review provenance, series meaning, unit and frequency, redistribution terms and attribution, and the required checks before merging. This workflow does not approve, merge, or deploy the PR.
+            ${{ steps.prepare.outputs.body }}
+
+            One PR per ABS dataflow change (#198). Review it, let the required checks run, then merge or close it yourself.

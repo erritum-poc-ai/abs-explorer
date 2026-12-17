@@ -1,6 +1,7 @@
 import { parse } from 'csv-parse/sync';
 import { z } from 'zod';
 import { seriesDefinitions, type SeriesDefinition } from '../packages/core/src/catalog';
+import appDataflows from '../packages/core/src/abs-dataflows.json';
 import { fetchAbsCsv, fetchAbsMetadata } from './abs-fetch';
 import { parseSeries } from './parse-series';
 
@@ -319,18 +320,25 @@ async function scanTopic(
   }
 }
 
+/** Dataflows listed in the app's All ABS datasets section, as an inventory. */
+export const catalogueInventory: Inventory = (appDataflows as unknown as string[][]).map(
+  ([id, version]) => ({ id, agencyID: 'ABS', version }),
+);
+
 export async function discoverAbsStatistics({
   selected = topics,
   baseline,
   fetcher = fetch,
   pause = () => new Promise<void>((resolve) => setTimeout(resolve, 1000)),
   existing = seriesDefinitions,
+  catalogue = catalogueInventory,
 }: {
   selected?: readonly Topic[];
   baseline?: Inventory;
   fetcher?: typeof fetch;
   pause?: () => Promise<void>;
   existing?: SeriesDefinition[];
+  catalogue?: Inventory;
 } = {}) {
   let inventory: Inventory;
   try {
@@ -342,7 +350,13 @@ export async function discoverAbsStatistics({
       .parse(input)
       .data.dataflows.sort((a, b) => a.id.localeCompare(b.id));
   } catch {
-    return { status: 'inventory-unavailable', inventory: null, changes: null, topics: [] } as const;
+    return {
+      status: 'inventory-unavailable',
+      inventory: null,
+      changes: null,
+      catalogue: null,
+      topics: [],
+    } as const;
   }
   const reports = [];
   for (const topic of selected)
@@ -351,6 +365,8 @@ export async function discoverAbsStatistics({
     status: 'inventory-complete',
     inventory,
     changes: compareInventory(inventory, baseline),
+    // Dataflows ABS publishes that the app does not list yet, and listed ones that changed.
+    catalogue: compareInventory(inventory, catalogue),
     topics: reports,
   } as const;
 }
