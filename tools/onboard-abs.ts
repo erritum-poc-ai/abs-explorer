@@ -1,5 +1,6 @@
 import { constants } from 'node:fs';
-import { copyFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { selectAbsProposal } from './abs-proposal-selection';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -13,11 +14,29 @@ async function main() {
     options: {
       topic: { type: 'string' },
       key: { type: 'string' },
+      report: { type: 'string' },
+      history: { type: 'string' },
     },
   });
-  const topic = topics.find((item) => item === values.topic);
-  if (!topic || !values.key) throw new Error('Select a topic and exact key');
-  const { definition } = await verifyPilotCandidate(topic, values.key);
+  let topic = topics.find((item) => item === values.topic);
+  let key = values.key;
+  if (values.report || values.history) {
+    if (!values.report || !values.history || values.topic || values.key)
+      throw new Error('Select either automatic or manual proposal inputs');
+    const candidate = selectAbsProposal(
+      JSON.parse(await readFile(values.report, 'utf8')),
+      JSON.parse(await readFile(values.history, 'utf8')),
+    );
+    if (!candidate) {
+      console.log(
+        'No eligible automatic proposal: no unreviewed candidate or an onboarding PR is already open.',
+      );
+      return;
+    }
+    ({ topic, key } = candidate);
+  }
+  if (!topic || !key) throw new Error('Select a topic and exact key');
+  const { definition } = await verifyPilotCandidate(topic, key);
   const definitions = [...extraSeriesDefinitions, definition].sort((a, b) =>
     a.id.localeCompare(b.id),
   );
