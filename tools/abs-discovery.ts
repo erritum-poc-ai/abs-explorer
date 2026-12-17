@@ -224,6 +224,7 @@ async function verifyKey(topic: Topic, key: string, dimensions: string[], fetche
     throw new Error('Invalid ABS series label');
   const definition: SeriesDefinition = {
     ...seed,
+    cardDefinition: undefined,
     id: `abs-${topic}-${key.toLowerCase().replaceAll('.', '-')}`,
     seriesKey: key,
     dimensions: Object.fromEntries(dimensions.map((name, i) => [name, parts[i]])),
