@@ -26,11 +26,23 @@ export const rolloutHeaders = new Set([
   'strict-transport-security',
 ]);
 
+/**
+ * Exact previous values still accepted while a changed header rolls out (#198 lets the app
+ * connect to the ABS Data API). Remove once staging and production both serve the new value.
+ */
+export const rolloutPreviousValues = new Map([
+  [
+    'content-security-policy',
+    "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; worker-src 'none'",
+  ],
+]);
+
 export function unexpectedHeaders(actual) {
   return Object.entries(configuredAssetHeaders())
     .filter(([name, expected]) => {
       const value = actual[name]?.trim();
       if (value === undefined && rolloutHeaders.has(name)) return false;
+      if (value !== undefined && value === rolloutPreviousValues.get(name)) return false;
       return value !== expected;
     })
     .map(([name]) => name);

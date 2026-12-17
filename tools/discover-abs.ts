@@ -30,6 +30,9 @@ async function main() {
       report.changes
         ? `New flows: ${report.changes.newFlows.length}; version changes: ${report.changes.versionChanges.length}; not in current inventory: ${report.changes.missingFlows.length}.`
         : 'No baseline comparison.',
+      report.catalogue
+        ? `Compared with the app's dataset list: ${report.catalogue.newFlows.length} not listed (new or not addable), ${report.catalogue.versionChanges.length} version changes, ${report.catalogue.missingFlows.length} listed but no longer published.`
+        : 'No dataset list comparison.',
       '',
       ...report.topics.map(
         ({ topic, status, candidates, counts }) =>

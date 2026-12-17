@@ -8,6 +8,27 @@ const browser = await chromium.launch({
 });
 const page = await browser.newPage();
 const baseUrl = process.env.E2E_BASE_URL || 'http://localhost:8081';
+// Live datasets: answer ABS Data API requests for Retail Trade from fixtures and refuse every
+// other ABS request, so the smoke test is deterministic and never depends on the live API.
+const liveRequests = [];
+await page.route('https://data.api.abs.gov.au/**', async (route) => {
+  const url = route.request().url();
+  liveRequests.push(url);
+  const headers = { 'access-control-allow-origin': '*' };
+  const json = (body) =>
+    route.fulfill({
+      status: 200,
+      headers,
+      contentType: 'application/json',
+      body: JSON.stringify(body),
+    });
+  const structure = /\/rest\/dataflow\/ABS\/RT\/([0-9.]+)\?/.exec(url);
+  if (structure) return json(retailStructure(structure[1]));
+  if (/\/availableconstraint\/ABS,RT,/.test(url)) return json(retailAvailability());
+  const data = /\/rest\/data\/ABS,RT,[0-9.]+\/(M[12])\.M$/.exec(url);
+  if (data) return json(retailData(data[1]));
+  return route.abort('blockedbyclient');
+});
 await page.goto(baseUrl, { waitUntil: 'networkidle', timeout: 120000 });
 const expectedCommit = process.env.EXPECTED_APP_COMMIT;
 await page
@@ -24,9 +45,27 @@ const search = page.getByLabel('Search statistics');
 const sort = page.getByLabel('Sort statistics', { exact: true });
 const previous = page.getByRole('button', { name: 'Previous page', exact: true });
 const next = page.getByRole('button', { name: 'Next page', exact: true });
-const cards = page.getByRole('button', { name: /^Open / });
+const cards = page.getByRole('button', { name: /^Explore dataset / });
 const cardOrder = () =>
   cards.evaluateAll((items) => items.map((item) => item.getAttribute('aria-label')));
+// The home page browses by ABS topic; every dataset is also in one sortable list.
+await page.getByRole('heading', { name: 'Browse by topic' }).waitFor();
+if (await cards.count())
+  throw new Error('Expected topic tiles, not dataset cards, on the home page');
+await page.getByRole('button', { name: /^Economy\s*\d+ datasets/ }).click();
+await page.getByRole('heading', { name: 'Price indexes and inflation' }).waitFor();
+await page
+  .getByRole('button', { name: 'Explore dataset Consumer Price Index (CPI)', exact: true })
+  .waitFor();
+if (!page.url().includes('topic=Economy')) throw new Error('Topic not shared in URL');
+await page
+  .getByRole('button', { name: 'Explore dataset Consumer Price Index (CPI)', exact: true })
+  .click();
+await page.getByText('EXPLORER / DATASET').waitFor();
+await page.getByRole('button', { name: /Back to discover/ }).click();
+await page.getByRole('heading', { name: 'Price indexes and inflation' }).waitFor();
+await page.getByRole('button', { name: '← All topics' }).click();
+await page.getByRole('button', { name: /^All datasets\s*\d+ datasets/ }).click();
 const initialOrder = await cardOrder();
 if ((await sort.inputValue()) !== 'period-newest')
   throw new Error('Expected the home catalogue to default to Latest data period first');
@@ -44,6 +83,7 @@ if (
 const laterCard = await cards.first().getAttribute('aria-label');
 if (laterCard === firstPage) throw new Error('Next page repeated the first card');
 await cards.first().click();
+await page.getByText('EXPLORER / DATASET').waitFor();
 await page.getByRole('button', { name: /Back to discover/ }).click();
 await page.getByText(/^Page 2 of/).waitFor();
 if (
@@ -272,6 +312,49 @@ if ((await page.getByLabel('To year', { exact: true }).inputValue()) !== '2024')
 await page.goto(`${baseUrl}/?series=unknown`, { waitUntil: 'networkidle' });
 await page.getByText(/chart link is invalid or unavailable/).waitFor();
 
+// A live dataset opens on a headline series, then reloads when a filter changes.
+await page.setViewportSize({ width: 1280, height: 900 });
+await page.goto(baseUrl, { waitUntil: 'networkidle' });
+await search.fill('retail trade');
+await page
+  .getByRole('button', { name: /^Explore dataset Retail Trade/ })
+  .first()
+  .click();
+await page.getByText('LIVE ABS DATA · NOT REVIEWED').waitFor();
+await page.getByText('Frequency: Monthly').waitFor();
+await page.getByText('Turnover · Monthly', { exact: true }).waitFor();
+if (!page.url().includes('dataset=RT')) throw new Error('Dataset not shared in URL');
+await page.getByLabel('Measure', { exact: true }).selectOption('M2');
+await page.getByText('Change · Monthly', { exact: true }).waitFor();
+await page.getByText('-0.4', { exact: false }).first().waitFor();
+if (
+  !liveRequests.some((url) => url.endsWith('/rest/data/ABS,RT,1.0.0/M2.M') || /\/M2\.M$/.test(url))
+)
+  throw new Error('Changing a filter did not load the matching series');
+// ABS failures are explained instead of showing an empty chart.
+// Search finds series inside datasets; a match opens its dataset with that filter chosen.
+await page.goto(baseUrl, { waitUntil: 'networkidle' });
+await search.fill('unemployment rate');
+const seriesMatch = page.getByRole('button', {
+  name: 'Open series Unemployment rate in Labour Force',
+  exact: true,
+});
+await seriesMatch.waitFor();
+await seriesMatch.click();
+await page.getByText('EXPLORER / DATASET').waitFor();
+if (!decodeURIComponent(page.url()).includes('filters=MEASURE=M13'))
+  throw new Error('Series match did not open its dataset with the filter chosen');
+// Datasets ABS splits by year of boundaries are one entry with a version picker.
+await page.goto(`${baseUrl}/?dataset=BA_LGA2019`, { waitUntil: 'networkidle' });
+if ((await page.getByLabel('Dataset version').inputValue()) !== 'BA_LGA2019')
+  throw new Error('Shared link did not open the requested dataset version');
+await page.getByText('Dataflow ABS:BA_LGA2019(1.0.0)').waitFor();
+await page.goto(`${baseUrl}/?dataset=LF`, { waitUntil: 'networkidle' });
+await page.getByText(/Could not load from ABS/).waitFor();
+await page
+  .getByRole('button', { name: 'Open reviewed series Unemployment rate', exact: true })
+  .waitFor();
+
 // Automated WCAG 2.2 A/AA checks (axe-core) on the catalogue and on a combined chart with a
 // selected point, at desktop and narrow widths. Only rule ids, counts and element tags print.
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core'), 'utf8');
@@ -307,9 +390,134 @@ for (const width of [1280, 390]) {
   await page.getByRole('button', { name: 'Next point', exact: true }).click();
   await page.getByText(/Selected point \(1 of \d+\):/).waitFor();
   axeFindings.push(...(await axeViolations(`GDP chart ${width}px`)));
+  await page.goto(baseUrl, { waitUntil: 'networkidle' });
+  await page.getByRole('heading', { name: 'Browse by topic' }).waitFor();
+  axeFindings.push(...(await axeViolations(`topic tiles ${width}px`)));
+  await page.goto(`${baseUrl}/?dataset=RT`, { waitUntil: 'networkidle' });
+  await page.getByText('LIVE ABS DATA · NOT REVIEWED').waitFor();
+  axeFindings.push(...(await axeViolations(`live dataset ${width}px`)));
 }
 if (axeFindings.length) throw new Error(`Accessibility violations:\n${axeFindings.join('\n')}`);
 console.log(
-  'Web smoke passed: CPI, monthly unemployment, GDP, trade balance, ranges, tables, CSV content, URL reload and axe WCAG 2.2 AA checks',
+  'Web smoke passed: topic tiles, dataset catalogue, series search, dataset versions, CPI, monthly unemployment, GDP, trade balance, live dataset filters (mocked ABS), ranges, tables, CSV content, URL reload and axe WCAG 2.2 AA checks',
 );
 await browser.close();
+
+// Minimal SDMX-JSON fixtures for the mocked Retail Trade dataset (function declarations are
+// hoisted, so the route handler above can use them).
+function retailStructure(version) {
+  const urn = (kind, id, item = '') =>
+    `urn:sdmx:org.sdmx.infomodel.${kind}=ABS:${id}(${version})${item && `.${item}`}`;
+  const dimension = (id, position, list) => ({
+    id,
+    position,
+    type: 'Dimension',
+    localRepresentation: { enumeration: urn('codelist.Codelist', list) },
+    conceptIdentity: urn('conceptscheme.Concept', 'CS_RT', id),
+  });
+  return {
+    data: {
+      dataflows: [{ id: 'RT', version, structure: urn('datastructure.DataStructure', 'RT') }],
+      dataStructures: [
+        {
+          id: 'RT',
+          version,
+          dataStructureComponents: {
+            dimensionList: {
+              dimensions: [dimension('MEASURE', 1, 'CL_MEASURE'), dimension('FREQ', 2, 'CL_FREQ')],
+              timeDimensions: [{ id: 'TIME_PERIOD', position: 3, type: 'TimeDimension' }],
+            },
+          },
+        },
+      ],
+      conceptSchemes: [
+        {
+          id: 'CS_RT',
+          version,
+          concepts: [
+            { id: 'MEASURE', name: 'Measure' },
+            { id: 'FREQ', name: 'Frequency' },
+          ],
+        },
+      ],
+      codelists: [
+        {
+          id: 'CL_MEASURE',
+          version,
+          codes: [
+            { id: 'M1', name: 'Turnover' },
+            { id: 'M2', name: 'Change' },
+          ],
+        },
+        {
+          id: 'CL_FREQ',
+          version,
+          codes: [
+            { id: 'M', name: 'Monthly' },
+            { id: 'Q', name: 'Quarterly' },
+          ],
+        },
+      ],
+    },
+  };
+}
+
+function retailAvailability() {
+  return {
+    data: {
+      dataConstraints: [
+        {
+          cubeRegions: [
+            {
+              include: true,
+              keyValues: [
+                { id: 'MEASURE', values: [{ value: 'M1' }, { value: 'M2' }] },
+                { id: 'FREQ', values: [{ value: 'M' }] },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  };
+}
+
+function retailData(measure) {
+  const values = measure === 'M1' ? [36000.5, 36120.25, 36210.75] : [0.3, 0.2, -0.4];
+  const periods = ['2026-08', '2026-09', '2026-10'];
+  return {
+    data: {
+      dataSets: [
+        {
+          series: {
+            '0:0': {
+              attributes: [0, 0],
+              observations: Object.fromEntries(values.map((value, i) => [String(i), [value]])),
+            },
+          },
+        },
+      ],
+      structure: {
+        dimensions: {
+          series: [
+            {
+              id: 'MEASURE',
+              values: [
+                measure === 'M1' ? { id: 'M1', name: 'Turnover' } : { id: 'M2', name: 'Change' },
+              ],
+            },
+            { id: 'FREQ', values: [{ id: 'M', name: 'Monthly' }] },
+          ],
+          observation: [{ id: 'TIME_PERIOD', values: periods.map((id) => ({ id, name: id })) }],
+        },
+        attributes: {
+          series: [
+            { id: 'UNIT_MEASURE', values: [{ id: 'AUD', name: 'Australian Dollars' }] },
+            { id: 'UNIT_MULT', values: [{ id: '6', name: 'Millions' }] },
+          ],
+          observation: [],
+        },
+      },
+    },
+  };
+}

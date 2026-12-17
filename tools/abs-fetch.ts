@@ -9,6 +9,15 @@ export function fetchAbsMetadata(url: string, fetchImpl: typeof fetch = fetch): 
   return fetchAbs(url, 'application/vnd.sdmx.structure+json', fetchImpl);
 }
 
+/** Fetch with a caller-chosen SDMX media type, under the same host and size rules. */
+export function fetchAbsAs(
+  url: string,
+  accept: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Buffer> {
+  return fetchAbs(url, accept, fetchImpl);
+}
+
 /** Fetch only the official HTTPS endpoint; never follow redirects. */
 async function fetchAbs(url: string, accept: string, fetchImpl: typeof fetch): Promise<Buffer> {
   const parsed = new URL(url);

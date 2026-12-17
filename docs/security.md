@@ -104,6 +104,8 @@ These are candidate mappings for a static, read-only single-page app with commit
 | Cache-Control | Cloudflare default (`public, max-age=0, must-revalidate` for HTML) | Reviewed: responses contain only public data, so no `no-store` is needed. |
 | X-XSS-Protection, Expect-CT, Public-Key-Pins | Not sent | Deprecated; the test keeps them out. |
 
+**ABS connections (#198):** `connect-src` allows `'self'` and `https://data.api.abs.gov.au` only, so the All ABS datasets section can load structures, availability and series live. Requests send no cookies or referrer and refuse redirects. Until production serves the new policy, the monitors also accept the exact previous CSP (`rolloutPreviousValues` in `tools/staging-security-headers.mjs`); any other value still fails. Remove that entry once staging and production both serve the new policy.
+
 **Rollout:** the headers added in #174 are listed in `rolloutHeaders` in `tools/staging-security-headers.mjs`. Until a deployment includes them, the monitors accept them as absent, but if one is present it must match exactly. Production is deployed manually, so remove the entries once staging and production both serve them.
 
 ### Staging DAST

@@ -1,63 +1,74 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
-import { seriesDefinitions } from '../packages/core/src/catalog';
-import { topics } from './abs-discovery';
+import excludedList from '../docs/evidence/abs-dataflows-excluded.json';
+import { validFlowId, validVersion } from '../packages/core/src/live-abs';
 
-const code = z
-  .string()
-  .max(32)
-  .regex(/^[A-Za-z0-9]+$/);
+/** At most this many dataflow PRs per monthly run; the rest follow next run. */
+export const maxProposalsPerRun = 20;
+
+const flow = z.object({
+  agencyID: z.literal('ABS'),
+  id: z.string().max(100).refine(validFlowId),
+  version: z.string().max(40).refine(validVersion),
+});
 const reportSchema = z.object({
   status: z.literal('inventory-complete'),
-  topics: z
-    .array(
-      z.object({
-        topic: z.enum(topics),
-        status: z.enum(['scanned', 'pinned-flow-not-current']),
-        candidates: z
-          .array(
-            z.object({
-              definition: z.object({
-                seriesKey: z
-                  .string()
-                  .max(256)
-                  .refine((key) => key.split('.').every((part) => code.safeParse(part).success)),
-                dataflow: z.string().max(100),
-              }),
-              evidence: z.literal('single-dimension-slice-and-exact-observation'),
-            }),
-          )
-          .max(4),
-      }),
-    )
-    .max(topics.length),
+  catalogue: z.object({
+    newFlows: z.array(flow).max(5000),
+    versionChanges: z.array(flow.extend({ previousVersion: z.string().max(40) })).max(5000),
+    missingFlows: z.array(flow).max(5000),
+  }),
 });
 const historySchema = z.array(z.string());
-const family = (dataflow: string) => dataflow.split('(')[0];
 
-export function selectAbsProposals(report: unknown, history: unknown) {
-  const scan = reportSchema.parse(report);
+export type DataflowProposal = { action: 'add' | 'update' | 'remove'; id: string; version: string };
+
+const slug = (text: string) =>
+  text
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .join('-');
+
+/** One branch per dataflow change, e.g. `chore/198-add-rt-1-0-0`. */
+export const proposalBranch = ({ action, id, version }: DataflowProposal) =>
+  `chore/198-${action}-${slug(id)}-${slug(version)}`;
+
+/**
+ * One proposal per dataflow ABS added, changed or no longer lists, compared with the app's
+ * dataset list. Dataflows already checked and recorded as not addable at the same version are
+ * skipped, as are changes that already have a PR (open or closed) on their branch.
+ */
+export function selectAbsProposals(
+  report: unknown,
+  history: unknown,
+  excluded: readonly { id: string; version: string }[] = excludedList,
+) {
+  const { catalogue } = reportSchema.parse(report);
   const seen = new Set(historySchema.parse(history));
-  return scan.topics.flatMap(({ topic, status, candidates }) => {
-    if (status !== 'scanned') return [];
-    return candidates.flatMap(({ definition: { seriesKey: key, dataflow } }) => {
-      const id = `abs-${topic}-${key.toLowerCase().replaceAll('.', '-')}`;
-      const branch = `chore/189-${id}`;
-      if (
-        id.length > 80 ||
-        seen.has(branch) ||
-        seriesDefinitions.some(
-          (item) =>
-            item.id === id ||
-            (family(item.dataflow) === family(dataflow) && item.seriesKey === key),
-        )
-      )
-        return [];
+  const known = new Set(excluded.map(({ id, version }) => `${id}@${version}`));
+  const proposals: DataflowProposal[] = [
+    ...catalogue.newFlows
+      .filter(({ id, version }) => !known.has(`${id}@${version}`))
+      .map(({ id, version }) => ({ action: 'add' as const, id, version })),
+    ...catalogue.versionChanges
+      .filter(({ id, version }) => !known.has(`${id}@${version}`))
+      .map(({ id, version }) => ({ action: 'update' as const, id, version })),
+    ...catalogue.missingFlows.map(({ id, version }) => ({
+      action: 'remove' as const,
+      id,
+      version,
+    })),
+  ];
+  return proposals
+    .filter((proposal) => {
+      const branch = proposalBranch(proposal);
+      if (branch.length > 100 || seen.has(branch)) return false;
       seen.add(branch);
-      return [{ topic, key }];
-    });
-  });
+      return true;
+    })
+    .slice(0, maxProposalsPerRun);
 }
 
 async function main() {
@@ -73,7 +84,7 @@ async function main() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch(() => {
-    console.error('Could not select candidates from the discovery report and proposal history.');
+    console.error('Could not select dataflow changes from the discovery report and PR history.');
     process.exitCode = 1;
   });
 }

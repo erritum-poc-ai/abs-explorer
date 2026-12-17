@@ -13,7 +13,7 @@ const jobs = readdirSync('.github/workflows')
   });
 
 it.each([
-  ['abs-onboarding.yml:propose', 'Re-verify selected series and prepare snapshot'],
+  ['abs-onboarding.yml:propose', 'Check the dataflow and update the dataset list'],
   ['abs-releases.yml:sync', 'Refresh configured ABS series from the Data API'],
   ['dependency-updates.yml:propose', 'Update dependencies, Expo packages, and lockfile'],
 ])('mints a scoped token immediately before PR creation in %s', (key, preparation) => {

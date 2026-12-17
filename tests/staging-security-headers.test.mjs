@@ -4,6 +4,7 @@ import { parse } from 'yaml';
 import {
   configuredAssetHeaders,
   rolloutHeaders,
+  rolloutPreviousValues,
   unexpectedHeaders,
 } from '../tools/staging-security-headers.mjs';
 
@@ -54,6 +55,30 @@ it('allows rollout headers to be absent until deployed, but never weakened', () 
   const withoutCsp = { ...expected };
   delete withoutCsp['content-security-policy'];
   expect(unexpectedHeaders(withoutCsp)).toEqual(['content-security-policy']);
+});
+
+it('allows connections only to the app itself and the ABS Data API', () => {
+  const csp = configuredAssetHeaders()['content-security-policy'];
+  const connect = csp
+    .split(';')
+    .map((directive) => directive.trim().split(' '))
+    .find(([name]) => name === 'connect-src');
+  expect(connect).toEqual(['connect-src', "'self'", 'https://data.api.abs.gov.au']);
+});
+
+it('accepts only the exact previous CSP while the ABS connection rolls out', () => {
+  const expected = configuredAssetHeaders();
+  const previous = rolloutPreviousValues.get('content-security-policy');
+  expect(previous).toBe(
+    expected['content-security-policy'].replace(' https://data.api.abs.gov.au', ''),
+  );
+  expect(unexpectedHeaders({ ...expected, 'content-security-policy': previous })).toEqual([]);
+  expect(
+    unexpectedHeaders({
+      ...expected,
+      'content-security-policy': previous.replace("connect-src 'self'", 'connect-src *'),
+    }),
+  ).toEqual(['content-security-policy']);
 });
 
 it('detects missing or weakened staging headers without printing response values', () => {
