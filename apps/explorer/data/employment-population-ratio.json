@@ -1,9 +1,9 @@
 {
   "dataflow": "ABS:LF(1.0.0)",
   "seriesKey": "M16.3.1599.20.AUS.M",
-  "retrievedAt": "2026-12-10T06:11:47.416Z",
+  "retrievedAt": "2026-12-17T06:00:57.139Z",
   "requestUrl": "https://data.api.abs.gov.au/rest/data/ABS,LF,1.0.0/M16.3.1599.20.AUS.M?dimensionAtObservation=AllDimensions",
-  "checksum": "b70d04d96a23e0c89c9a76937fffad5e4ee3a0f91e47bdcf9d91c6e289380ded",
+  "checksum": "cd4c701d3715ff504da5351f4249e99eb8377709be730ffc70f79dc2f55aa4a6",
   "dimensions": {
     "MEASURE": "M16: Employment to population ratio",
     "SEX": "3: Persons",
@@ -15,8 +15,8 @@
   "observations": [
     {
       "period": "1978-02",
-      "value": 57.17454472,
-      "valueText": "57.17454472",
+      "value": 57.17451532,
+      "valueText": "57.17451532",
       "status": "",
       "comment": "",
       "attributes": {
@@ -27,8 +27,8 @@
     },
     {
       "period": "1978-03",
-      "value": 57.12140142,
-      "valueText": "57.12140142",
+      "value": 57.12140047,
+      "valueText": "57.12140047",
       "status": "",
       "comment": "",
       "attributes": {
@@ -39,8 +39,8 @@
     },
     {
       "period": "1978-04",
-      "value": 57.3295875,
-      "valueText": "57.3295875",
+      "value": 57.32968319,
+      "valueText": "57.32968319",
       "status": "",
       "comment": "",
       "attributes": {
@@ -51,8 +51,8 @@
     },
     {
       "period": "1978-05",
-      "value": 57.29028,
-      "valueText": "57.29028",
+      "value": 57.29029821,
+      "valueText": "57.29029821",
       "status": "",
       "comment": "",
       "attributes": {
@@ -63,8 +63,8 @@
     },
     {
       "period": "1978-06",
-      "value": 57.22513538,
-      "valueText": "57.22513538",
+      "value": 57.22514322,
+      "valueText": "57.22514322",
       "status": "",
       "comment": "",
       "attributes": {
@@ -75,8 +75,8 @@
     },
     {
       "period": "1978-07",
-      "value": 57.12992128,
-      "valueText": "57.12992128",
+      "value": 57.12993565,
+      "valueText": "57.12993565",
       "status": "",
       "comment": "",
       "attributes": {
@@ -87,8 +87,8 @@
     },
     {
       "period": "1978-08",
-      "value": 57.10364128,
-      "valueText": "57.10364128",
+      "value": 57.10364855,
+      "valueText": "57.10364855",
       "status": "",
       "comment": "",
       "attributes": {
@@ -99,8 +99,8 @@
     },
     {
       "period": "1978-09",
-      "value": 56.9598672,
-      "valueText": "56.9598672",
+      "value": 56.95961757,
+      "valueText": "56.95961757",
       "status": "",
       "comment": "",
       "attributes": {
@@ -111,8 +111,8 @@
     },
     {
       "period": "1978-10",
-      "value": 56.94782624,
-      "valueText": "56.94782624",
+      "value": 56.94780375,
+      "valueText": "56.94780375",
       "status": "",
       "comment": "",
       "attributes": {
@@ -123,8 +123,8 @@
     },
     {
       "period": "1978-11",
-      "value": 56.79774076,
-      "valueText": "56.79774076",
+      "value": 56.79771691,
+      "valueText": "56.79771691",
       "status": "",
       "comment": "",
       "attributes": {
@@ -135,8 +135,8 @@
     },
     {
       "period": "1978-12",
-      "value": 56.94659995,
-      "valueText": "56.94659995",
+      "value": 56.94657687,
+      "valueText": "56.94657687",
       "status": "",
       "comment": "",
       "attributes": {
@@ -147,8 +147,8 @@
     },
     {
       "period": "1979-01",
-      "value": 56.84747867,
-      "valueText": "56.84747867",
+      "value": 56.84747367,
+      "valueText": "56.84747367",
       "status": "",
       "comment": "",
       "attributes": {
@@ -159,8 +159,8 @@
     },
     {
       "period": "1979-02",
-      "value": 56.87454416,
-      "valueText": "56.87454416",
+      "value": 56.87451779,
+      "valueText": "56.87451779",
       "status": "",
       "comment": "",
       "attributes": {
@@ -171,8 +171,8 @@
     },
     {
       "period": "1979-03",
-      "value": 56.69865864,
-      "valueText": "56.69865864",
+      "value": 56.69865287,
+      "valueText": "56.69865287",
       "status": "",
       "comment": "",
       "attributes": {
@@ -183,8 +183,8 @@
     },
     {
       "period": "1979-04",
-      "value": 56.71725229,
-      "valueText": "56.71725229",
+      "value": 56.71734749,
+      "valueText": "56.71734749",
       "status": "",
       "comment": "",
       "attributes": {
@@ -195,8 +195,8 @@
     },
     {
       "period": "1979-05",
-      "value": 56.69631219,
-      "valueText": "56.69631219",
+      "value": 56.6963254,
+      "valueText": "56.6963254",
       "status": "",
       "comment": "",
       "attributes": {
@@ -207,8 +207,8 @@
     },
     {
       "period": "1979-06",
-      "value": 56.87062934,
-      "valueText": "56.87062934",
+      "value": 56.87063209,
+      "valueText": "56.87063209",
       "status": "",
       "comment": "",
       "attributes": {
@@ -219,8 +219,8 @@
     },
     {
       "period": "1979-07",
-      "value": 56.7901236,
-      "valueText": "56.7901236",
+      "value": 56.79016789,
+      "valueText": "56.79016789",
       "status": "",
       "comment": "",
       "attributes": {
@@ -231,8 +231,8 @@
     },
     {
       "period": "1979-08",
-      "value": 56.87673044,
-      "valueText": "56.87673044",
+      "value": 56.87673591,
+      "valueText": "56.87673591",
       "status": "",
       "comment": "",
       "attributes": {
@@ -243,8 +243,8 @@
     },
     {
       "period": "1979-09",
-      "value": 56.80823721,
-      "valueText": "56.80823721",
+      "value": 56.8083531,
+      "valueText": "56.8083531",
       "status": "",
       "comment": "",
       "attributes": {
@@ -255,8 +255,8 @@
     },
     {
       "period": "1979-10",
-      "value": 57.06036637,
-      "valueText": "57.06036637",
+      "value": 57.06034223,
+      "valueText": "57.06034223",
       "status": "",
       "comment": "",
       "attributes": {
@@ -267,8 +267,8 @@
     },
     {
       "period": "1979-11",
-      "value": 57.23678695,
-      "valueText": "57.23678695",
+      "value": 57.23676533,
+      "valueText": "57.23676533",
       "status": "",
       "comment": "",
       "attributes": {
@@ -279,8 +279,8 @@
     },
     {
       "period": "1979-12",
-      "value": 57.17063938,
-      "valueText": "57.17063938",
+      "value": 57.17061837,
+      "valueText": "57.17061837",
       "status": "",
       "comment": "",
       "attributes": {
@@ -291,8 +291,8 @@
     },
     {
       "period": "1980-01",
-      "value": 57.28597008,
-      "valueText": "57.28597008",
+      "value": 57.28596553,
+      "valueText": "57.28596553",
       "status": "",
       "comment": "",
       "attributes": {
@@ -303,8 +303,8 @@
     },
     {
       "period": "1980-02",
-      "value": 57.37277385,
-      "valueText": "57.37277385",
+      "value": 57.37275375,
+      "valueText": "57.37275375",
       "status": "",
       "comment": "",
       "attributes": {
@@ -315,8 +315,8 @@
     },
     {
       "period": "1980-03",
-      "value": 57.38500847,
-      "valueText": "57.38500847",
+      "value": 57.38500003,
+      "valueText": "57.38500003",
       "status": "",
       "comment": "",
       "attributes": {
@@ -327,8 +327,8 @@
     },
     {
       "period": "1980-04",
-      "value": 57.43330249,
-      "valueText": "57.43330249",
+      "value": 57.43309022,
+      "valueText": "57.43309022",
       "status": "",
       "comment": "",
       "attributes": {
@@ -339,8 +339,8 @@
     },
     {
       "period": "1980-05",
-      "value": 57.54508218,
-      "valueText": "57.54508218",
+      "value": 57.54509011,
+      "valueText": "57.54509011",
       "status": "",
       "comment": "",
       "attributes": {
@@ -351,8 +351,8 @@
     },
     {
       "period": "1980-06",
-      "value": 57.51789454,
-      "valueText": "57.51789454",
+      "value": 57.51790015,
+      "valueText": "57.51790015",
       "status": "",
       "comment": "",
       "attributes": {
@@ -363,8 +363,8 @@
     },
     {
       "period": "1980-07",
-      "value": 57.72853772,
-      "valueText": "57.72853772",
+      "value": 57.72863347,
+      "valueText": "57.72863347",
       "status": "",
       "comment": "",
       "attributes": {
@@ -375,8 +375,8 @@
     },
     {
       "period": "1980-08",
-      "value": 57.72418347,
-      "valueText": "57.72418347",
+      "value": 57.72417422,
+      "valueText": "57.72417422",
       "status": "",
       "comment": "",
       "attributes": {
@@ -387,8 +387,8 @@
     },
     {
       "period": "1980-09",
-      "value": 57.64188971,
-      "valueText": "57.64188971",
+      "value": 57.64198292,
+      "valueText": "57.64198292",
       "status": "",
       "comment": "",
       "attributes": {
@@ -399,8 +399,8 @@
     },
     {
       "period": "1980-10",
-      "value": 57.45285115,
-      "valueText": "57.45285115",
+      "value": 57.45282816,
+      "valueText": "57.45282816",
       "status": "",
       "comment": "",
       "attributes": {
@@ -411,8 +411,8 @@
     },
     {
       "period": "1980-11",
-      "value": 57.54581809,
-      "valueText": "57.54581809",
+      "value": 57.54579928,
+      "valueText": "57.54579928",
       "status": "",
       "comment": "",
       "attributes": {
@@ -423,8 +423,8 @@
     },
     {
       "period": "1980-12",
-      "value": 57.63755049,
-      "valueText": "57.63755049",
+      "value": 57.63753144,
+      "valueText": "57.63753144",
       "status": "",
       "comment": "",
       "attributes": {
@@ -435,8 +435,8 @@
     },
     {
       "period": "1981-01",
-      "value": 57.59881109,
-      "valueText": "57.59881109",
+      "value": 57.5988021,
+      "valueText": "57.5988021",
       "status": "",
       "comment": "",
       "attributes": {
@@ -447,8 +447,8 @@
     },
     {
       "period": "1981-02",
-      "value": 57.63404663,
-      "valueText": "57.63404663",
+      "value": 57.63402796,
+      "valueText": "57.63402796",
       "status": "",
       "comment": "",
       "attributes": {
@@ -459,8 +459,8 @@
     },
     {
       "period": "1981-03",
-      "value": 57.5516081,
-      "valueText": "57.5516081",
+      "value": 57.55159786,
+      "valueText": "57.55159786",
       "status": "",
       "comment": "",
       "attributes": {
@@ -471,8 +471,8 @@
     },
     {
       "period": "1981-04",
-      "value": 57.72410664,
-      "valueText": "57.72410664",
+      "value": 57.72419378,
+      "valueText": "57.72419378",
       "status": "",
       "comment": "",
       "attributes": {
@@ -483,8 +483,8 @@
     },
     {
       "period": "1981-05",
-      "value": 57.64976008,
-      "valueText": "57.64976008",
+      "value": 57.64976046,
+      "valueText": "57.64976046",
       "status": "",
       "comment": "",
       "attributes": {
@@ -495,8 +495,8 @@
     },
     {
       "period": "1981-06",
-      "value": 57.69688036,
-      "valueText": "57.69688036",
+      "value": 57.6968932,
+      "valueText": "57.6968932",
       "status": "",
       "comment": "",
       "attributes": {
@@ -507,8 +507,8 @@
     },
     {
       "period": "1981-07",
-      "value": 57.57902208,
-      "valueText": "57.57902208",
+      "value": 57.57915016,
+      "valueText": "57.57915016",
       "status": "",
       "comment": "",
       "attributes": {
@@ -519,8 +519,8 @@
     },
     {
       "period": "1981-08",
-      "value": 57.62682759,
-      "valueText": "57.62682759",
+      "value": 57.62681648,
+      "valueText": "57.62681648",
       "status": "",
       "comment": "",
       "attributes": {
@@ -531,8 +531,8 @@
     },
     {
       "period": "1981-09",
-      "value": 57.75013776,
-      "valueText": "57.75013776",
+      "value": 57.75020434,
+      "valueText": "57.75020434",
       "status": "",
       "comment": "",
       "attributes": {
@@ -543,8 +543,8 @@
     },
     {
       "period": "1981-10",
-      "value": 57.38364316,
-      "valueText": "57.38364316",
+      "value": 57.38362297,
+      "valueText": "57.38362297",
       "status": "",
       "comment": "",
       "attributes": {
@@ -555,8 +555,8 @@
     },
     {
       "period": "1981-11",
-      "value": 57.16418349,
-      "valueText": "57.16418349",
+      "value": 57.16416733,
+      "valueText": "57.16416733",
       "status": "",
       "comment": "",
       "attributes": {
@@ -567,8 +567,8 @@
     },
     {
       "period": "1981-12",
-      "value": 57.17722664,
-      "valueText": "57.17722664",
+      "value": 57.177209,
+      "valueText": "57.177209",
       "status": "",
       "comment": "",
       "attributes": {
@@ -579,8 +579,8 @@
     },
     {
       "period": "1982-01",
-      "value": 57.41935757,
-      "valueText": "57.41935757",
+      "value": 57.4193489,
+      "valueText": "57.4193489",
       "status": "",
       "comment": "",
       "attributes": {
@@ -591,8 +591,8 @@
     },
     {
       "period": "1982-02",
-      "value": 57.15096131,
-      "valueText": "57.15096131",
+      "value": 57.15094144,
+      "valueText": "57.15094144",
       "status": "",
       "comment": "",
       "attributes": {
@@ -603,8 +603,8 @@
     },
     {
       "period": "1982-03",
-      "value": 56.98278703,
-      "valueText": "56.98278703",
+      "value": 56.98277956,
+      "valueText": "56.98277956",
       "status": "",
       "comment": "",
       "attributes": {
@@ -615,8 +615,8 @@
     },
     {
       "period": "1982-04",
-      "value": 56.9961983,
-      "valueText": "56.9961983",
+      "value": 56.99598757,
+      "valueText": "56.99598757",
       "status": "",
       "comment": "",
       "attributes": {
@@ -627,8 +627,8 @@
     },
     {
       "period": "1982-05",
-      "value": 56.70320559,
-      "valueText": "56.70320559",
+      "value": 56.70320531,
+      "valueText": "56.70320531",
       "status": "",
       "comment": "",
       "attributes": {
@@ -639,8 +639,8 @@
     },
     {
       "period": "1982-06",
-      "value": 56.50352968,
-      "valueText": "56.50352968",
+      "value": 56.50355335,
+      "valueText": "56.50355335",
       "status": "",
       "comment": "",
       "attributes": {
@@ -651,8 +651,8 @@
     },
     {
       "period": "1982-07",
-      "value": 56.40891289,
-      "valueText": "56.40891289",
+      "value": 56.40905406,
+      "valueText": "56.40905406",
       "status": "",
       "comment": "",
       "attributes": {
@@ -663,8 +663,8 @@
     },
     {
       "period": "1982-08",
-      "value": 56.29251885,
-      "valueText": "56.29251885",
+      "value": 56.29250098,
+      "valueText": "56.29250098",
       "status": "",
       "comment": "",
       "attributes": {
@@ -675,8 +675,8 @@
     },
     {
       "period": "1982-09",
-      "value": 56.06563298,
-      "valueText": "56.06563298",
+      "value": 56.06567157,
+      "valueText": "56.06567157",
       "status": "",
       "comment": "",
       "attributes": {
@@ -687,8 +687,8 @@
     },
     {
       "period": "1982-10",
-      "value": 56.01461369,
-      "valueText": "56.01461369",
+      "value": 56.01459688,
+      "valueText": "56.01459688",
       "status": "",
       "comment": "",
       "attributes": {
@@ -699,8 +699,8 @@
     },
     {
       "period": "1982-11",
-      "value": 55.44686751,
-      "valueText": "55.44686751",
+      "value": 55.44685353,
+      "valueText": "55.44685353",
       "status": "",
       "comment": "",
       "attributes": {
@@ -711,8 +711,8 @@
     },
     {
       "period": "1982-12",
-      "value": 54.93702684,
-      "valueText": "54.93702684",
+      "value": 54.93701063,
+      "valueText": "54.93701063",
       "status": "",
       "comment": "",
       "attributes": {
@@ -723,8 +723,8 @@
     },
     {
       "period": "1983-01",
-      "value": 54.85158948,
-      "valueText": "54.85158948",
+      "value": 54.85157913,
+      "valueText": "54.85157913",
       "status": "",
       "comment": "",
       "attributes": {
@@ -735,8 +735,8 @@
     },
     {
       "period": "1983-02",
-      "value": 54.69746678,
-      "valueText": "54.69746678",
+      "value": 54.69744322,
+      "valueText": "54.69744322",
       "status": "",
       "comment": "",
       "attributes": {
@@ -747,8 +747,8 @@
     },
     {
       "period": "1983-03",
-      "value": 54.31194561,
-      "valueText": "54.31194561",
+      "value": 54.31194773,
+      "valueText": "54.31194773",
       "status": "",
       "comment": "",
       "attributes": {
@@ -759,8 +759,8 @@
     },
     {
       "period": "1983-04",
-      "value": 54.02705681,
-      "valueText": "54.02705681",
+      "value": 54.02714185,
+      "valueText": "54.02714185",
       "status": "",
       "comment": "",
       "attributes": {
@@ -771,8 +771,8 @@
     },
     {
       "period": "1983-05",
-      "value": 54.2101741,
-      "valueText": "54.2101741",
+      "value": 54.21017531,
+      "valueText": "54.21017531",
       "status": "",
       "comment": "",
       "attributes": {
@@ -783,8 +783,8 @@
     },
     {
       "period": "1983-06",
-      "value": 54.1872654,
-      "valueText": "54.1872654",
+      "value": 54.18730655,
+      "valueText": "54.18730655",
       "status": "",
       "comment": "",
       "attributes": {
@@ -795,8 +795,8 @@
     },
     {
       "period": "1983-07",
-      "value": 54.15709178,
-      "valueText": "54.15709178",
+      "value": 54.1567663,
+      "valueText": "54.1567663",
       "status": "",
       "comment": "",
       "attributes": {
@@ -807,8 +807,8 @@
     },
     {
       "period": "1983-08",
-      "value": 54.13380798,
-      "valueText": "54.13380798",
+      "value": 54.13379906,
+      "valueText": "54.13379906",
       "status": "",
       "comment": "",
       "attributes": {
@@ -819,8 +819,8 @@
     },
     {
       "period": "1983-09",
-      "value": 54.34282322,
-      "valueText": "54.34282322",
+      "value": 54.34284814,
+      "valueText": "54.34284814",
       "status": "",
       "comment": "",
       "attributes": {
@@ -831,8 +831,8 @@
     },
     {
       "period": "1983-10",
-      "value": 54.27844401,
-      "valueText": "54.27844401",
+      "value": 54.27842764,
+      "valueText": "54.27842764",
       "status": "",
       "comment": "",
       "attributes": {
@@ -843,8 +843,8 @@
     },
     {
       "period": "1983-11",
-      "value": 54.52583039,
-      "valueText": "54.52583039",
+      "value": 54.52581777,
+      "valueText": "54.52581777",
       "status": "",
       "comment": "",
       "attributes": {
@@ -855,8 +855,8 @@
     },
     {
       "period": "1983-12",
-      "value": 54.66751358,
-      "valueText": "54.66751358",
+      "value": 54.66749656,
+      "valueText": "54.66749656",
       "status": "",
       "comment": "",
       "attributes": {
@@ -867,8 +867,8 @@
     },
     {
       "period": "1984-01",
-      "value": 54.58111302,
-      "valueText": "54.58111302",
+      "value": 54.58109575,
+      "valueText": "54.58109575",
       "status": "",
       "comment": "",
       "attributes": {
@@ -879,8 +879,8 @@
     },
     {
       "period": "1984-02",
-      "value": 54.60334296,
-      "valueText": "54.60334296",
+      "value": 54.60331508,
+      "valueText": "54.60331508",
       "status": "",
       "comment": "",
       "attributes": {
@@ -891,8 +891,8 @@
     },
     {
       "period": "1984-03",
-      "value": 54.99716465,
-      "valueText": "54.99716465",
+      "value": 54.99717995,
+      "valueText": "54.99717995",
       "status": "",
       "comment": "",
       "attributes": {
@@ -903,8 +903,8 @@
     },
     {
       "period": "1984-04",
-      "value": 54.97093477,
-      "valueText": "54.97093477",
+      "value": 54.971024,
+      "valueText": "54.971024",
       "status": "",
       "comment": "",
       "attributes": {
@@ -915,8 +915,8 @@
     },
     {
       "period": "1984-05",
-      "value": 55.10813561,
-      "valueText": "55.10813561",
+      "value": 55.10813675,
+      "valueText": "55.10813675",
       "status": "",
       "comment": "",
       "attributes": {
@@ -927,8 +927,8 @@
     },
     {
       "period": "1984-06",
-      "value": 55.21495499,
-      "valueText": "55.21495499",
+      "value": 55.21501477,
+      "valueText": "55.21501477",
       "status": "",
       "comment": "",
       "attributes": {
@@ -939,8 +939,8 @@
     },
     {
       "period": "1984-07",
-      "value": 55.21113348,
-      "valueText": "55.21113348",
+      "value": 55.21080251,
+      "valueText": "55.21080251",
       "status": "",
       "comment": "",
       "attributes": {
@@ -951,8 +951,8 @@
     },
     {
       "period": "1984-08",
-      "value": 55.1102908,
-      "valueText": "55.1102908",
+      "value": 55.11027499,
+      "valueText": "55.11027499",
       "status": "",
       "comment": "",
       "attributes": {
@@ -963,8 +963,8 @@
     },
     {
       "period": "1984-09",
-      "value": 55.28117752,
-      "valueText": "55.28117752",
+      "value": 55.28119083,
+      "valueText": "55.28119083",
       "status": "",
       "comment": "",
       "attributes": {
@@ -975,8 +975,8 @@
     },
     {
       "period": "1984-10",
-      "value": 55.17037139,
-      "valueText": "55.17037139",
+      "value": 55.17035213,
+      "valueText": "55.17035213",
       "status": "",
       "comment": "",
       "attributes": {
@@ -987,8 +987,8 @@
     },
     {
       "period": "1984-11",
-      "value": 55.21381952,
-      "valueText": "55.21381952",
+      "value": 55.2138067,
+      "valueText": "55.2138067",
       "status": "",
       "comment": "",
       "attributes": {
@@ -999,8 +999,8 @@
     },
     {
       "period": "1984-12",
-      "value": 55.15898766,
-      "valueText": "55.15898766",
+      "value": 55.15896837,
+      "valueText": "55.15896837",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1011,8 +1011,8 @@
     },
     {
       "period": "1985-01",
-      "value": 55.13169609,
-      "valueText": "55.13169609",
+      "value": 55.13170937,
+      "valueText": "55.13170937",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1023,8 +1023,8 @@
     },
     {
       "period": "1985-02",
-      "value": 55.58334729,
-      "valueText": "55.58334729",
+      "value": 55.58331683,
+      "valueText": "55.58331683",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1035,8 +1035,8 @@
     },
     {
       "period": "1985-03",
-      "value": 55.28033376,
-      "valueText": "55.28033376",
+      "value": 55.28037632,
+      "valueText": "55.28037632",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1047,8 +1047,8 @@
     },
     {
       "period": "1985-04",
-      "value": 55.28328011,
-      "valueText": "55.28328011",
+      "value": 55.28310514,
+      "valueText": "55.28310514",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1059,8 +1059,8 @@
     },
     {
       "period": "1985-05",
-      "value": 55.49610199,
-      "valueText": "55.49610199",
+      "value": 55.49609886,
+      "valueText": "55.49609886",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1071,8 +1071,8 @@
     },
     {
       "period": "1985-06",
-      "value": 55.53097328,
-      "valueText": "55.53097328",
+      "value": 55.53104889,
+      "valueText": "55.53104889",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1083,8 +1083,8 @@
     },
     {
       "period": "1985-07",
-      "value": 55.65315839,
-      "valueText": "55.65315839",
+      "value": 55.65283447,
+      "valueText": "55.65283447",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1095,8 +1095,8 @@
     },
     {
       "period": "1985-08",
-      "value": 55.91474735,
-      "valueText": "55.91474735",
+      "value": 55.9147336,
+      "valueText": "55.9147336",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1107,8 +1107,8 @@
     },
     {
       "period": "1985-09",
-      "value": 56.19072469,
-      "valueText": "56.19072469",
+      "value": 56.19072512,
+      "valueText": "56.19072512",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1119,8 +1119,8 @@
     },
     {
       "period": "1985-10",
-      "value": 55.95836546,
-      "valueText": "55.95836546",
+      "value": 55.95834171,
+      "valueText": "55.95834171",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1131,8 +1131,8 @@
     },
     {
       "period": "1985-11",
-      "value": 56.67116975,
-      "valueText": "56.67116975",
+      "value": 56.67115644,
+      "valueText": "56.67115644",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1143,8 +1143,8 @@
     },
     {
       "period": "1985-12",
-      "value": 56.29419117,
-      "valueText": "56.29419117",
+      "value": 56.29416585,
+      "valueText": "56.29416585",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1155,8 +1155,8 @@
     },
     {
       "period": "1986-01",
-      "value": 56.57405579,
-      "valueText": "56.57405579",
+      "value": 56.57406111,
+      "valueText": "56.57406111",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1167,8 +1167,8 @@
     },
     {
       "period": "1986-02",
-      "value": 56.65751371,
-      "valueText": "56.65751371",
+      "value": 56.65748743,
+      "valueText": "56.65748743",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1179,8 +1179,8 @@
     },
     {
       "period": "1986-03",
-      "value": 56.63850942,
-      "valueText": "56.63850942",
+      "value": 56.63859305,
+      "valueText": "56.63859305",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1191,8 +1191,8 @@
     },
     {
       "period": "1986-04",
-      "value": 57.10325887,
-      "valueText": "57.10325887",
+      "value": 57.10333859,
+      "valueText": "57.10333859",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1203,8 +1203,8 @@
     },
     {
       "period": "1986-05",
-      "value": 56.95443621,
-      "valueText": "56.95443621",
+      "value": 56.95444564,
+      "valueText": "56.95444564",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1215,8 +1215,8 @@
     },
     {
       "period": "1986-06",
-      "value": 57.18615576,
-      "valueText": "57.18615576",
+      "value": 57.18625558,
+      "valueText": "57.18625558",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1227,8 +1227,8 @@
     },
     {
       "period": "1986-07",
-      "value": 56.94410286,
-      "valueText": "56.94410286",
+      "value": 56.94424103,
+      "valueText": "56.94424103",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1239,8 +1239,8 @@
     },
     {
       "period": "1986-08",
-      "value": 56.69570559,
-      "valueText": "56.69570559",
+      "value": 56.69566627,
+      "valueText": "56.69566627",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1251,8 +1251,8 @@
     },
     {
       "period": "1986-09",
-      "value": 56.80062472,
-      "valueText": "56.80062472",
+      "value": 56.80062109,
+      "valueText": "56.80062109",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1263,8 +1263,8 @@
     },
     {
       "period": "1986-10",
-      "value": 56.90106473,
-      "valueText": "56.90106473",
+      "value": 56.90104096,
+      "valueText": "56.90104096",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1275,8 +1275,8 @@
     },
     {
       "period": "1986-11",
-      "value": 56.71249723,
-      "valueText": "56.71249723",
+      "value": 56.71248355,
+      "valueText": "56.71248355",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1287,8 +1287,8 @@
     },
     {
       "period": "1986-12",
-      "value": 56.74505385,
-      "valueText": "56.74505385",
+      "value": 56.74502388,
+      "valueText": "56.74502388",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1299,8 +1299,8 @@
     },
     {
       "period": "1987-01",
-      "value": 56.64333803,
-      "valueText": "56.64333803",
+      "value": 56.64333687,
+      "valueText": "56.64333687",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1311,8 +1311,8 @@
     },
     {
       "period": "1987-02",
-      "value": 56.794389,
-      "valueText": "56.794389",
+      "value": 56.79436507,
+      "valueText": "56.79436507",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1323,8 +1323,8 @@
     },
     {
       "period": "1987-03",
-      "value": 56.79929605,
-      "valueText": "56.79929605",
+      "value": 56.79942407,
+      "valueText": "56.79942407",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1335,8 +1335,8 @@
     },
     {
       "period": "1987-04",
-      "value": 56.81616789,
-      "valueText": "56.81616789",
+      "value": 56.81623094,
+      "valueText": "56.81623094",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1347,8 +1347,8 @@
     },
     {
       "period": "1987-05",
-      "value": 56.76229847,
-      "valueText": "56.76229847",
+      "value": 56.76232869,
+      "valueText": "56.76232869",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1359,8 +1359,8 @@
     },
     {
       "period": "1987-06",
-      "value": 56.95071998,
-      "valueText": "56.95071998",
+      "value": 56.95083157,
+      "valueText": "56.95083157",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1371,8 +1371,8 @@
     },
     {
       "period": "1987-07",
-      "value": 57.22719686,
-      "valueText": "57.22719686",
+      "value": 57.22732673,
+      "valueText": "57.22732673",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1383,8 +1383,8 @@
     },
     {
       "period": "1987-08",
-      "value": 56.96076558,
-      "valueText": "56.96076558",
+      "value": 56.96071469,
+      "valueText": "56.96071469",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1395,8 +1395,8 @@
     },
     {
       "period": "1987-09",
-      "value": 56.77458194,
-      "valueText": "56.77458194",
+      "value": 56.77457062,
+      "valueText": "56.77457062",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1407,8 +1407,8 @@
     },
     {
       "period": "1987-10",
-      "value": 56.90642305,
-      "valueText": "56.90642305",
+      "value": 56.90639859,
+      "valueText": "56.90639859",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1419,8 +1419,8 @@
     },
     {
       "period": "1987-11",
-      "value": 56.72232882,
-      "valueText": "56.72232882",
+      "value": 56.72231288,
+      "valueText": "56.72231288",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1431,8 +1431,8 @@
     },
     {
       "period": "1987-12",
-      "value": 57.23265883,
-      "valueText": "57.23265883",
+      "value": 57.23262117,
+      "valueText": "57.23262117",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1443,8 +1443,8 @@
     },
     {
       "period": "1988-01",
-      "value": 57.61234698,
-      "valueText": "57.61234698",
+      "value": 57.61233763,
+      "valueText": "57.61233763",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1455,8 +1455,8 @@
     },
     {
       "period": "1988-02",
-      "value": 57.39076651,
-      "valueText": "57.39076651",
+      "value": 57.39074067,
+      "valueText": "57.39074067",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1467,8 +1467,8 @@
     },
     {
       "period": "1988-03",
-      "value": 57.65919781,
-      "valueText": "57.65919781",
+      "value": 57.65937985,
+      "valueText": "57.65937985",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1479,8 +1479,8 @@
     },
     {
       "period": "1988-04",
-      "value": 57.80095631,
-      "valueText": "57.80095631",
+      "value": 57.80100882,
+      "valueText": "57.80100882",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1491,8 +1491,8 @@
     },
     {
       "period": "1988-05",
-      "value": 57.57531064,
-      "valueText": "57.57531064",
+      "value": 57.5753601,
+      "valueText": "57.5753601",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1503,8 +1503,8 @@
     },
     {
       "period": "1988-06",
-      "value": 57.61718755,
-      "valueText": "57.61718755",
+      "value": 57.61685446,
+      "valueText": "57.61685446",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1515,8 +1515,8 @@
     },
     {
       "period": "1988-07",
-      "value": 57.66737483,
-      "valueText": "57.66737483",
+      "value": 57.66748172,
+      "valueText": "57.66748172",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1527,8 +1527,8 @@
     },
     {
       "period": "1988-08",
-      "value": 57.80862556,
-      "valueText": "57.80862556",
+      "value": 57.80854564,
+      "valueText": "57.80854564",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1539,8 +1539,8 @@
     },
     {
       "period": "1988-09",
-      "value": 58.05304497,
-      "valueText": "58.05304497",
+      "value": 58.05304247,
+      "valueText": "58.05304247",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1551,8 +1551,8 @@
     },
     {
       "period": "1988-10",
-      "value": 58.07194932,
-      "valueText": "58.07194932",
+      "value": 58.07192006,
+      "valueText": "58.07192006",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1563,8 +1563,8 @@
     },
     {
       "period": "1988-11",
-      "value": 58.13525342,
-      "valueText": "58.13525342",
+      "value": 58.13523145,
+      "valueText": "58.13523145",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1575,8 +1575,8 @@
     },
     {
       "period": "1988-12",
-      "value": 58.29590978,
-      "valueText": "58.29590978",
+      "value": 58.29586724,
+      "valueText": "58.29586724",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1587,8 +1587,8 @@
     },
     {
       "period": "1989-01",
-      "value": 58.46503908,
-      "valueText": "58.46503908",
+      "value": 58.46501179,
+      "valueText": "58.46501179",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1599,8 +1599,8 @@
     },
     {
       "period": "1989-02",
-      "value": 58.76484547,
-      "valueText": "58.76484547",
+      "value": 58.76481131,
+      "valueText": "58.76481131",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1611,8 +1611,8 @@
     },
     {
       "period": "1989-03",
-      "value": 58.81969605,
-      "valueText": "58.81969605",
+      "value": 58.81951058,
+      "valueText": "58.81951058",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1623,8 +1623,8 @@
     },
     {
       "period": "1989-04",
-      "value": 58.97811736,
-      "valueText": "58.97811736",
+      "value": 58.97816654,
+      "valueText": "58.97816654",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1635,8 +1635,8 @@
     },
     {
       "period": "1989-05",
-      "value": 59.32117386,
-      "valueText": "59.32117386",
+      "value": 59.32123676,
+      "valueText": "59.32123676",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1647,8 +1647,8 @@
     },
     {
       "period": "1989-06",
-      "value": 59.2310546,
-      "valueText": "59.2310546",
+      "value": 59.2311693,
+      "valueText": "59.2311693",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1659,8 +1659,8 @@
     },
     {
       "period": "1989-07",
-      "value": 59.34102429,
-      "valueText": "59.34102429",
+      "value": 59.34112323,
+      "valueText": "59.34112323",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1671,8 +1671,8 @@
     },
     {
       "period": "1989-08",
-      "value": 59.54877039,
-      "valueText": "59.54877039",
+      "value": 59.5486834,
+      "valueText": "59.5486834",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1683,8 +1683,8 @@
     },
     {
       "period": "1989-09",
-      "value": 59.53501645,
-      "valueText": "59.53501645",
+      "value": 59.53502189,
+      "valueText": "59.53502189",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1695,8 +1695,8 @@
     },
     {
       "period": "1989-10",
-      "value": 59.50885007,
-      "valueText": "59.50885007",
+      "value": 59.50881406,
+      "valueText": "59.50881406",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1707,8 +1707,8 @@
     },
     {
       "period": "1989-11",
-      "value": 59.81955775,
-      "valueText": "59.81955775",
+      "value": 59.81953195,
+      "valueText": "59.81953195",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1719,8 +1719,8 @@
     },
     {
       "period": "1989-12",
-      "value": 59.61699789,
-      "valueText": "59.61699789",
+      "value": 59.61695331,
+      "valueText": "59.61695331",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1731,8 +1731,8 @@
     },
     {
       "period": "1990-01",
-      "value": 59.62737497,
-      "valueText": "59.62737497",
+      "value": 59.62733638,
+      "valueText": "59.62733638",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1743,8 +1743,8 @@
     },
     {
       "period": "1990-02",
-      "value": 59.57970782,
-      "valueText": "59.57970782",
+      "value": 59.57966662,
+      "valueText": "59.57966662",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1755,8 +1755,8 @@
     },
     {
       "period": "1990-03",
-      "value": 59.61027143,
-      "valueText": "59.61027143",
+      "value": 59.61014124,
+      "valueText": "59.61014124",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1767,8 +1767,8 @@
     },
     {
       "period": "1990-04",
-      "value": 59.56747208,
-      "valueText": "59.56747208",
+      "value": 59.56751426,
+      "valueText": "59.56751426",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1779,8 +1779,8 @@
     },
     {
       "period": "1990-05",
-      "value": 59.74314169,
-      "valueText": "59.74314169",
+      "value": 59.7432038,
+      "valueText": "59.7432038",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1791,8 +1791,8 @@
     },
     {
       "period": "1990-06",
-      "value": 59.66987231,
-      "valueText": "59.66987231",
+      "value": 59.66996923,
+      "valueText": "59.66996923",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1803,8 +1803,8 @@
     },
     {
       "period": "1990-07",
-      "value": 59.58931816,
-      "valueText": "59.58931816",
+      "value": 59.58897782,
+      "valueText": "59.58897782",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1815,8 +1815,8 @@
     },
     {
       "period": "1990-08",
-      "value": 59.29396119,
-      "valueText": "59.29396119",
+      "value": 59.29386552,
+      "valueText": "59.29386552",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1827,8 +1827,8 @@
     },
     {
       "period": "1990-09",
-      "value": 59.04030929,
-      "valueText": "59.04030929",
+      "value": 59.04032481,
+      "valueText": "59.04032481",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1839,8 +1839,8 @@
     },
     {
       "period": "1990-10",
-      "value": 58.85345532,
-      "valueText": "58.85345532",
+      "value": 58.85341502,
+      "valueText": "58.85341502",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1851,8 +1851,8 @@
     },
     {
       "period": "1990-11",
-      "value": 58.62672046,
-      "valueText": "58.62672046",
+      "value": 58.62668683,
+      "valueText": "58.62668683",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1863,8 +1863,8 @@
     },
     {
       "period": "1990-12",
-      "value": 58.57332813,
-      "valueText": "58.57332813",
+      "value": 58.57328284,
+      "valueText": "58.57328284",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1875,8 +1875,8 @@
     },
     {
       "period": "1991-01",
-      "value": 57.99080434,
-      "valueText": "57.99080434",
+      "value": 57.99078945,
+      "valueText": "57.99078945",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1887,8 +1887,8 @@
     },
     {
       "period": "1991-02",
-      "value": 58.02990289,
-      "valueText": "58.02990289",
+      "value": 58.02985123,
+      "valueText": "58.02985123",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1899,8 +1899,8 @@
     },
     {
       "period": "1991-03",
-      "value": 57.54326506,
-      "valueText": "57.54326506",
+      "value": 57.54318621,
+      "valueText": "57.54318621",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1911,8 +1911,8 @@
     },
     {
       "period": "1991-04",
-      "value": 57.43494675,
-      "valueText": "57.43494675",
+      "value": 57.4349804,
+      "valueText": "57.4349804",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1923,8 +1923,8 @@
     },
     {
       "period": "1991-05",
-      "value": 57.35509661,
-      "valueText": "57.35509661",
+      "value": 57.35514999,
+      "valueText": "57.35514999",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1935,8 +1935,8 @@
     },
     {
       "period": "1991-06",
-      "value": 57.02734782,
-      "valueText": "57.02734782",
+      "value": 57.02699647,
+      "valueText": "57.02699647",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1947,8 +1947,8 @@
     },
     {
       "period": "1991-07",
-      "value": 56.72461363,
-      "valueText": "56.72461363",
+      "value": 56.72430761,
+      "valueText": "56.72430761",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1959,8 +1959,8 @@
     },
     {
       "period": "1991-08",
-      "value": 56.74756776,
-      "valueText": "56.74756776",
+      "value": 56.74791704,
+      "valueText": "56.74791704",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1971,8 +1971,8 @@
     },
     {
       "period": "1991-09",
-      "value": 56.73111158,
-      "valueText": "56.73111158",
+      "value": 56.73113164,
+      "valueText": "56.73113164",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1983,8 +1983,8 @@
     },
     {
       "period": "1991-10",
-      "value": 56.46423948,
-      "valueText": "56.46423948",
+      "value": 56.46420232,
+      "valueText": "56.46420232",
       "status": "",
       "comment": "",
       "attributes": {
@@ -1995,8 +1995,8 @@
     },
     {
       "period": "1991-11",
-      "value": 56.27054659,
-      "valueText": "56.27054659",
+      "value": 56.27050808,
+      "valueText": "56.27050808",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2007,8 +2007,8 @@
     },
     {
       "period": "1991-12",
-      "value": 56.36714192,
-      "valueText": "56.36714192",
+      "value": 56.36710021,
+      "valueText": "56.36710021",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2019,8 +2019,8 @@
     },
     {
       "period": "1992-01",
-      "value": 56.39360368,
-      "valueText": "56.39360368",
+      "value": 56.39359549,
+      "valueText": "56.39359549",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2031,8 +2031,8 @@
     },
     {
       "period": "1992-02",
-      "value": 56.46206872,
-      "valueText": "56.46206872",
+      "value": 56.46201427,
+      "valueText": "56.46201427",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2043,8 +2043,8 @@
     },
     {
       "period": "1992-03",
-      "value": 56.24638169,
-      "valueText": "56.24638169",
+      "value": 56.24633567,
+      "valueText": "56.24633567",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2055,8 +2055,8 @@
     },
     {
       "period": "1992-04",
-      "value": 56.15376287,
-      "valueText": "56.15376287",
+      "value": 56.15378667,
+      "valueText": "56.15378667",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2067,8 +2067,8 @@
     },
     {
       "period": "1992-05",
-      "value": 56.0841747,
-      "valueText": "56.0841747",
+      "value": 56.08421955,
+      "valueText": "56.08421955",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2079,8 +2079,8 @@
     },
     {
       "period": "1992-06",
-      "value": 56.13338039,
-      "valueText": "56.13338039",
+      "value": 56.13342084,
+      "valueText": "56.13342084",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2091,8 +2091,8 @@
     },
     {
       "period": "1992-07",
-      "value": 56.2151916,
-      "valueText": "56.2151916",
+      "value": 56.21498276,
+      "valueText": "56.21498276",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2103,8 +2103,8 @@
     },
     {
       "period": "1992-08",
-      "value": 56.30099612,
-      "valueText": "56.30099612",
+      "value": 56.30086512,
+      "valueText": "56.30086512",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2115,8 +2115,8 @@
     },
     {
       "period": "1992-09",
-      "value": 55.99345073,
-      "valueText": "55.99345073",
+      "value": 55.99347468,
+      "valueText": "55.99347468",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2127,8 +2127,8 @@
     },
     {
       "period": "1992-10",
-      "value": 56.0178316,
-      "valueText": "56.0178316",
+      "value": 56.01779784,
+      "valueText": "56.01779784",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2139,8 +2139,8 @@
     },
     {
       "period": "1992-11",
-      "value": 55.42527639,
-      "valueText": "55.42527639",
+      "value": 55.42523114,
+      "valueText": "55.42523114",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2151,8 +2151,8 @@
     },
     {
       "period": "1992-12",
-      "value": 55.60506062,
-      "valueText": "55.60506062",
+      "value": 55.60502522,
+      "valueText": "55.60502522",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2163,8 +2163,8 @@
     },
     {
       "period": "1993-01",
-      "value": 55.91215385,
-      "valueText": "55.91215385",
+      "value": 55.91215643,
+      "valueText": "55.91215643",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2175,8 +2175,8 @@
     },
     {
       "period": "1993-02",
-      "value": 55.34407002,
-      "valueText": "55.34407002",
+      "value": 55.34401133,
+      "valueText": "55.34401133",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2187,8 +2187,8 @@
     },
     {
       "period": "1993-03",
-      "value": 55.63927465,
-      "valueText": "55.63927465",
+      "value": 55.63924464,
+      "valueText": "55.63924464",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2199,8 +2199,8 @@
     },
     {
       "period": "1993-04",
-      "value": 55.46506713,
-      "valueText": "55.46506713",
+      "value": 55.46487006,
+      "valueText": "55.46487006",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2211,8 +2211,8 @@
     },
     {
       "period": "1993-05",
-      "value": 55.4385029,
-      "valueText": "55.4385029",
+      "value": 55.4385388,
+      "valueText": "55.4385388",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2223,8 +2223,8 @@
     },
     {
       "period": "1993-06",
-      "value": 55.49870133,
-      "valueText": "55.49870133",
+      "value": 55.49872092,
+      "valueText": "55.49872092",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2235,8 +2235,8 @@
     },
     {
       "period": "1993-07",
-      "value": 55.46214101,
-      "valueText": "55.46214101",
+      "value": 55.46198165,
+      "valueText": "55.46198165",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2247,8 +2247,8 @@
     },
     {
       "period": "1993-08",
-      "value": 55.57003269,
-      "valueText": "55.57003269",
+      "value": 55.56988021,
+      "valueText": "55.56988021",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2259,8 +2259,8 @@
     },
     {
       "period": "1993-09",
-      "value": 55.65943551,
-      "valueText": "55.65943551",
+      "value": 55.65946998,
+      "valueText": "55.65946998",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2271,8 +2271,8 @@
     },
     {
       "period": "1993-10",
-      "value": 55.96988287,
-      "valueText": "55.96988287",
+      "value": 55.96984982,
+      "valueText": "55.96984982",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2283,8 +2283,8 @@
     },
     {
       "period": "1993-11",
-      "value": 56.00178937,
-      "valueText": "56.00178937",
+      "value": 56.00172951,
+      "valueText": "56.00172951",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2295,8 +2295,8 @@
     },
     {
       "period": "1993-12",
-      "value": 56.07249919,
-      "valueText": "56.07249919",
+      "value": 56.07246987,
+      "valueText": "56.07246987",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2307,8 +2307,8 @@
     },
     {
       "period": "1994-01",
-      "value": 56.15445454,
-      "valueText": "56.15445454",
+      "value": 56.15445906,
+      "valueText": "56.15445906",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2319,8 +2319,8 @@
     },
     {
       "period": "1994-02",
-      "value": 56.25681637,
-      "valueText": "56.25681637",
+      "value": 56.25676278,
+      "valueText": "56.25676278",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2331,8 +2331,8 @@
     },
     {
       "period": "1994-03",
-      "value": 56.32702624,
-      "valueText": "56.32702624",
+      "value": 56.32700169,
+      "valueText": "56.32700169",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2343,8 +2343,8 @@
     },
     {
       "period": "1994-04",
-      "value": 56.30692549,
-      "valueText": "56.30692549",
+      "value": 56.30692665,
+      "valueText": "56.30692665",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2355,8 +2355,8 @@
     },
     {
       "period": "1994-05",
-      "value": 56.56681274,
-      "valueText": "56.56681274",
+      "value": 56.56685365,
+      "valueText": "56.56685365",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2367,8 +2367,8 @@
     },
     {
       "period": "1994-06",
-      "value": 56.68416611,
-      "valueText": "56.68416611",
+      "value": 56.68417149,
+      "valueText": "56.68417149",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2379,8 +2379,8 @@
     },
     {
       "period": "1994-07",
-      "value": 57.14951665,
-      "valueText": "57.14951665",
+      "value": 57.14943334,
+      "valueText": "57.14943334",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2391,8 +2391,8 @@
     },
     {
       "period": "1994-08",
-      "value": 56.96809785,
-      "valueText": "56.96809785",
+      "value": 56.96800014,
+      "valueText": "56.96800014",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2403,8 +2403,8 @@
     },
     {
       "period": "1994-09",
-      "value": 57.26145915,
-      "valueText": "57.26145915",
+      "value": 57.26145204,
+      "valueText": "57.26145204",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2415,8 +2415,8 @@
     },
     {
       "period": "1994-10",
-      "value": 57.19647785,
-      "valueText": "57.19647785",
+      "value": 57.19644536,
+      "valueText": "57.19644536",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2427,8 +2427,8 @@
     },
     {
       "period": "1994-11",
-      "value": 57.23698931,
-      "valueText": "57.23698931",
+      "value": 57.23691191,
+      "valueText": "57.23691191",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2439,8 +2439,8 @@
     },
     {
       "period": "1994-12",
-      "value": 57.50995524,
-      "valueText": "57.50995524",
+      "value": 57.50993481,
+      "valueText": "57.50993481",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2451,8 +2451,8 @@
     },
     {
       "period": "1995-01",
-      "value": 57.55083644,
-      "valueText": "57.55083644",
+      "value": 57.55084309,
+      "valueText": "57.55084309",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2463,8 +2463,8 @@
     },
     {
       "period": "1995-02",
-      "value": 57.82375619,
-      "valueText": "57.82375619",
+      "value": 57.82370236,
+      "valueText": "57.82370236",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2475,8 +2475,8 @@
     },
     {
       "period": "1995-03",
-      "value": 57.77302111,
-      "valueText": "57.77302111",
+      "value": 57.77299538,
+      "valueText": "57.77299538",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2487,8 +2487,8 @@
     },
     {
       "period": "1995-04",
-      "value": 58.12047425,
-      "valueText": "58.12047425",
+      "value": 58.12047544,
+      "valueText": "58.12047544",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2499,8 +2499,8 @@
     },
     {
       "period": "1995-05",
-      "value": 58.10012697,
-      "valueText": "58.10012697",
+      "value": 58.10016409,
+      "valueText": "58.10016409",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2511,8 +2511,8 @@
     },
     {
       "period": "1995-06",
-      "value": 58.28363738,
-      "valueText": "58.28363738",
+      "value": 58.2836261,
+      "valueText": "58.2836261",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2523,8 +2523,8 @@
     },
     {
       "period": "1995-07",
-      "value": 58.26448787,
-      "valueText": "58.26448787",
+      "value": 58.26443233,
+      "valueText": "58.26443233",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2535,8 +2535,8 @@
     },
     {
       "period": "1995-08",
-      "value": 58.39644403,
-      "valueText": "58.39644403",
+      "value": 58.39634524,
+      "valueText": "58.39634524",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2547,8 +2547,8 @@
     },
     {
       "period": "1995-09",
-      "value": 58.24495178,
-      "valueText": "58.24495178",
+      "value": 58.24495068,
+      "valueText": "58.24495068",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2559,8 +2559,8 @@
     },
     {
       "period": "1995-10",
-      "value": 58.10119952,
-      "valueText": "58.10119952",
+      "value": 58.10116126,
+      "valueText": "58.10116126",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2571,8 +2571,8 @@
     },
     {
       "period": "1995-11",
-      "value": 58.552646,
-      "valueText": "58.552646",
+      "value": 58.55255058,
+      "valueText": "58.55255058",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2583,8 +2583,8 @@
     },
     {
       "period": "1995-12",
-      "value": 58.49081771,
-      "valueText": "58.49081771",
+      "value": 58.49080409,
+      "valueText": "58.49080409",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2595,8 +2595,8 @@
     },
     {
       "period": "1996-01",
-      "value": 58.43105857,
-      "valueText": "58.43105857",
+      "value": 58.43106555,
+      "valueText": "58.43106555",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2607,8 +2607,8 @@
     },
     {
       "period": "1996-02",
-      "value": 58.36624517,
-      "valueText": "58.36624517",
+      "value": 58.36619623,
+      "valueText": "58.36619623",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2619,8 +2619,8 @@
     },
     {
       "period": "1996-03",
-      "value": 58.10629339,
-      "valueText": "58.10629339",
+      "value": 58.10627161,
+      "valueText": "58.10627161",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2631,8 +2631,8 @@
     },
     {
       "period": "1996-04",
-      "value": 58.25406481,
-      "valueText": "58.25406481",
+      "value": 58.25386417,
+      "valueText": "58.25386417",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2643,8 +2643,8 @@
     },
     {
       "period": "1996-05",
-      "value": 58.2307183,
-      "valueText": "58.2307183",
+      "value": 58.23073895,
+      "valueText": "58.23073895",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2655,8 +2655,8 @@
     },
     {
       "period": "1996-06",
-      "value": 58.19452201,
-      "valueText": "58.19452201",
+      "value": 58.19450021,
+      "valueText": "58.19450021",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2667,8 +2667,8 @@
     },
     {
       "period": "1996-07",
-      "value": 58.14272718,
-      "valueText": "58.14272718",
+      "value": 58.14268832,
+      "valueText": "58.14268832",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2679,8 +2679,8 @@
     },
     {
       "period": "1996-08",
-      "value": 58.06150901,
-      "valueText": "58.06150901",
+      "value": 58.06180633,
+      "valueText": "58.06180633",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2691,8 +2691,8 @@
     },
     {
       "period": "1996-09",
-      "value": 57.92430151,
-      "valueText": "57.92430151",
+      "value": 57.92430843,
+      "valueText": "57.92430843",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2703,8 +2703,8 @@
     },
     {
       "period": "1996-10",
-      "value": 57.90740525,
-      "valueText": "57.90740525",
+      "value": 57.90736219,
+      "valueText": "57.90736219",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2715,8 +2715,8 @@
     },
     {
       "period": "1996-11",
-      "value": 57.84151131,
-      "valueText": "57.84151131",
+      "value": 57.84140112,
+      "valueText": "57.84140112",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2727,8 +2727,8 @@
     },
     {
       "period": "1996-12",
-      "value": 57.94632289,
-      "valueText": "57.94632289",
+      "value": 57.94631256,
+      "valueText": "57.94631256",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2739,8 +2739,8 @@
     },
     {
       "period": "1997-01",
-      "value": 57.93155746,
-      "valueText": "57.93155746",
+      "value": 57.93154594,
+      "valueText": "57.93154594",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2751,8 +2751,8 @@
     },
     {
       "period": "1997-02",
-      "value": 57.86591957,
-      "valueText": "57.86591957",
+      "value": 57.8658774,
+      "valueText": "57.8658774",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2763,8 +2763,8 @@
     },
     {
       "period": "1997-03",
-      "value": 57.81121221,
-      "valueText": "57.81121221",
+      "value": 57.81119738,
+      "valueText": "57.81119738",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2775,8 +2775,8 @@
     },
     {
       "period": "1997-04",
-      "value": 57.71799108,
-      "valueText": "57.71799108",
+      "value": 57.71800335,
+      "valueText": "57.71800335",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2787,8 +2787,8 @@
     },
     {
       "period": "1997-05",
-      "value": 57.70200133,
-      "valueText": "57.70200133",
+      "value": 57.70200735,
+      "valueText": "57.70200735",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2799,8 +2799,8 @@
     },
     {
       "period": "1997-06",
-      "value": 57.66626561,
-      "valueText": "57.66626561",
+      "value": 57.66623755,
+      "valueText": "57.66623755",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2811,8 +2811,8 @@
     },
     {
       "period": "1997-07",
-      "value": 57.68537135,
-      "valueText": "57.68537135",
+      "value": 57.68535001,
+      "valueText": "57.68535001",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2823,8 +2823,8 @@
     },
     {
       "period": "1997-08",
-      "value": 57.53393919,
-      "valueText": "57.53393919",
+      "value": 57.53387792,
+      "valueText": "57.53387792",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2835,8 +2835,8 @@
     },
     {
       "period": "1997-09",
-      "value": 57.90963576,
-      "valueText": "57.90963576",
+      "value": 57.90964407,
+      "valueText": "57.90964407",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2847,8 +2847,8 @@
     },
     {
       "period": "1997-10",
-      "value": 57.80828886,
-      "valueText": "57.80828886",
+      "value": 57.80824418,
+      "valueText": "57.80824418",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2859,8 +2859,8 @@
     },
     {
       "period": "1997-11",
-      "value": 58.15682303,
-      "valueText": "58.15682303",
+      "value": 58.15669341,
+      "valueText": "58.15669341",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2871,8 +2871,8 @@
     },
     {
       "period": "1997-12",
-      "value": 58.00262509,
-      "valueText": "58.00262509",
+      "value": 58.00261322,
+      "valueText": "58.00261322",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2883,8 +2883,8 @@
     },
     {
       "period": "1998-01",
-      "value": 57.96389573,
-      "valueText": "57.96389573",
+      "value": 57.9638865,
+      "valueText": "57.9638865",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2895,8 +2895,8 @@
     },
     {
       "period": "1998-02",
-      "value": 57.97967057,
-      "valueText": "57.97967057",
+      "value": 57.97963573,
+      "valueText": "57.97963573",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2907,8 +2907,8 @@
     },
     {
       "period": "1998-03",
-      "value": 57.91935504,
-      "valueText": "57.91935504",
+      "value": 57.91934499,
+      "valueText": "57.91934499",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2919,8 +2919,8 @@
     },
     {
       "period": "1998-04",
-      "value": 58.09575211,
-      "valueText": "58.09575211",
+      "value": 58.09576639,
+      "valueText": "58.09576639",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2931,8 +2931,8 @@
     },
     {
       "period": "1998-05",
-      "value": 58.03718569,
-      "valueText": "58.03718569",
+      "value": 58.03718218,
+      "valueText": "58.03718218",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2943,8 +2943,8 @@
     },
     {
       "period": "1998-06",
-      "value": 58.12805594,
-      "valueText": "58.12805594",
+      "value": 58.12803705,
+      "valueText": "58.12803705",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2955,8 +2955,8 @@
     },
     {
       "period": "1998-07",
-      "value": 58.15115242,
-      "valueText": "58.15115242",
+      "value": 58.15113815,
+      "valueText": "58.15113815",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2967,8 +2967,8 @@
     },
     {
       "period": "1998-08",
-      "value": 58.1706126,
-      "valueText": "58.1706126",
+      "value": 58.17055093,
+      "valueText": "58.17055093",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2979,8 +2979,8 @@
     },
     {
       "period": "1998-09",
-      "value": 58.41065796,
-      "valueText": "58.41065796",
+      "value": 58.41066717,
+      "valueText": "58.41066717",
       "status": "",
       "comment": "",
       "attributes": {
@@ -2991,8 +2991,8 @@
     },
     {
       "period": "1998-10",
-      "value": 58.42102257,
-      "valueText": "58.42102257",
+      "value": 58.42098619,
+      "valueText": "58.42098619",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3003,8 +3003,8 @@
     },
     {
       "period": "1998-11",
-      "value": 58.21675741,
-      "valueText": "58.21675741",
+      "value": 58.21698258,
+      "valueText": "58.21698258",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3015,8 +3015,8 @@
     },
     {
       "period": "1998-12",
-      "value": 58.30269506,
-      "valueText": "58.30269506",
+      "value": 58.30268136,
+      "valueText": "58.30268136",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3027,8 +3027,8 @@
     },
     {
       "period": "1999-01",
-      "value": 58.22501494,
-      "valueText": "58.22501494",
+      "value": 58.22501265,
+      "valueText": "58.22501265",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3039,8 +3039,8 @@
     },
     {
       "period": "1999-02",
-      "value": 58.19624838,
-      "valueText": "58.19624838",
+      "value": 58.19621937,
+      "valueText": "58.19621937",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3051,8 +3051,8 @@
     },
     {
       "period": "1999-03",
-      "value": 58.29633477,
-      "valueText": "58.29633477",
+      "value": 58.29632671,
+      "valueText": "58.29632671",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3063,8 +3063,8 @@
     },
     {
       "period": "1999-04",
-      "value": 58.25739571,
-      "valueText": "58.25739571",
+      "value": 58.25740936,
+      "valueText": "58.25740936",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3075,8 +3075,8 @@
     },
     {
       "period": "1999-05",
-      "value": 58.12549643,
-      "valueText": "58.12549643",
+      "value": 58.12549696,
+      "valueText": "58.12549696",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3087,8 +3087,8 @@
     },
     {
       "period": "1999-06",
-      "value": 58.41992037,
-      "valueText": "58.41992037",
+      "value": 58.41990455,
+      "valueText": "58.41990455",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3099,8 +3099,8 @@
     },
     {
       "period": "1999-07",
-      "value": 58.47690897,
-      "valueText": "58.47690897",
+      "value": 58.47689529,
+      "valueText": "58.47689529",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3111,8 +3111,8 @@
     },
     {
       "period": "1999-08",
-      "value": 58.46304992,
-      "valueText": "58.46304992",
+      "value": 58.46300373,
+      "valueText": "58.46300373",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3123,8 +3123,8 @@
     },
     {
       "period": "1999-09",
-      "value": 58.49128323,
-      "valueText": "58.49128323",
+      "value": 58.49127649,
+      "valueText": "58.49127649",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3135,8 +3135,8 @@
     },
     {
       "period": "1999-10",
-      "value": 58.69423075,
-      "valueText": "58.69423075",
+      "value": 58.69420226,
+      "valueText": "58.69420226",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3147,8 +3147,8 @@
     },
     {
       "period": "1999-11",
-      "value": 58.69590667,
-      "valueText": "58.69590667",
+      "value": 58.69575021,
+      "valueText": "58.69575021",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3159,8 +3159,8 @@
     },
     {
       "period": "1999-12",
-      "value": 58.86004799,
-      "valueText": "58.86004799",
+      "value": 58.86003543,
+      "valueText": "58.86003543",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3171,8 +3171,8 @@
     },
     {
       "period": "2000-01",
-      "value": 58.46632638,
-      "valueText": "58.46632638",
+      "value": 58.46632539,
+      "valueText": "58.46632539",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3183,8 +3183,8 @@
     },
     {
       "period": "2000-02",
-      "value": 58.70914092,
-      "valueText": "58.70914092",
+      "value": 58.70911994,
+      "valueText": "58.70911994",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3195,8 +3195,8 @@
     },
     {
       "period": "2000-03",
-      "value": 58.94422907,
-      "valueText": "58.94422907",
+      "value": 58.94422265,
+      "valueText": "58.94422265",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3207,8 +3207,8 @@
     },
     {
       "period": "2000-04",
-      "value": 59.13567591,
-      "valueText": "59.13567591",
+      "value": 59.13569208,
+      "valueText": "59.13569208",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3219,8 +3219,8 @@
     },
     {
       "period": "2000-05",
-      "value": 59.05416692,
-      "valueText": "59.05416692",
+      "value": 59.05417204,
+      "valueText": "59.05417204",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3231,8 +3231,8 @@
     },
     {
       "period": "2000-06",
-      "value": 59.26741901,
-      "valueText": "59.26741901",
+      "value": 59.26740274,
+      "valueText": "59.26740274",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3243,8 +3243,8 @@
     },
     {
       "period": "2000-07",
-      "value": 59.74394585,
-      "valueText": "59.74394585",
+      "value": 59.74393267,
+      "valueText": "59.74393267",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3255,8 +3255,8 @@
     },
     {
       "period": "2000-08",
-      "value": 59.65387382,
-      "valueText": "59.65387382",
+      "value": 59.65384308,
+      "valueText": "59.65384308",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3267,8 +3267,8 @@
     },
     {
       "period": "2000-09",
-      "value": 59.56606537,
-      "valueText": "59.56606537",
+      "value": 59.56603746,
+      "valueText": "59.56603746",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3279,8 +3279,8 @@
     },
     {
       "period": "2000-10",
-      "value": 59.33130973,
-      "valueText": "59.33130973",
+      "value": 59.33129398,
+      "valueText": "59.33129398",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3291,8 +3291,8 @@
     },
     {
       "period": "2000-11",
-      "value": 58.88398785,
-      "valueText": "58.88398785",
+      "value": 58.88380736,
+      "valueText": "58.88380736",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3303,8 +3303,8 @@
     },
     {
       "period": "2000-12",
-      "value": 59.0901952,
-      "valueText": "59.0901952",
+      "value": 59.09018919,
+      "valueText": "59.09018919",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3315,8 +3315,8 @@
     },
     {
       "period": "2001-01",
-      "value": 59.0756595,
-      "valueText": "59.0756595",
+      "value": 59.07567171,
+      "valueText": "59.07567171",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3327,8 +3327,8 @@
     },
     {
       "period": "2001-02",
-      "value": 58.94712294,
-      "valueText": "58.94712294",
+      "value": 58.94711127,
+      "valueText": "58.94711127",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3339,8 +3339,8 @@
     },
     {
       "period": "2001-03",
-      "value": 58.9091332,
-      "valueText": "58.9091332",
+      "value": 58.90913292,
+      "valueText": "58.90913292",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3351,8 +3351,8 @@
     },
     {
       "period": "2001-04",
-      "value": 59.18349313,
-      "valueText": "59.18349313",
+      "value": 59.1835072,
+      "valueText": "59.1835072",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3363,8 +3363,8 @@
     },
     {
       "period": "2001-05",
-      "value": 59.07747906,
-      "valueText": "59.07747906",
+      "value": 59.0774922,
+      "valueText": "59.0774922",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3375,8 +3375,8 @@
     },
     {
       "period": "2001-06",
-      "value": 58.99766465,
-      "valueText": "58.99766465",
+      "value": 58.99765126,
+      "valueText": "58.99765126",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3387,8 +3387,8 @@
     },
     {
       "period": "2001-07",
-      "value": 59.05944494,
-      "valueText": "59.05944494",
+      "value": 59.05943536,
+      "valueText": "59.05943536",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3399,8 +3399,8 @@
     },
     {
       "period": "2001-08",
-      "value": 59.13786461,
-      "valueText": "59.13786461",
+      "value": 59.1378567,
+      "valueText": "59.1378567",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3411,8 +3411,8 @@
     },
     {
       "period": "2001-09",
-      "value": 58.93731133,
-      "valueText": "58.93731133",
+      "value": 58.93732506,
+      "valueText": "58.93732506",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3423,8 +3423,8 @@
     },
     {
       "period": "2001-10",
-      "value": 58.99116503,
-      "valueText": "58.99116503",
+      "value": 58.99116597,
+      "valueText": "58.99116597",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3435,8 +3435,8 @@
     },
     {
       "period": "2001-11",
-      "value": 59.12846738,
-      "valueText": "59.12846738",
+      "value": 59.12866464,
+      "valueText": "59.12866464",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3447,8 +3447,8 @@
     },
     {
       "period": "2001-12",
-      "value": 58.96673062,
-      "valueText": "58.96673062",
+      "value": 58.96672753,
+      "valueText": "58.96672753",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3459,8 +3459,8 @@
     },
     {
       "period": "2002-01",
-      "value": 59.00137423,
-      "valueText": "59.00137423",
+      "value": 59.00137361,
+      "valueText": "59.00137361",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3471,8 +3471,8 @@
     },
     {
       "period": "2002-02",
-      "value": 59.20174705,
-      "valueText": "59.20174705",
+      "value": 59.20174568,
+      "valueText": "59.20174568",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3483,8 +3483,8 @@
     },
     {
       "period": "2002-03",
-      "value": 59.15357242,
-      "valueText": "59.15357242",
+      "value": 59.15357629,
+      "valueText": "59.15357629",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3495,8 +3495,8 @@
     },
     {
       "period": "2002-04",
-      "value": 59.01803091,
-      "valueText": "59.01803091",
+      "value": 59.01804111,
+      "valueText": "59.01804111",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3507,8 +3507,8 @@
     },
     {
       "period": "2002-05",
-      "value": 59.06469023,
-      "valueText": "59.06469023",
+      "value": 59.06470894,
+      "valueText": "59.06470894",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3519,8 +3519,8 @@
     },
     {
       "period": "2002-06",
-      "value": 59.18059093,
-      "valueText": "59.18059093",
+      "value": 59.18057773,
+      "valueText": "59.18057773",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3531,8 +3531,8 @@
     },
     {
       "period": "2002-07",
-      "value": 59.15513496,
-      "valueText": "59.15513496",
+      "value": 59.15511671,
+      "valueText": "59.15511671",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3543,8 +3543,8 @@
     },
     {
       "period": "2002-08",
-      "value": 59.45854291,
-      "valueText": "59.45854291",
+      "value": 59.45855437,
+      "valueText": "59.45855437",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3555,8 +3555,8 @@
     },
     {
       "period": "2002-09",
-      "value": 59.40304615,
-      "valueText": "59.40304615",
+      "value": 59.40303564,
+      "valueText": "59.40303564",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3567,8 +3567,8 @@
     },
     {
       "period": "2002-10",
-      "value": 59.39141718,
-      "valueText": "59.39141718",
+      "value": 59.39143444,
+      "valueText": "59.39143444",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3579,8 +3579,8 @@
     },
     {
       "period": "2002-11",
-      "value": 59.63743016,
-      "valueText": "59.63743016",
+      "value": 59.63718103,
+      "valueText": "59.63718103",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3591,8 +3591,8 @@
     },
     {
       "period": "2002-12",
-      "value": 59.84725299,
-      "valueText": "59.84725299",
+      "value": 59.8472473,
+      "valueText": "59.8472473",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3603,8 +3603,8 @@
     },
     {
       "period": "2003-01",
-      "value": 60.08258206,
-      "valueText": "60.08258206",
+      "value": 60.08259799,
+      "valueText": "60.08259799",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3615,8 +3615,8 @@
     },
     {
       "period": "2003-02",
-      "value": 60.16641524,
-      "valueText": "60.16641524",
+      "value": 60.16641982,
+      "valueText": "60.16641982",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3627,8 +3627,8 @@
     },
     {
       "period": "2003-03",
-      "value": 59.78016024,
-      "valueText": "59.78016024",
+      "value": 59.78016767,
+      "valueText": "59.78016767",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3639,8 +3639,8 @@
     },
     {
       "period": "2003-04",
-      "value": 59.71342167,
-      "valueText": "59.71342167",
+      "value": 59.71343688,
+      "valueText": "59.71343688",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3651,8 +3651,8 @@
     },
     {
       "period": "2003-05",
-      "value": 59.76991779,
-      "valueText": "59.76991779",
+      "value": 59.7699422,
+      "valueText": "59.7699422",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3663,8 +3663,8 @@
     },
     {
       "period": "2003-06",
-      "value": 59.56778345,
-      "valueText": "59.56778345",
+      "value": 59.56777419,
+      "valueText": "59.56777419",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3675,8 +3675,8 @@
     },
     {
       "period": "2003-07",
-      "value": 59.44733098,
-      "valueText": "59.44733098",
+      "value": 59.44732073,
+      "valueText": "59.44732073",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3687,8 +3687,8 @@
     },
     {
       "period": "2003-08",
-      "value": 59.7468859,
-      "valueText": "59.7468859",
+      "value": 59.74690378,
+      "valueText": "59.74690378",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3699,8 +3699,8 @@
     },
     {
       "period": "2003-09",
-      "value": 59.73398716,
-      "valueText": "59.73398716",
+      "value": 59.73396401,
+      "valueText": "59.73396401",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3711,8 +3711,8 @@
     },
     {
       "period": "2003-10",
-      "value": 59.81736368,
-      "valueText": "59.81736368",
+      "value": 59.81738624,
+      "valueText": "59.81738624",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3723,8 +3723,8 @@
     },
     {
       "period": "2003-11",
-      "value": 59.72604869,
-      "valueText": "59.72604869",
+      "value": 59.72578627,
+      "valueText": "59.72578627",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3735,8 +3735,8 @@
     },
     {
       "period": "2003-12",
-      "value": 59.85976628,
-      "valueText": "59.85976628",
+      "value": 59.85975361,
+      "valueText": "59.85975361",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3747,8 +3747,8 @@
     },
     {
       "period": "2004-01",
-      "value": 59.78004259,
-      "valueText": "59.78004259",
+      "value": 59.78006357,
+      "valueText": "59.78006357",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3759,8 +3759,8 @@
     },
     {
       "period": "2004-02",
-      "value": 59.72991774,
-      "valueText": "59.72991774",
+      "value": 59.72992493,
+      "valueText": "59.72992493",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3771,8 +3771,8 @@
     },
     {
       "period": "2004-03",
-      "value": 59.86024086,
-      "valueText": "59.86024086",
+      "value": 59.86024985,
+      "valueText": "59.86024985",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3783,8 +3783,8 @@
     },
     {
       "period": "2004-04",
-      "value": 59.87268108,
-      "valueText": "59.87268108",
+      "value": 59.87269833,
+      "valueText": "59.87269833",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3795,8 +3795,8 @@
     },
     {
       "period": "2004-05",
-      "value": 59.92192765,
-      "valueText": "59.92192765",
+      "value": 59.92194979,
+      "valueText": "59.92194979",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3807,8 +3807,8 @@
     },
     {
       "period": "2004-06",
-      "value": 59.90490514,
-      "valueText": "59.90490514",
+      "value": 59.90489836,
+      "valueText": "59.90489836",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3819,8 +3819,8 @@
     },
     {
       "period": "2004-07",
-      "value": 59.88865807,
-      "valueText": "59.88865807",
+      "value": 59.88865029,
+      "valueText": "59.88865029",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3831,8 +3831,8 @@
     },
     {
       "period": "2004-08",
-      "value": 59.80301232,
-      "valueText": "59.80301232",
+      "value": 59.80303096,
+      "valueText": "59.80303096",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3843,8 +3843,8 @@
     },
     {
       "period": "2004-09",
-      "value": 60.08668356,
-      "valueText": "60.08668356",
+      "value": 60.08666564,
+      "valueText": "60.08666564",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3855,8 +3855,8 @@
     },
     {
       "period": "2004-10",
-      "value": 60.35478192,
-      "valueText": "60.35478192",
+      "value": 60.3548064,
+      "valueText": "60.3548064",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3867,8 +3867,8 @@
     },
     {
       "period": "2004-11",
-      "value": 60.51977789,
-      "valueText": "60.51977789",
+      "value": 60.51991831,
+      "valueText": "60.51991831",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3879,8 +3879,8 @@
     },
     {
       "period": "2004-12",
-      "value": 60.50475181,
-      "valueText": "60.50475181",
+      "value": 60.5047398,
+      "valueText": "60.5047398",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3891,8 +3891,8 @@
     },
     {
       "period": "2005-01",
-      "value": 60.7366031,
-      "valueText": "60.7366031",
+      "value": 60.73663838,
+      "valueText": "60.73663838",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3903,8 +3903,8 @@
     },
     {
       "period": "2005-02",
-      "value": 60.8260333,
-      "valueText": "60.8260333",
+      "value": 60.82604602,
+      "valueText": "60.82604602",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3915,8 +3915,8 @@
     },
     {
       "period": "2005-03",
-      "value": 60.9866183,
-      "valueText": "60.9866183",
+      "value": 60.98663258,
+      "valueText": "60.98663258",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3927,8 +3927,8 @@
     },
     {
       "period": "2005-04",
-      "value": 61.16920137,
-      "valueText": "61.16920137",
+      "value": 61.16922331,
+      "valueText": "61.16922331",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3939,8 +3939,8 @@
     },
     {
       "period": "2005-05",
-      "value": 61.01006073,
-      "valueText": "61.01006073",
+      "value": 61.01007923,
+      "valueText": "61.01007923",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3951,8 +3951,8 @@
     },
     {
       "period": "2005-06",
-      "value": 61.240251,
-      "valueText": "61.240251",
+      "value": 61.24025005,
+      "valueText": "61.24025005",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3963,8 +3963,8 @@
     },
     {
       "period": "2005-07",
-      "value": 61.25300111,
-      "valueText": "61.25300111",
+      "value": 61.25300253,
+      "valueText": "61.25300253",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3975,8 +3975,8 @@
     },
     {
       "period": "2005-08",
-      "value": 61.44743803,
-      "valueText": "61.44743803",
+      "value": 61.44745756,
+      "valueText": "61.44745756",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3987,8 +3987,8 @@
     },
     {
       "period": "2005-09",
-      "value": 61.2687169,
-      "valueText": "61.2687169",
+      "value": 61.26870882,
+      "valueText": "61.26870882",
       "status": "",
       "comment": "",
       "attributes": {
@@ -3999,8 +3999,8 @@
     },
     {
       "period": "2005-10",
-      "value": 61.21799549,
-      "valueText": "61.21799549",
+      "value": 61.21802273,
+      "valueText": "61.21802273",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4011,8 +4011,8 @@
     },
     {
       "period": "2005-11",
-      "value": 61.19759651,
-      "valueText": "61.19759651",
+      "value": 61.19726644,
+      "valueText": "61.19726644",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4023,8 +4023,8 @@
     },
     {
       "period": "2005-12",
-      "value": 61.21040571,
-      "valueText": "61.21040571",
+      "value": 61.21040188,
+      "valueText": "61.21040188",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4035,8 +4035,8 @@
     },
     {
       "period": "2006-01",
-      "value": 61.11184497,
-      "valueText": "61.11184497",
+      "value": 61.11188538,
+      "valueText": "61.11188538",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4047,8 +4047,8 @@
     },
     {
       "period": "2006-02",
-      "value": 61.22365611,
-      "valueText": "61.22365611",
+      "value": 61.22367679,
+      "valueText": "61.22367679",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4059,8 +4059,8 @@
     },
     {
       "period": "2006-03",
-      "value": 61.37458248,
-      "valueText": "61.37458248",
+      "value": 61.37459981,
+      "valueText": "61.37459981",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4071,8 +4071,8 @@
     },
     {
       "period": "2006-04",
-      "value": 61.35905216,
-      "valueText": "61.35905216",
+      "value": 61.3590768,
+      "valueText": "61.3590768",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4083,8 +4083,8 @@
     },
     {
       "period": "2006-05",
-      "value": 61.46759906,
-      "valueText": "61.46759906",
+      "value": 61.46761815,
+      "valueText": "61.46761815",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4095,8 +4095,8 @@
     },
     {
       "period": "2006-06",
-      "value": 61.65245319,
-      "valueText": "61.65245319",
+      "value": 61.65245641,
+      "valueText": "61.65245641",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4107,8 +4107,8 @@
     },
     {
       "period": "2006-07",
-      "value": 61.86851373,
-      "valueText": "61.86851373",
+      "value": 61.86852118,
+      "valueText": "61.86852118",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4119,8 +4119,8 @@
     },
     {
       "period": "2006-08",
-      "value": 61.88068338,
-      "valueText": "61.88068338",
+      "value": 61.88070416,
+      "valueText": "61.88070416",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4131,8 +4131,8 @@
     },
     {
       "period": "2006-09",
-      "value": 62.04788636,
-      "valueText": "62.04788636",
+      "value": 62.04788489,
+      "valueText": "62.04788489",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4143,8 +4143,8 @@
     },
     {
       "period": "2006-10",
-      "value": 61.78403613,
-      "valueText": "61.78403613",
+      "value": 61.78406507,
+      "valueText": "61.78406507",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4155,8 +4155,8 @@
     },
     {
       "period": "2006-11",
-      "value": 61.89267138,
-      "valueText": "61.89267138",
+      "value": 61.89275228,
+      "valueText": "61.89275228",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4167,8 +4167,8 @@
     },
     {
       "period": "2006-12",
-      "value": 62.11469703,
-      "valueText": "62.11469703",
+      "value": 62.11470676,
+      "valueText": "62.11470676",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4179,8 +4179,8 @@
     },
     {
       "period": "2007-01",
-      "value": 61.97409261,
-      "valueText": "61.97409261",
+      "value": 61.97414731,
+      "valueText": "61.97414731",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4191,8 +4191,8 @@
     },
     {
       "period": "2007-02",
-      "value": 62.01834444,
-      "valueText": "62.01834444",
+      "value": 62.0183736,
+      "valueText": "62.0183736",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4203,8 +4203,8 @@
     },
     {
       "period": "2007-03",
-      "value": 62.06593304,
-      "valueText": "62.06593304",
+      "value": 62.06595113,
+      "valueText": "62.06595113",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4215,8 +4215,8 @@
     },
     {
       "period": "2007-04",
-      "value": 62.14942542,
-      "valueText": "62.14942542",
+      "value": 62.14944185,
+      "valueText": "62.14944185",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4227,8 +4227,8 @@
     },
     {
       "period": "2007-05",
-      "value": 62.26992312,
-      "valueText": "62.26992312",
+      "value": 62.26993861,
+      "valueText": "62.26993861",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4239,8 +4239,8 @@
     },
     {
       "period": "2007-06",
-      "value": 62.31349804,
-      "valueText": "62.31349804",
+      "value": 62.3134963,
+      "valueText": "62.3134963",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4251,8 +4251,8 @@
     },
     {
       "period": "2007-07",
-      "value": 62.34883748,
-      "valueText": "62.34883748",
+      "value": 62.34884508,
+      "valueText": "62.34884508",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4263,8 +4263,8 @@
     },
     {
       "period": "2007-08",
-      "value": 62.47427194,
-      "valueText": "62.47427194",
+      "value": 62.47429026,
+      "valueText": "62.47429026",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4275,8 +4275,8 @@
     },
     {
       "period": "2007-09",
-      "value": 62.5484196,
-      "valueText": "62.5484196",
+      "value": 62.54842162,
+      "valueText": "62.54842162",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4287,8 +4287,8 @@
     },
     {
       "period": "2007-10",
-      "value": 62.38974333,
-      "valueText": "62.38974333",
+      "value": 62.38977624,
+      "valueText": "62.38977624",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4299,8 +4299,8 @@
     },
     {
       "period": "2007-11",
-      "value": 62.62745321,
-      "valueText": "62.62745321",
+      "value": 62.62751324,
+      "valueText": "62.62751324",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4311,8 +4311,8 @@
     },
     {
       "period": "2007-12",
-      "value": 62.64833469,
-      "valueText": "62.64833469",
+      "value": 62.64836483,
+      "valueText": "62.64836483",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4323,8 +4323,8 @@
     },
     {
       "period": "2008-01",
-      "value": 62.66480019,
-      "valueText": "62.66480019",
+      "value": 62.66485201,
+      "valueText": "62.66485201",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4335,8 +4335,8 @@
     },
     {
       "period": "2008-02",
-      "value": 62.75906222,
-      "valueText": "62.75906222",
+      "value": 62.7590995,
+      "valueText": "62.7590995",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4347,8 +4347,8 @@
     },
     {
       "period": "2008-03",
-      "value": 62.73752479,
-      "valueText": "62.73752479",
+      "value": 62.73754128,
+      "valueText": "62.73754128",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4359,8 +4359,8 @@
     },
     {
       "period": "2008-04",
-      "value": 62.85648246,
-      "valueText": "62.85648246",
+      "value": 62.85648547,
+      "valueText": "62.85648547",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4371,8 +4371,8 @@
     },
     {
       "period": "2008-05",
-      "value": 62.5816751,
-      "valueText": "62.5816751",
+      "value": 62.5816827,
+      "valueText": "62.5816827",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4383,8 +4383,8 @@
     },
     {
       "period": "2008-06",
-      "value": 62.78620615,
-      "valueText": "62.78620615",
+      "value": 62.78619212,
+      "valueText": "62.78619212",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4395,8 +4395,8 @@
     },
     {
       "period": "2008-07",
-      "value": 62.76865702,
-      "valueText": "62.76865702",
+      "value": 62.76865582,
+      "valueText": "62.76865582",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4407,8 +4407,8 @@
     },
     {
       "period": "2008-08",
-      "value": 62.89277706,
-      "valueText": "62.89277706",
+      "value": 62.89279306,
+      "valueText": "62.89279306",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4419,8 +4419,8 @@
     },
     {
       "period": "2008-09",
-      "value": 62.67977491,
-      "valueText": "62.67977491",
+      "value": 62.67979394,
+      "valueText": "62.67979394",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4431,8 +4431,8 @@
     },
     {
       "period": "2008-10",
-      "value": 62.62158368,
-      "valueText": "62.62158368",
+      "value": 62.62162589,
+      "valueText": "62.62162589",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4443,8 +4443,8 @@
     },
     {
       "period": "2008-11",
-      "value": 62.46875753,
-      "valueText": "62.46875753",
+      "value": 62.46881329,
+      "valueText": "62.46881329",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4455,8 +4455,8 @@
     },
     {
       "period": "2008-12",
-      "value": 62.40254007,
-      "valueText": "62.40254007",
+      "value": 62.40259125,
+      "valueText": "62.40259125",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4467,8 +4467,8 @@
     },
     {
       "period": "2009-01",
-      "value": 62.28122718,
-      "valueText": "62.28122718",
+      "value": 62.28131291,
+      "valueText": "62.28131291",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4479,8 +4479,8 @@
     },
     {
       "period": "2009-02",
-      "value": 62.2309377,
-      "valueText": "62.2309377",
+      "value": 62.23098805,
+      "valueText": "62.23098805",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4491,8 +4491,8 @@
     },
     {
       "period": "2009-03",
-      "value": 61.90304295,
-      "valueText": "61.90304295",
+      "value": 61.90304802,
+      "valueText": "61.90304802",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4503,8 +4503,8 @@
     },
     {
       "period": "2009-04",
-      "value": 61.9488395,
-      "valueText": "61.9488395",
+      "value": 61.94881391,
+      "valueText": "61.94881391",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4515,8 +4515,8 @@
     },
     {
       "period": "2009-05",
-      "value": 61.73408592,
-      "valueText": "61.73408592",
+      "value": 61.73407451,
+      "valueText": "61.73407451",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4527,8 +4527,8 @@
     },
     {
       "period": "2009-06",
-      "value": 61.54413402,
-      "valueText": "61.54413402",
+      "value": 61.54409759,
+      "valueText": "61.54409759",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4539,8 +4539,8 @@
     },
     {
       "period": "2009-07",
-      "value": 61.69583982,
-      "valueText": "61.69583982",
+      "value": 61.69583188,
+      "valueText": "61.69583188",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4551,8 +4551,8 @@
     },
     {
       "period": "2009-08",
-      "value": 61.53976384,
-      "valueText": "61.53976384",
+      "value": 61.53980177,
+      "valueText": "61.53980177",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4563,8 +4563,8 @@
     },
     {
       "period": "2009-09",
-      "value": 61.55895873,
-      "valueText": "61.55895873",
+      "value": 61.55900733,
+      "valueText": "61.55900733",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4575,8 +4575,8 @@
     },
     {
       "period": "2009-10",
-      "value": 61.54091945,
-      "valueText": "61.54091945",
+      "value": 61.54098527,
+      "valueText": "61.54098527",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4587,8 +4587,8 @@
     },
     {
       "period": "2009-11",
-      "value": 61.6337279,
-      "valueText": "61.6337279",
+      "value": 61.63381873,
+      "valueText": "61.63381873",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4599,8 +4599,8 @@
     },
     {
       "period": "2009-12",
-      "value": 61.76439792,
-      "valueText": "61.76439792",
+      "value": 61.76447571,
+      "valueText": "61.76447571",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4611,8 +4611,8 @@
     },
     {
       "period": "2010-01",
-      "value": 61.94456761,
-      "valueText": "61.94456761",
+      "value": 61.94468625,
+      "valueText": "61.94468625",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4623,8 +4623,8 @@
     },
     {
       "period": "2010-02",
-      "value": 61.75028455,
-      "valueText": "61.75028455",
+      "value": 61.75035266,
+      "valueText": "61.75035266",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4635,8 +4635,8 @@
     },
     {
       "period": "2010-03",
-      "value": 61.67666726,
-      "valueText": "61.67666726",
+      "value": 61.67664491,
+      "valueText": "61.67664491",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4647,8 +4647,8 @@
     },
     {
       "period": "2010-04",
-      "value": 61.6746167,
-      "valueText": "61.6746167",
+      "value": 61.67454624,
+      "valueText": "61.67454624",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4659,8 +4659,8 @@
     },
     {
       "period": "2010-05",
-      "value": 61.61420136,
-      "valueText": "61.61420136",
+      "value": 61.61413097,
+      "valueText": "61.61413097",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4671,8 +4671,8 @@
     },
     {
       "period": "2010-06",
-      "value": 61.84962827,
-      "valueText": "61.84962827",
+      "value": 61.84951302,
+      "valueText": "61.84951302",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4683,8 +4683,8 @@
     },
     {
       "period": "2010-07",
-      "value": 61.92266915,
-      "valueText": "61.92266915",
+      "value": 61.9225677,
+      "valueText": "61.9225677",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4695,8 +4695,8 @@
     },
     {
       "period": "2010-08",
-      "value": 62.07996625,
-      "valueText": "62.07996625",
+      "value": 62.08025858,
+      "valueText": "62.08025858",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4707,8 +4707,8 @@
     },
     {
       "period": "2010-09",
-      "value": 62.16067124,
-      "valueText": "62.16067124",
+      "value": 62.16067975,
+      "valueText": "62.16067975",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4719,8 +4719,8 @@
     },
     {
       "period": "2010-10",
-      "value": 62.18367821,
-      "valueText": "62.18367821",
+      "value": 62.18372342,
+      "valueText": "62.18372342",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4731,8 +4731,8 @@
     },
     {
       "period": "2010-11",
-      "value": 62.43769302,
-      "valueText": "62.43769302",
+      "value": 62.43783042,
+      "valueText": "62.43783042",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4743,8 +4743,8 @@
     },
     {
       "period": "2010-12",
-      "value": 62.39969318,
-      "valueText": "62.39969318",
+      "value": 62.39979439,
+      "valueText": "62.39979439",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4755,8 +4755,8 @@
     },
     {
       "period": "2011-01",
-      "value": 62.48745327,
-      "valueText": "62.48745327",
+      "value": 62.48762643,
+      "valueText": "62.48762643",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4767,8 +4767,8 @@
     },
     {
       "period": "2011-02",
-      "value": 62.24908703,
-      "valueText": "62.24908703",
+      "value": 62.24918702,
+      "valueText": "62.24918702",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4779,8 +4779,8 @@
     },
     {
       "period": "2011-03",
-      "value": 62.37143337,
-      "valueText": "62.37143337",
+      "value": 62.37139583,
+      "valueText": "62.37139583",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4791,8 +4791,8 @@
     },
     {
       "period": "2011-04",
-      "value": 62.11408583,
-      "valueText": "62.11408583",
+      "value": 62.11391482,
+      "valueText": "62.11391482",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4803,8 +4803,8 @@
     },
     {
       "period": "2011-05",
-      "value": 61.98593536,
-      "valueText": "61.98593536",
+      "value": 61.98581724,
+      "valueText": "61.98581724",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4815,8 +4815,8 @@
     },
     {
       "period": "2011-06",
-      "value": 62.09382141,
-      "valueText": "62.09382141",
+      "value": 62.09352374,
+      "valueText": "62.09352374",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4827,8 +4827,8 @@
     },
     {
       "period": "2011-07",
-      "value": 62.04019855,
-      "valueText": "62.04019855",
+      "value": 62.03999148,
+      "valueText": "62.03999148",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4839,8 +4839,8 @@
     },
     {
       "period": "2011-08",
-      "value": 62.00113396,
-      "valueText": "62.00113396",
+      "value": 62.00178981,
+      "valueText": "62.00178981",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4851,8 +4851,8 @@
     },
     {
       "period": "2011-09",
-      "value": 62.08709046,
-      "valueText": "62.08709046",
+      "value": 62.08706711,
+      "valueText": "62.08706711",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4863,8 +4863,8 @@
     },
     {
       "period": "2011-10",
-      "value": 62.01154099,
-      "valueText": "62.01154099",
+      "value": 62.01153716,
+      "valueText": "62.01153716",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4875,8 +4875,8 @@
     },
     {
       "period": "2011-11",
-      "value": 61.93589466,
-      "valueText": "61.93589466",
+      "value": 61.9360492,
+      "valueText": "61.9360492",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4887,8 +4887,8 @@
     },
     {
       "period": "2011-12",
-      "value": 61.72815877,
-      "valueText": "61.72815877",
+      "value": 61.72841588,
+      "valueText": "61.72841588",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4899,8 +4899,8 @@
     },
     {
       "period": "2012-01",
-      "value": 62.0409531,
-      "valueText": "62.0409531",
+      "value": 62.04114021,
+      "valueText": "62.04114021",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4911,8 +4911,8 @@
     },
     {
       "period": "2012-02",
-      "value": 61.72963932,
-      "valueText": "61.72963932",
+      "value": 61.72974744,
+      "valueText": "61.72974744",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4923,8 +4923,8 @@
     },
     {
       "period": "2012-03",
-      "value": 61.95764223,
-      "valueText": "61.95764223",
+      "value": 61.95759715,
+      "valueText": "61.95759715",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4935,8 +4935,8 @@
     },
     {
       "period": "2012-04",
-      "value": 61.80724305,
-      "valueText": "61.80724305",
+      "value": 61.80697665,
+      "valueText": "61.80697665",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4947,8 +4947,8 @@
     },
     {
       "period": "2012-05",
-      "value": 61.9502491,
-      "valueText": "61.9502491",
+      "value": 61.95007266,
+      "valueText": "61.95007266",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4959,8 +4959,8 @@
     },
     {
       "period": "2012-06",
-      "value": 61.72443775,
-      "valueText": "61.72443775",
+      "value": 61.72384444,
+      "valueText": "61.72384444",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4971,8 +4971,8 @@
     },
     {
       "period": "2012-07",
-      "value": 61.68680624,
-      "valueText": "61.68680624",
+      "value": 61.68646633,
+      "valueText": "61.68646633",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4983,8 +4983,8 @@
     },
     {
       "period": "2012-08",
-      "value": 61.64091355,
-      "valueText": "61.64091355",
+      "value": 61.64209413,
+      "valueText": "61.64209413",
       "status": "",
       "comment": "",
       "attributes": {
@@ -4995,8 +4995,8 @@
     },
     {
       "period": "2012-09",
-      "value": 61.73114276,
-      "valueText": "61.73114276",
+      "value": 61.73107812,
+      "valueText": "61.73107812",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5007,8 +5007,8 @@
     },
     {
       "period": "2012-10",
-      "value": 61.65189192,
-      "valueText": "61.65189192",
+      "value": 61.65185266,
+      "valueText": "61.65185266",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5019,8 +5019,8 @@
     },
     {
       "period": "2012-11",
-      "value": 61.53455466,
-      "valueText": "61.53455466",
+      "value": 61.53468597,
+      "valueText": "61.53468597",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5031,8 +5031,8 @@
     },
     {
       "period": "2012-12",
-      "value": 61.51420002,
-      "valueText": "61.51420002",
+      "value": 61.5145966,
+      "valueText": "61.5145966",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5043,8 +5043,8 @@
     },
     {
       "period": "2013-01",
-      "value": 61.80809022,
-      "valueText": "61.80809022",
+      "value": 61.80828957,
+      "valueText": "61.80828957",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5055,8 +5055,8 @@
     },
     {
       "period": "2013-02",
-      "value": 61.6977324,
-      "valueText": "61.6977324",
+      "value": 61.69785867,
+      "valueText": "61.69785867",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5067,8 +5067,8 @@
     },
     {
       "period": "2013-03",
-      "value": 61.41643256,
-      "valueText": "61.41643256",
+      "value": 61.41639567,
+      "valueText": "61.41639567",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5079,8 +5079,8 @@
     },
     {
       "period": "2013-04",
-      "value": 61.50846081,
-      "valueText": "61.50846081",
+      "value": 61.5081055,
+      "valueText": "61.5081055",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5091,8 +5091,8 @@
     },
     {
       "period": "2013-05",
-      "value": 61.37773704,
-      "valueText": "61.37773704",
+      "value": 61.37751156,
+      "valueText": "61.37751156",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5103,8 +5103,8 @@
     },
     {
       "period": "2013-06",
-      "value": 61.36508785,
-      "valueText": "61.36508785",
+      "value": 61.36420673,
+      "valueText": "61.36420673",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5115,8 +5115,8 @@
     },
     {
       "period": "2013-07",
-      "value": 61.21232385,
-      "valueText": "61.21232385",
+      "value": 61.21185512,
+      "valueText": "61.21185512",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5127,8 +5127,8 @@
     },
     {
       "period": "2013-08",
-      "value": 61.11006044,
-      "valueText": "61.11006044",
+      "value": 61.11167074,
+      "valueText": "61.11167074",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5139,8 +5139,8 @@
     },
     {
       "period": "2013-09",
-      "value": 61.13627163,
-      "valueText": "61.13627163",
+      "value": 61.13618218,
+      "valueText": "61.13618218",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5151,8 +5151,8 @@
     },
     {
       "period": "2013-10",
-      "value": 61.0555645,
-      "valueText": "61.0555645",
+      "value": 61.05544732,
+      "valueText": "61.05544732",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5163,8 +5163,8 @@
     },
     {
       "period": "2013-11",
-      "value": 60.87976372,
-      "valueText": "60.87976372",
+      "value": 60.87981911,
+      "valueText": "60.87981911",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5175,8 +5175,8 @@
     },
     {
       "period": "2013-12",
-      "value": 60.65992802,
-      "valueText": "60.65992802",
+      "value": 60.66064312,
+      "valueText": "60.66064312",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5187,8 +5187,8 @@
     },
     {
       "period": "2014-01",
-      "value": 60.7386256,
-      "valueText": "60.7386256",
+      "value": 60.73886773,
+      "valueText": "60.73886773",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5199,8 +5199,8 @@
     },
     {
       "period": "2014-02",
-      "value": 60.77134574,
-      "valueText": "60.77134574",
+      "value": 60.77114007,
+      "valueText": "60.77114007",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5211,8 +5211,8 @@
     },
     {
       "period": "2014-03",
-      "value": 60.95196653,
-      "valueText": "60.95196653",
+      "value": 60.95189509,
+      "valueText": "60.95189509",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5223,8 +5223,8 @@
     },
     {
       "period": "2014-04",
-      "value": 60.92205107,
-      "valueText": "60.92205107",
+      "value": 60.92168709,
+      "valueText": "60.92168709",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5235,8 +5235,8 @@
     },
     {
       "period": "2014-05",
-      "value": 60.73147385,
-      "valueText": "60.73147385",
+      "value": 60.73116725,
+      "valueText": "60.73116725",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5247,8 +5247,8 @@
     },
     {
       "period": "2014-06",
-      "value": 60.75627356,
-      "valueText": "60.75627356",
+      "value": 60.75499241,
+      "valueText": "60.75499241",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5259,8 +5259,8 @@
     },
     {
       "period": "2014-07",
-      "value": 60.76978618,
-      "valueText": "60.76978618",
+      "value": 60.76946822,
+      "valueText": "60.76946822",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5271,8 +5271,8 @@
     },
     {
       "period": "2014-08",
-      "value": 60.69898828,
-      "valueText": "60.69898828",
+      "value": 60.69926653,
+      "valueText": "60.69926653",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5283,8 +5283,8 @@
     },
     {
       "period": "2014-09",
-      "value": 60.62985411,
-      "valueText": "60.62985411",
+      "value": 60.62907346,
+      "valueText": "60.62907346",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5295,8 +5295,8 @@
     },
     {
       "period": "2014-10",
-      "value": 60.53501312,
-      "valueText": "60.53501312",
+      "value": 60.53485918,
+      "valueText": "60.53485918",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5307,8 +5307,8 @@
     },
     {
       "period": "2014-11",
-      "value": 60.46916145,
-      "valueText": "60.46916145",
+      "value": 60.46869863,
+      "valueText": "60.46869863",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5319,8 +5319,8 @@
     },
     {
       "period": "2014-12",
-      "value": 60.69828768,
-      "valueText": "60.69828768",
+      "value": 60.69926538,
+      "valueText": "60.69926538",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5331,8 +5331,8 @@
     },
     {
       "period": "2015-01",
-      "value": 60.65443974,
-      "valueText": "60.65443974",
+      "value": 60.65486835,
+      "valueText": "60.65486835",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5343,8 +5343,8 @@
     },
     {
       "period": "2015-02",
-      "value": 60.9022269,
-      "valueText": "60.9022269",
+      "value": 60.9021728,
+      "valueText": "60.9021728",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5355,8 +5355,8 @@
     },
     {
       "period": "2015-03",
-      "value": 60.91167313,
-      "valueText": "60.91167313",
+      "value": 60.91159733,
+      "valueText": "60.91159733",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5367,8 +5367,8 @@
     },
     {
       "period": "2015-04",
-      "value": 60.84296191,
-      "valueText": "60.84296191",
+      "value": 60.8426609,
+      "valueText": "60.8426609",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5379,8 +5379,8 @@
     },
     {
       "period": "2015-05",
-      "value": 60.99825486,
-      "valueText": "60.99825486",
+      "value": 60.99794794,
+      "valueText": "60.99794794",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5391,8 +5391,8 @@
     },
     {
       "period": "2015-06",
-      "value": 60.90528417,
-      "valueText": "60.90528417",
+      "value": 60.90320667,
+      "valueText": "60.90320667",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5403,8 +5403,8 @@
     },
     {
       "period": "2015-07",
-      "value": 61.00400302,
-      "valueText": "61.00400302",
+      "value": 61.00355209,
+      "valueText": "61.00355209",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5415,8 +5415,8 @@
     },
     {
       "period": "2015-08",
-      "value": 60.95869705,
-      "valueText": "60.95869705",
+      "value": 60.95795854,
+      "valueText": "60.95795854",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5427,8 +5427,8 @@
     },
     {
       "period": "2015-09",
-      "value": 60.9758164,
-      "valueText": "60.9758164",
+      "value": 60.97495035,
+      "valueText": "60.97495035",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5439,8 +5439,8 @@
     },
     {
       "period": "2015-10",
-      "value": 61.30346894,
-      "valueText": "61.30346894",
+      "value": 61.30339284,
+      "valueText": "61.30339284",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5451,8 +5451,8 @@
     },
     {
       "period": "2015-11",
-      "value": 61.40586665,
-      "valueText": "61.40586665",
+      "value": 61.40547566,
+      "valueText": "61.40547566",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5463,8 +5463,8 @@
     },
     {
       "period": "2015-12",
-      "value": 61.41031106,
-      "valueText": "61.41031106",
+      "value": 61.41164154,
+      "valueText": "61.41164154",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5475,8 +5475,8 @@
     },
     {
       "period": "2016-01",
-      "value": 61.33125817,
-      "valueText": "61.33125817",
+      "value": 61.33194058,
+      "valueText": "61.33194058",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5487,8 +5487,8 @@
     },
     {
       "period": "2016-02",
-      "value": 61.29890768,
-      "valueText": "61.29890768",
+      "value": 61.29888756,
+      "valueText": "61.29888756",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5499,8 +5499,8 @@
     },
     {
       "period": "2016-03",
-      "value": 61.2750417,
-      "valueText": "61.2750417",
+      "value": 61.27493108,
+      "valueText": "61.27493108",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5511,8 +5511,8 @@
     },
     {
       "period": "2016-04",
-      "value": 61.23870126,
-      "valueText": "61.23870126",
+      "value": 61.23843049,
+      "valueText": "61.23843049",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5523,8 +5523,8 @@
     },
     {
       "period": "2016-05",
-      "value": 61.13785741,
-      "valueText": "61.13785741",
+      "value": 61.13743967,
+      "valueText": "61.13743967",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5535,8 +5535,8 @@
     },
     {
       "period": "2016-06",
-      "value": 61.17626805,
-      "valueText": "61.17626805",
+      "value": 61.17323746,
+      "valueText": "61.17323746",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5547,8 +5547,8 @@
     },
     {
       "period": "2016-07",
-      "value": 61.25460901,
-      "valueText": "61.25460901",
+      "value": 61.25397689,
+      "valueText": "61.25397689",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5559,8 +5559,8 @@
     },
     {
       "period": "2016-08",
-      "value": 60.96047636,
-      "valueText": "60.96047636",
+      "value": 60.95989512,
+      "valueText": "60.95989512",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5571,8 +5571,8 @@
     },
     {
       "period": "2016-09",
-      "value": 60.79789716,
-      "valueText": "60.79789716",
+      "value": 60.79695284,
+      "valueText": "60.79695284",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5583,8 +5583,8 @@
     },
     {
       "period": "2016-10",
-      "value": 60.81658742,
-      "valueText": "60.81658742",
+      "value": 60.81674137,
+      "valueText": "60.81674137",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5595,8 +5595,8 @@
     },
     {
       "period": "2016-11",
-      "value": 60.87596287,
-      "valueText": "60.87596287",
+      "value": 60.87589436,
+      "valueText": "60.87589436",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5607,8 +5607,8 @@
     },
     {
       "period": "2016-12",
-      "value": 60.95517883,
-      "valueText": "60.95517883",
+      "value": 60.95683701,
+      "valueText": "60.95683701",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5619,8 +5619,8 @@
     },
     {
       "period": "2017-01",
-      "value": 60.95127842,
-      "valueText": "60.95127842",
+      "value": 60.9521631,
+      "valueText": "60.9521631",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5631,8 +5631,8 @@
     },
     {
       "period": "2017-02",
-      "value": 60.71692545,
-      "valueText": "60.71692545",
+      "value": 60.71692231,
+      "valueText": "60.71692231",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5643,8 +5643,8 @@
     },
     {
       "period": "2017-03",
-      "value": 60.90940177,
-      "valueText": "60.90940177",
+      "value": 60.90984495,
+      "valueText": "60.90984495",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5655,8 +5655,8 @@
     },
     {
       "period": "2017-04",
-      "value": 61.12840912,
-      "valueText": "61.12840912",
+      "value": 61.12790505,
+      "valueText": "61.12790505",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5667,8 +5667,8 @@
     },
     {
       "period": "2017-05",
-      "value": 61.2197758,
-      "valueText": "61.2197758",
+      "value": 61.21890628,
+      "valueText": "61.21890628",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5679,8 +5679,8 @@
     },
     {
       "period": "2017-06",
-      "value": 61.31176664,
-      "valueText": "61.31176664",
+      "value": 61.30754846,
+      "valueText": "61.30754846",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5691,8 +5691,8 @@
     },
     {
       "period": "2017-07",
-      "value": 61.40670853,
-      "valueText": "61.40670853",
+      "value": 61.40611379,
+      "valueText": "61.40611379",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5703,8 +5703,8 @@
     },
     {
       "period": "2017-08",
-      "value": 61.568439,
-      "valueText": "61.568439",
+      "value": 61.56743954,
+      "valueText": "61.56743954",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5715,8 +5715,8 @@
     },
     {
       "period": "2017-09",
-      "value": 61.68213584,
-      "valueText": "61.68213584",
+      "value": 61.68119071,
+      "valueText": "61.68119071",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5727,8 +5727,8 @@
     },
     {
       "period": "2017-10",
-      "value": 61.63819431,
-      "valueText": "61.63819431",
+      "value": 61.63865478,
+      "valueText": "61.63865478",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5739,8 +5739,8 @@
     },
     {
       "period": "2017-11",
-      "value": 61.79224751,
-      "valueText": "61.79224751",
+      "value": 61.79276599,
+      "valueText": "61.79276599",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5751,8 +5751,8 @@
     },
     {
       "period": "2017-12",
-      "value": 61.87880277,
-      "valueText": "61.87880277",
+      "value": 61.88107909,
+      "valueText": "61.88107909",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5763,8 +5763,8 @@
     },
     {
       "period": "2018-01",
-      "value": 61.96397404,
-      "valueText": "61.96397404",
+      "value": 61.96526857,
+      "valueText": "61.96526857",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5775,8 +5775,8 @@
     },
     {
       "period": "2018-02",
-      "value": 61.77442511,
-      "valueText": "61.77442511",
+      "value": 61.77451859,
+      "valueText": "61.77451859",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5787,8 +5787,8 @@
     },
     {
       "period": "2018-03",
-      "value": 61.76434438,
-      "valueText": "61.76434438",
+      "value": 61.7651289,
+      "valueText": "61.7651289",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5799,8 +5799,8 @@
     },
     {
       "period": "2018-04",
-      "value": 61.7829461,
-      "valueText": "61.7829461",
+      "value": 61.78292001,
+      "valueText": "61.78292001",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5811,8 +5811,8 @@
     },
     {
       "period": "2018-05",
-      "value": 61.67135803,
-      "valueText": "61.67135803",
+      "value": 61.66967769,
+      "valueText": "61.66967769",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5823,8 +5823,8 @@
     },
     {
       "period": "2018-06",
-      "value": 61.94412133,
-      "valueText": "61.94412133",
+      "value": 61.93892604,
+      "valueText": "61.93892604",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5835,8 +5835,8 @@
     },
     {
       "period": "2018-07",
-      "value": 61.85494634,
-      "valueText": "61.85494634",
+      "value": 61.85410938,
+      "valueText": "61.85410938",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5847,8 +5847,8 @@
     },
     {
       "period": "2018-08",
-      "value": 62.07361177,
-      "valueText": "62.07361177",
+      "value": 62.07071092,
+      "valueText": "62.07071092",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5859,8 +5859,8 @@
     },
     {
       "period": "2018-09",
-      "value": 62.06041835,
-      "valueText": "62.06041835",
+      "value": 62.05909587,
+      "valueText": "62.05909587",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5871,8 +5871,8 @@
     },
     {
       "period": "2018-10",
-      "value": 62.10292359,
-      "valueText": "62.10292359",
+      "value": 62.1031268,
+      "valueText": "62.1031268",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5883,8 +5883,8 @@
     },
     {
       "period": "2018-11",
-      "value": 62.12922632,
-      "valueText": "62.12922632",
+      "value": 62.13338039,
+      "valueText": "62.13338039",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5895,8 +5895,8 @@
     },
     {
       "period": "2018-12",
-      "value": 62.18562053,
-      "valueText": "62.18562053",
+      "value": 62.1881899,
+      "valueText": "62.1881899",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5907,8 +5907,8 @@
     },
     {
       "period": "2019-01",
-      "value": 62.29598003,
-      "valueText": "62.29598003",
+      "value": 62.29730726,
+      "valueText": "62.29730726",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5919,8 +5919,8 @@
     },
     {
       "period": "2019-02",
-      "value": 62.23896042,
-      "valueText": "62.23896042",
+      "value": 62.23920769,
+      "valueText": "62.23920769",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5931,8 +5931,8 @@
     },
     {
       "period": "2019-03",
-      "value": 62.24603203,
-      "valueText": "62.24603203",
+      "value": 62.24732536,
+      "valueText": "62.24732536",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5943,8 +5943,8 @@
     },
     {
       "period": "2019-04",
-      "value": 62.36604593,
-      "valueText": "62.36604593",
+      "value": 62.36651017,
+      "valueText": "62.36651017",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5955,8 +5955,8 @@
     },
     {
       "period": "2019-05",
-      "value": 62.33514732,
-      "valueText": "62.33514732",
+      "value": 62.33259305,
+      "valueText": "62.33259305",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5967,8 +5967,8 @@
     },
     {
       "period": "2019-06",
-      "value": 62.33561033,
-      "valueText": "62.33561033",
+      "value": 62.32919122,
+      "valueText": "62.32919122",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5979,8 +5979,8 @@
     },
     {
       "period": "2019-07",
-      "value": 62.40129693,
-      "valueText": "62.40129693",
+      "value": 62.39975137,
+      "valueText": "62.39975137",
       "status": "",
       "comment": "",
       "attributes": {
@@ -5991,8 +5991,8 @@
     },
     {
       "period": "2019-08",
-      "value": 62.53298708,
-      "valueText": "62.53298708",
+      "value": 62.52771242,
+      "valueText": "62.52771242",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6003,8 +6003,8 @@
     },
     {
       "period": "2019-09",
-      "value": 62.5393561,
-      "valueText": "62.5393561",
+      "value": 62.5372152,
+      "valueText": "62.5372152",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6015,8 +6015,8 @@
     },
     {
       "period": "2019-10",
-      "value": 62.22328953,
-      "valueText": "62.22328953",
+      "value": 62.22290681,
+      "valueText": "62.22290681",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6027,8 +6027,8 @@
     },
     {
       "period": "2019-11",
-      "value": 62.24664575,
-      "valueText": "62.24664575",
+      "value": 62.25600695,
+      "valueText": "62.25600695",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6039,8 +6039,8 @@
     },
     {
       "period": "2019-12",
-      "value": 62.41218869,
-      "valueText": "62.41218869",
+      "value": 62.41503939,
+      "valueText": "62.41503939",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6051,8 +6051,8 @@
     },
     {
       "period": "2020-01",
-      "value": 62.34839753,
-      "valueText": "62.34839753",
+      "value": 62.34990484,
+      "valueText": "62.34990484",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6063,8 +6063,8 @@
     },
     {
       "period": "2020-02",
-      "value": 62.24610251,
-      "valueText": "62.24610251",
+      "value": 62.24667705,
+      "valueText": "62.24667705",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6075,8 +6075,8 @@
     },
     {
       "period": "2020-03",
-      "value": 62.12295341,
-      "valueText": "62.12295341",
+      "value": 62.12426197,
+      "valueText": "62.12426197",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6087,8 +6087,8 @@
     },
     {
       "period": "2020-04",
-      "value": 59.32036419,
-      "valueText": "59.32036419",
+      "value": 59.32165566,
+      "valueText": "59.32165566",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6099,8 +6099,8 @@
     },
     {
       "period": "2020-05",
-      "value": 57.87952241,
-      "valueText": "57.87952241",
+      "value": 57.87649082,
+      "valueText": "57.87649082",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6111,8 +6111,8 @@
     },
     {
       "period": "2020-06",
-      "value": 58.95484227,
-      "valueText": "58.95484227",
+      "value": 58.94766841,
+      "valueText": "58.94766841",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6123,8 +6123,8 @@
     },
     {
       "period": "2020-07",
-      "value": 59.62101009,
-      "valueText": "59.62101009",
+      "value": 59.61796443,
+      "valueText": "59.61796443",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6135,8 +6135,8 @@
     },
     {
       "period": "2020-08",
-      "value": 60.28682736,
-      "valueText": "60.28682736",
+      "value": 60.27896044,
+      "valueText": "60.27896044",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6147,8 +6147,8 @@
     },
     {
       "period": "2020-09",
-      "value": 60.14332201,
-      "valueText": "60.14332201",
+      "value": 60.13965347,
+      "valueText": "60.13965347",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6159,8 +6159,8 @@
     },
     {
       "period": "2020-10",
-      "value": 60.8004744,
-      "valueText": "60.8004744",
+      "value": 60.79858763,
+      "valueText": "60.79858763",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6171,8 +6171,8 @@
     },
     {
       "period": "2020-11",
-      "value": 61.19786389,
-      "valueText": "61.19786389",
+      "value": 61.21630376,
+      "valueText": "61.21630376",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6183,8 +6183,8 @@
     },
     {
       "period": "2020-12",
-      "value": 61.46214775,
-      "valueText": "61.46214775",
+      "value": 61.46435571,
+      "valueText": "61.46435571",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6195,8 +6195,8 @@
     },
     {
       "period": "2021-01",
-      "value": 61.65181025,
-      "valueText": "61.65181025",
+      "value": 61.65224893,
+      "valueText": "61.65224893",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6207,8 +6207,8 @@
     },
     {
       "period": "2021-02",
-      "value": 61.87962239,
-      "valueText": "61.87962239",
+      "value": 61.88071292,
+      "valueText": "61.88071292",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6219,8 +6219,8 @@
     },
     {
       "period": "2021-03",
-      "value": 62.14733518,
-      "valueText": "62.14733518",
+      "value": 62.15000251,
+      "valueText": "62.15000251",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6231,8 +6231,8 @@
     },
     {
       "period": "2021-04",
-      "value": 62.09204634,
-      "valueText": "62.09204634",
+      "value": 62.09355537,
+      "valueText": "62.09355537",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6243,8 +6243,8 @@
     },
     {
       "period": "2021-05",
-      "value": 62.49389993,
-      "valueText": "62.49389993",
+      "value": 62.49033212,
+      "valueText": "62.49033212",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6255,8 +6255,8 @@
     },
     {
       "period": "2021-06",
-      "value": 62.56050943,
-      "valueText": "62.56050943",
+      "value": 62.55151269,
+      "valueText": "62.55151269",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6267,8 +6267,8 @@
     },
     {
       "period": "2021-07",
-      "value": 62.66842858,
-      "valueText": "62.66842858",
+      "value": 62.6629907,
+      "valueText": "62.6629907",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6279,8 +6279,8 @@
     },
     {
       "period": "2021-08",
-      "value": 62.02305317,
-      "valueText": "62.02305317",
+      "value": 62.01244984,
+      "valueText": "62.01244984",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6291,8 +6291,8 @@
     },
     {
       "period": "2021-09",
-      "value": 61.40241159,
-      "valueText": "61.40241159",
+      "value": 61.39689247,
+      "valueText": "61.39689247",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6303,8 +6303,8 @@
     },
     {
       "period": "2021-10",
-      "value": 61.10401632,
-      "valueText": "61.10401632",
+      "value": 61.09693523,
+      "valueText": "61.09693523",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6315,8 +6315,8 @@
     },
     {
       "period": "2021-11",
-      "value": 62.78571191,
-      "valueText": "62.78571191",
+      "value": 62.81612461,
+      "valueText": "62.81612461",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6327,8 +6327,8 @@
     },
     {
       "period": "2021-12",
-      "value": 63.11686858,
-      "valueText": "63.11686858",
+      "value": 63.12021786,
+      "valueText": "63.12021786",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6339,8 +6339,8 @@
     },
     {
       "period": "2022-01",
-      "value": 63.29334606,
-      "valueText": "63.29334606",
+      "value": 63.29330588,
+      "valueText": "63.29330588",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6351,8 +6351,8 @@
     },
     {
       "period": "2022-02",
-      "value": 63.50888119,
-      "valueText": "63.50888119",
+      "value": 63.5113424,
+      "valueText": "63.5113424",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6363,8 +6363,8 @@
     },
     {
       "period": "2022-03",
-      "value": 63.48042717,
-      "valueText": "63.48042717",
+      "value": 63.48406624,
+      "valueText": "63.48406624",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6375,8 +6375,8 @@
     },
     {
       "period": "2022-04",
-      "value": 63.66762239,
-      "valueText": "63.66762239",
+      "value": 63.66887799,
+      "valueText": "63.66887799",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6387,8 +6387,8 @@
     },
     {
       "period": "2022-05",
-      "value": 63.74326699,
-      "valueText": "63.74326699",
+      "value": 63.73899066,
+      "valueText": "63.73899066",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6399,8 +6399,8 @@
     },
     {
       "period": "2022-06",
-      "value": 64.08290833,
-      "valueText": "64.08290833",
+      "value": 64.07209735,
+      "valueText": "64.07209735",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6411,8 +6411,8 @@
     },
     {
       "period": "2022-07",
-      "value": 63.99297639,
-      "valueText": "63.99297639",
+      "value": 63.98494237,
+      "valueText": "63.98494237",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6423,8 +6423,8 @@
     },
     {
       "period": "2022-08",
-      "value": 64.19981376,
-      "valueText": "64.19981376",
+      "value": 64.18604027,
+      "valueText": "64.18604027",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6435,8 +6435,8 @@
     },
     {
       "period": "2022-09",
-      "value": 64.08604928,
-      "valueText": "64.08604928",
+      "value": 64.07799074,
+      "valueText": "64.07799074",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6447,8 +6447,8 @@
     },
     {
       "period": "2022-10",
-      "value": 64.13064023,
-      "valueText": "64.13064023",
+      "value": 64.11680965,
+      "valueText": "64.11680965",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6459,8 +6459,8 @@
     },
     {
       "period": "2022-11",
-      "value": 64.29629525,
-      "valueText": "64.29629525",
+      "value": 64.34159961,
+      "valueText": "64.34159961",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6471,8 +6471,8 @@
     },
     {
       "period": "2022-12",
-      "value": 64.13671402,
-      "valueText": "64.13671402",
+      "value": 64.14144284,
+      "valueText": "64.14144284",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6483,8 +6483,8 @@
     },
     {
       "period": "2023-01",
-      "value": 64.04993992,
-      "valueText": "64.04993992",
+      "value": 64.04933851,
+      "valueText": "64.04933851",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6495,8 +6495,8 @@
     },
     {
       "period": "2023-02",
-      "value": 64.03395117,
-      "valueText": "64.03395117",
+      "value": 64.03767413,
+      "valueText": "64.03767413",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6507,8 +6507,8 @@
     },
     {
       "period": "2023-03",
-      "value": 64.26435979,
-      "valueText": "64.26435979",
+      "value": 64.2686775,
+      "valueText": "64.2686775",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6519,8 +6519,8 @@
     },
     {
       "period": "2023-04",
-      "value": 64.11789868,
-      "valueText": "64.11789868",
+      "value": 64.11867204,
+      "valueText": "64.11867204",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6531,8 +6531,8 @@
     },
     {
       "period": "2023-05",
-      "value": 64.37772382,
-      "valueText": "64.37772382",
+      "value": 64.37262334,
+      "valueText": "64.37262334",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6543,8 +6543,8 @@
     },
     {
       "period": "2023-06",
-      "value": 64.27911276,
-      "valueText": "64.27911276",
+      "value": 64.26676542,
+      "valueText": "64.26676542",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6555,8 +6555,8 @@
     },
     {
       "period": "2023-07",
-      "value": 64.12854886,
-      "valueText": "64.12854886",
+      "value": 64.11905752,
+      "valueText": "64.11905752",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6567,8 +6567,8 @@
     },
     {
       "period": "2023-08",
-      "value": 64.31667889,
-      "valueText": "64.31667889",
+      "value": 64.30112236,
+      "valueText": "64.30112236",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6579,8 +6579,8 @@
     },
     {
       "period": "2023-09",
-      "value": 64.12663651,
-      "valueText": "64.12663651",
+      "value": 64.11353217,
+      "valueText": "64.11353217",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6591,8 +6591,8 @@
     },
     {
       "period": "2023-10",
-      "value": 64.28227603,
-      "valueText": "64.28227603",
+      "value": 64.26382078,
+      "valueText": "64.26382078",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6603,8 +6603,8 @@
     },
     {
       "period": "2023-11",
-      "value": 64.37008596,
-      "valueText": "64.37008596",
+      "value": 64.4258184,
+      "valueText": "64.4258184",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6615,8 +6615,8 @@
     },
     {
       "period": "2023-12",
-      "value": 64.00878967,
-      "valueText": "64.00878967",
+      "value": 64.01584732,
+      "valueText": "64.01584732",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6627,8 +6627,8 @@
     },
     {
       "period": "2024-01",
-      "value": 63.84984293,
-      "valueText": "63.84984293",
+      "value": 63.84985948,
+      "valueText": "63.84985948",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6639,8 +6639,8 @@
     },
     {
       "period": "2024-02",
-      "value": 64.17774778,
-      "valueText": "64.17774778",
+      "value": 64.18273673,
+      "valueText": "64.18273673",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6651,8 +6651,8 @@
     },
     {
       "period": "2024-03",
-      "value": 63.93517532,
-      "valueText": "63.93517532",
+      "value": 63.93898118,
+      "valueText": "63.93898118",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6663,8 +6663,8 @@
     },
     {
       "period": "2024-04",
-      "value": 64.0165416,
-      "valueText": "64.0165416",
+      "value": 64.01644123,
+      "valueText": "64.01644123",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6675,8 +6675,8 @@
     },
     {
       "period": "2024-05",
-      "value": 64.06391386,
-      "valueText": "64.06391386",
+      "value": 64.05781427,
+      "valueText": "64.05781427",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6687,8 +6687,8 @@
     },
     {
       "period": "2024-06",
-      "value": 64.08504592,
-      "valueText": "64.08504592",
+      "value": 64.0721127,
+      "valueText": "64.0721127",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6699,8 +6699,8 @@
     },
     {
       "period": "2024-07",
-      "value": 64.25149331,
-      "valueText": "64.25149331",
+      "value": 64.24106538,
+      "valueText": "64.24106538",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6711,8 +6711,8 @@
     },
     {
       "period": "2024-08",
-      "value": 64.31308681,
-      "valueText": "64.31308681",
+      "value": 64.29683544,
+      "valueText": "64.29683544",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6723,8 +6723,8 @@
     },
     {
       "period": "2024-09",
-      "value": 64.39261303,
-      "valueText": "64.39261303",
+      "value": 64.37463728,
+      "valueText": "64.37463728",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6735,8 +6735,8 @@
     },
     {
       "period": "2024-10",
-      "value": 64.32328818,
-      "valueText": "64.32328818",
+      "value": 64.30322271,
+      "valueText": "64.30322271",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6747,8 +6747,8 @@
     },
     {
       "period": "2024-11",
-      "value": 64.29570424,
-      "valueText": "64.29570424",
+      "value": 64.35907067,
+      "valueText": "64.35907067",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6759,8 +6759,8 @@
     },
     {
       "period": "2024-12",
-      "value": 64.41608577,
-      "valueText": "64.41608577",
+      "value": 64.42481878,
+      "valueText": "64.42481878",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6771,8 +6771,8 @@
     },
     {
       "period": "2025-01",
-      "value": 64.42655034,
-      "valueText": "64.42655034",
+      "value": 64.42721639,
+      "valueText": "64.42721639",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6783,8 +6783,8 @@
     },
     {
       "period": "2025-02",
-      "value": 63.95016048,
-      "valueText": "63.95016048",
+      "value": 63.9557124,
+      "valueText": "63.9557124",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6795,8 +6795,8 @@
     },
     {
       "period": "2025-03",
-      "value": 63.9664645,
-      "valueText": "63.9664645",
+      "value": 63.97034418,
+      "valueText": "63.97034418",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6807,8 +6807,8 @@
     },
     {
       "period": "2025-04",
-      "value": 64.34580659,
-      "valueText": "64.34580659",
+      "value": 64.34542733,
+      "valueText": "64.34542733",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6819,8 +6819,8 @@
     },
     {
       "period": "2025-05",
-      "value": 64.22561275,
-      "valueText": "64.22561275",
+      "value": 64.2187165,
+      "valueText": "64.2187165",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6831,8 +6831,8 @@
     },
     {
       "period": "2025-06",
-      "value": 64.03254441,
-      "valueText": "64.03254441",
+      "value": 64.01903758,
+      "valueText": "64.01903758",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6843,8 +6843,8 @@
     },
     {
       "period": "2025-07",
-      "value": 64.13091712,
-      "valueText": "64.13091712",
+      "value": 64.11998792,
+      "valueText": "64.11998792",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6855,8 +6855,8 @@
     },
     {
       "period": "2025-08",
-      "value": 63.98990409,
-      "valueText": "63.98990409",
+      "value": 63.97267816,
+      "valueText": "63.97267816",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6867,8 +6867,8 @@
     },
     {
       "period": "2025-09",
-      "value": 63.95794572,
-      "valueText": "63.95794572",
+      "value": 63.93387944,
+      "valueText": "63.93387944",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6879,8 +6879,8 @@
     },
     {
       "period": "2025-10",
-      "value": 64.05688579,
-      "valueText": "64.05688579",
+      "value": 64.03515132,
+      "valueText": "64.03515132",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6891,8 +6891,8 @@
     },
     {
       "period": "2025-11",
-      "value": 63.77394327,
-      "valueText": "63.77394327",
+      "value": 63.84099206,
+      "valueText": "63.84099206",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6903,8 +6903,8 @@
     },
     {
       "period": "2025-12",
-      "value": 63.94064466,
-      "valueText": "63.94064466",
+      "value": 63.95091815,
+      "valueText": "63.95091815",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6915,8 +6915,8 @@
     },
     {
       "period": "2026-01",
-      "value": 63.96892322,
-      "valueText": "63.96892322",
+      "value": 63.97022727,
+      "valueText": "63.97022727",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6927,8 +6927,8 @@
     },
     {
       "period": "2026-02",
-      "value": 63.93879283,
-      "valueText": "63.93879283",
+      "value": 63.94556032,
+      "valueText": "63.94556032",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6939,8 +6939,8 @@
     },
     {
       "period": "2026-03",
-      "value": 63.91174396,
-      "valueText": "63.91174396",
+      "value": 63.91475455,
+      "valueText": "63.91475455",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6951,8 +6951,8 @@
     },
     {
       "period": "2026-04",
-      "value": 63.66411155,
-      "valueText": "63.66411155",
+      "value": 63.65944128,
+      "valueText": "63.65944128",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6963,8 +6963,8 @@
     },
     {
       "period": "2026-05",
-      "value": 63.7479092,
-      "valueText": "63.7479092",
+      "value": 63.73198203,
+      "valueText": "63.73198203",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6975,8 +6975,8 @@
     },
     {
       "period": "2026-06",
-      "value": 64.00731232,
-      "valueText": "64.00731232",
+      "value": 63.98949049,
+      "valueText": "63.98949049",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6987,8 +6987,8 @@
     },
     {
       "period": "2026-07",
-      "value": 63.83207844,
-      "valueText": "63.83207844",
+      "value": 63.81039915,
+      "valueText": "63.81039915",
       "status": "",
       "comment": "",
       "attributes": {
@@ -6999,8 +6999,8 @@
     },
     {
       "period": "2026-08",
-      "value": 63.86486738,
-      "valueText": "63.86486738",
+      "value": 63.83503463,
+      "valueText": "63.83503463",
       "status": "",
       "comment": "",
       "attributes": {
@@ -7011,8 +7011,8 @@
     },
     {
       "period": "2026-09",
-      "value": 63.61089452,
-      "valueText": "63.61089452",
+      "value": 63.57113172,
+      "valueText": "63.57113172",
       "status": "",
       "comment": "",
       "attributes": {
@@ -7023,8 +7023,20 @@
     },
     {
       "period": "2026-10",
-      "value": 63.34611517,
-      "valueText": "63.34611517",
+      "value": 63.31050796,
+      "valueText": "63.31050796",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "PCT: Percent",
+        "UNIT_MULT": "0: Units",
+        "DECIMALS": "1: One"
+      }
+    },
+    {
+      "period": "2026-11",
+      "value": 63.31612637,
+      "valueText": "63.31612637",
       "status": "",
       "comment": "",
       "attributes": {
