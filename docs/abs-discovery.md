@@ -1,6 +1,6 @@
 # Discover and propose new ABS statistics
 
-**Find new ABS statistics** runs daily at 03:47 UTC (14:17 ACDT, 13:47 ACST) while the annual backlog is being reviewed and can be dispatched on `main`. It only generates a report. A separate workflow, **Propose adding ABS statistics**, uses a successful report to open up to 50 PRs per run, one per dataflow change. **Refresh existing ABS statistics** runs independently, even if discovery or proposal fails.
+**Find new ABS statistics** runs daily at 03:47 UTC (14:17 ACDT, 13:47 ACST) while the annual backlog is being reviewed and can be dispatched on `main`. It only generates a report. A separate workflow, **Propose adding ABS statistics**, uses a successful report to open or update a single PR for all validated additions and updates. **Refresh existing ABS statistics** runs independently, even if discovery or proposal fails.
 
 Once the annual backlog has been proposed and reviewed (no remaining annual proposals to review), restore `47 3 1 * *` in `.github/workflows/abs-discovery.yml` and update the schedule test: monthly on the 1st at the same time.
 
@@ -32,7 +32,7 @@ For each dataflow in the ABS inventory, the check reads the structure exactly as
 - **Structure could not be read** or **No series could be loaded and charted**: the structure, a codelist or the sample series did not validate, or ABS returned an error. Most current cases are census structures larger than the 10 MB safety limit. These get one retry. Rerun the check later; ABS can be temporarily unavailable.
 - **ABS test dataflow, not a statistic**: ABS's own `TEST` placeholder.
 
-The initial inventory listed 80 of 1,229 ABS dataflows: 1,081 had no monthly or quarterly data, 67 structures exceeded the safety limit and one was the test dataflow. For annual support (#208), 370 previously excluded dataflows were rechecked: 318 passed and were taken off the excluded list, making them eligible for individual proposals. Of the remaining 52, 41 cover a single year, 7 have no numeric series or returned an ABS error, 3 use other period formats and 1 is half-yearly.
+The initial inventory listed 80 of 1,229 ABS dataflows: 1,081 had no monthly or quarterly data, 67 structures exceeded the safety limit and one was the test dataflow. For annual support (#208), 370 previously excluded dataflows were rechecked: 318 passed and were taken off the excluded list, making them eligible for the catalogue batch. Of the remaining 52, 41 cover a single year, 7 have no numeric series or returned an ABS error, 3 use other period formats and 1 is half-yearly.
 
 Annual periods are calendar years (`YYYY`). The live annual chart, data table and web CSV respect the selected year range. The search index remains available for annual series and has its own size budget because the browser only fetches it on search.
 
@@ -57,13 +57,9 @@ Live pilot validation on 17 December 2026 inventoried 1,229 ABS dataflows and ve
 
 ## Propose a candidate
 
-After a successful discovery run on `main`, **Propose adding ABS statistics** opens one PR per dataflow change in the report's `catalogue` comparison, not one per series. Each PR also refreshes that dataflow's topic and search index entry:
+After a successful discovery run on `main`, **Propose adding ABS statistics** validates every eligible addition and version update from the report against the current ABS inventory, with no per-run dataflow cap. It opens or updates one PR from `chore/abs-catalogue-batch` containing the datasets that pass, along with their topic and search-index entries. Failed candidates are left out, as are versions already recorded as excluded. An empty batch opens no PR. Check the current head before reviewing because a later discovery can update the proposal.
 
-- **add**: a dataflow ABS publishes that the app does not list (branch `chore/198-add-<id>-<version>`).
-- **update**: a listed dataflow with a new version (`chore/198-update-…`).
-- **remove**: a listed dataflow missing from the ABS inventory (`chore/198-remove-…`). An omission does not prove withdrawal; check ABS before merging.
-
-Each job runs the full dataflow check again (`tools/propose-abs-dataflow.ts`). An addable dataflow is added to `packages/core/src/abs-dataflows.json`; one that is not addable is recorded in `docs/evidence/abs-dataflows-excluded.json` and `docs/abs-dataflows-excluded.md` with its reason, so it is not proposed again until ABS publishes a new version. Dataflows already recorded at the same version, and changes that already have an open or closed PR on their branch, are skipped. At most 50 PRs are opened per run; the rest follow on later runs. A failure for one dataflow does not stop the others. These PRs touch the same files, so after merging one, regenerate conflicting proposals from current `main` with a manual dispatch of **Propose adding ABS statistics**. It accepts an action, a dataflow ID and an optional version. Recheck and review the regenerated PR head before merging.
+Discovery still reports missing dataflows, but the batch does not remove them: inventory omissions can be temporary. Manual dispatch of **Propose adding ABS statistics** still accepts an action (`add`, `update` or `remove`), a dataflow ID and an optional version for a targeted change or recheck.
 
 Review the PR against the official ABS source. Let the normal required checks run, then merge it yourself or close it. The workflow does not approve, merge, or deploy the PR. Series from a merged dataflow load live and are labelled not reviewed.
 

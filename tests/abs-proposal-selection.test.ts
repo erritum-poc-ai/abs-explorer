@@ -1,12 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import {
-  maxProposalsPerRun,
-  proposalBranch,
-  selectAbsProposals,
-} from '../tools/abs-proposal-selection';
-import { applyProposal } from '../tools/propose-abs-dataflow';
+import { batchBranch, proposalBranch, selectAbsBatch } from '../tools/abs-proposal-selection';
+import { applyBatch, applyProposal } from '../tools/propose-abs-dataflow';
 import type { DataflowCheck } from '../tools/check-abs-dataflows';
 import type { DataflowEntry } from '../packages/core/src/live-abs';
 
@@ -21,47 +17,26 @@ const report = (
 });
 
 describe('automatic ABS dataflow proposals', () => {
-  it('proposes one change per dataflow and skips recorded or previously proposed ones', () => {
-    const excluded = [{ id: 'C21_ANNUAL', version: '1.0.0' }];
-    expect(selectAbsProposals(report(), [], excluded)).toEqual([
-      { action: 'add', id: 'RT', version: '1.0.0' },
-      { action: 'update', id: 'CPI', version: '2.1.0' },
-      { action: 'remove', id: 'OLD_FLOW', version: '1.0.0' },
+  it('selects every eligible add or update without a cap, excluding removals and duplicates', () => {
+    const many = Array.from({ length: 318 }, (_, i) => flow(`FLOW_${i}`));
+    const changes = [{ ...flow('CPI', '2.1.0'), previousVersion: '2.0.0' }];
+    const selected = selectAbsBatch(report([...many, many[0]], changes), [
+      { id: 'FLOW_1', version: '1.0.0' },
     ]);
-    // A new version of a dataflow recorded as not addable is checked again.
-    expect(selectAbsProposals(report([flow('C21_ANNUAL', '1.1.0')], [], []), [], excluded)).toEqual(
-      [{ action: 'add', id: 'C21_ANNUAL', version: '1.1.0' }],
+    expect(selected).toHaveLength(318);
+    expect(selected.map(({ id }) => id)).toContain('FLOW_317');
+    expect(selected.map(({ id }) => id)).not.toContain('OLD_FLOW');
+    expect(selected.map(({ id }) => id)).not.toContain('FLOW_1');
+    expect(batchBranch).toBe('chore/abs-catalogue-batch');
+    expect(proposalBranch({ action: 'add', id: 'RT', version: '1.0.0' })).toBe(
+      'chore/198-add-rt-1-0-0',
     );
-    expect(
-      selectAbsProposals(
-        report(),
-        ['chore/198-add-rt-1-0-0', 'chore/198-remove-old-flow-1-0-0'],
-        excluded,
-      ),
-    ).toEqual([{ action: 'update', id: 'CPI', version: '2.1.0' }]);
-  });
-
-  it('uses valid, hyphenated branch names and caps each run', () => {
-    expect(proposalBranch({ action: 'add', id: 'ABS_C21_G01_SA', version: '1.0.0' })).toBe(
-      'chore/198-add-abs-c21-g01-sa-1-0-0',
-    );
-    // Repository rule: (feat|chore|bug)/ then lowercase words joined by single hyphens.
-    const rest = proposalBranch({ action: 'update', id: 'RT__X', version: '1.0.0' }).slice(6);
-    expect(rest).toBe('198-update-rt-x-1-0-0');
-    expect(/^[a-z0-9-]+$/.test(rest) && !rest.includes('--') && !rest.endsWith('-')).toBe(true);
-    const many = Array.from({ length: 51 }, (_, i) => flow(`FLOW_${i}`));
-    const selected = selectAbsProposals(report(many, [], []), [], []);
-    expect(maxProposalsPerRun).toBe(50);
-    expect(selected).toHaveLength(maxProposalsPerRun);
-    expect(selectAbsProposals(report(many, [], []), selected.map(proposalBranch), [])).toEqual([
-      { action: 'add', id: 'FLOW_50', version: '1.0.0' },
-    ]);
   });
 
   it('rejects incomplete reports and invalid references', () => {
-    expect(() => selectAbsProposals({ status: 'inventory-unavailable' }, [])).toThrow();
-    expect(() => selectAbsProposals(report([flow('../escape')]), [])).toThrow();
-    expect(() => selectAbsProposals(report([flow('RT', '1.0/../x')]), [])).toThrow();
+    expect(() => selectAbsBatch({ status: 'inventory-unavailable' }, [])).toThrow();
+    expect(() => selectAbsBatch(report([flow('../escape')]), [])).toThrow();
+    expect(() => selectAbsBatch(report([flow('RT', '1.0/../x')]), [])).toThrow();
   });
 
   it('guards automatic proposal runs to successful main discovery workflows with read-only discovery', () => {
@@ -75,23 +50,19 @@ describe('automatic ABS dataflow proposals', () => {
       types: ['completed'],
       branches: ['main'],
     });
-    expect(proposal.jobs.select.if).toContain(
+    expect(proposal.jobs.propose.if).toContain(
       "github.event.workflow_run.path == '.github/workflows/abs-discovery.yml'",
     );
-    expect(proposal.jobs.select.if).toContain(
+    expect(proposal.jobs.propose.if).toContain(
       'github.event.workflow_run.head_repository.full_name == github.repository',
     );
-    expect(proposal.jobs.select.if).toContain("github.event.workflow_run.head_branch == 'main'");
-    expect(proposal.jobs.select.if).toContain("github.event.workflow_run.conclusion == 'success'");
-    expect(proposal.jobs.select.if).toContain(
+    expect(proposal.jobs.propose.if).toContain("github.event.workflow_run.head_branch == 'main'");
+    expect(proposal.jobs.propose.if).toContain("github.event.workflow_run.conclusion == 'success'");
+    expect(proposal.jobs.propose.if).toContain(
       "(github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')",
     );
-    expect(proposal.jobs.select.environment).toBeUndefined();
-    expect(proposal.jobs.propose.needs).toBe('select');
-    expect(proposal.jobs.propose.strategy['fail-fast']).toBe(false);
-    expect(proposal.jobs.propose.strategy.matrix.include).toContain(
-      'needs.select.outputs.candidates',
-    );
+    expect(proposal.jobs.propose.strategy).toBeUndefined();
+    expect(Object.keys(proposal.jobs)).toEqual(['propose']);
     const pr = proposal.jobs.propose.steps.find((step: { uses?: string }) =>
       step.uses?.startsWith('peter-evans/create-pull-request@'),
     );
@@ -128,6 +99,28 @@ describe('applying a dataflow proposal', () => {
     addable: false,
     reason: 'No monthly, quarterly or annual data',
     detail: 'Frequencies: S',
+  });
+
+  it('combines validated datasets without changing failed or missing datasets', async () => {
+    const old: DataflowEntry = ['OLD_FLOW', '1.0.0', 'Old'];
+    const newer: DataflowEntry = ['CPI', '2.1.0', 'CPI'];
+    const next = await applyBatch(
+      report([flow('RT'), flow('STALE')]),
+      { list: [cpi, old], excluded: [] },
+      [newer, rt],
+      async (item) => (item === rt ? ok(item) : annual(item)),
+    );
+    expect(next).toMatchObject({ list: [cpi, old, rt], ids: ['RT'], excluded: [], changed: true });
+    const all = await applyBatch(
+      report([flow('RT')]),
+      { list: [cpi, old], excluded: [] },
+      [newer, rt],
+      ok,
+    );
+    expect(all.ids).toEqual(['CPI', 'RT']);
+    expect(all.list).toEqual([newer, old, rt]);
+    const none = await applyBatch(report([flow('RT')], [], []), files, [rt], annual);
+    expect(none.changed).toBe(false);
   });
 
   it('adds a dataflow only after the check passes, keeping the list sorted', async () => {

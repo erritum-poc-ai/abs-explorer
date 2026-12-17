@@ -17,7 +17,12 @@ import {
   type DataflowCheck,
   type ExcludedDataflow,
 } from './check-abs-dataflows';
-import { proposalBranch, type DataflowProposal } from './abs-proposal-selection';
+import {
+  batchBranch,
+  proposalBranch,
+  selectAbsBatch,
+  type DataflowProposal,
+} from './abs-proposal-selection';
 import { paths as searchPaths, refreshSearchFiles } from './abs-search-index';
 
 export const paths = {
@@ -124,50 +129,106 @@ export async function applyProposal(
   };
 }
 
+/** Validate against the current inventory and preserve the existing catalogue on any failure. */
+export async function applyBatch(
+  report: unknown,
+  files: Files,
+  inventory: readonly DataflowEntry[],
+  check: (flow: DataflowEntry) => Promise<DataflowCheck>,
+) {
+  const candidates = selectAbsBatch(report, files.excluded);
+  const wanted = new Set(candidates.map(({ id, version }) => `${id}@${version}`));
+  const listed = new Map(files.list.map((flow) => [flow[0], flow]));
+  const matching = [...new Map(inventory.map((flow) => [flow[0], flow])).values()].filter(
+    ([id, version]) => wanted.has(`${id}@${version}`) && listed.get(id)?.[1] !== version,
+  );
+  let next = 0;
+  const passed: DataflowEntry[] = [];
+  await Promise.all(
+    Array.from({ length: Math.min(4, matching.length) }, async () => {
+      while (next < matching.length) {
+        const flow = matching[next++];
+        if ((await check(flow)).addable) passed.push(flow);
+      }
+    }),
+  );
+  const accepted = sortFlows(passed);
+  for (const flow of accepted) listed.set(flow[0], flow);
+  const ids = accepted.map(([id]) => id);
+  const acceptedIds = new Set(ids);
+  return {
+    list: sortFlows([...listed.values()]),
+    excluded: files.excluded.filter(({ id }) => !acceptedIds.has(id)),
+    ids,
+    changed: ids.length > 0,
+    title: `data: onboard ${ids.length} validated ABS datasets`,
+    body: [
+      `${ids.length} ABS dataflows passed live structure, availability and sample-series validation; ${candidates.length - ids.length} candidates were not applied (validation failed or no current change). No datasets were removed.`,
+      '',
+      ...accepted.slice(0, 100).map(([id, version]) => `- \`ABS:${id}(${version})\``),
+      ...(accepted.length > 100
+        ? ['', 'See the catalogue diff for the remaining validated dataflows.']
+        : []),
+      '',
+      'Series load live and are not reviewed. Review the current head and let required checks pass before merging. The workflow does not approve, merge or deploy this PR.',
+    ].join('\n'),
+  };
+}
+
 async function main() {
   const { values } = parseArgs({
     options: {
+      batch: { type: 'string' },
       action: { type: 'string' },
       id: { type: 'string' },
       version: { type: 'string' },
     },
   });
   const action = values.action;
-  if (action !== 'add' && action !== 'update' && action !== 'remove')
-    throw new Error('Use --action add|update|remove');
+  if (!values.batch && action !== 'add' && action !== 'update' && action !== 'remove')
+    throw new Error('Use --batch <report.json> or --action add|update|remove');
   const output = process.env.GITHUB_OUTPUT;
   if (!output) throw new Error('GITHUB_OUTPUT is required');
   const inventory = await loadInventory();
   // A manual run may name only the ID; use the version ABS publishes now.
   const version =
     values.version || inventory.find(([item]) => item === values.id)?.[1] || values.version;
-  const proposal: DataflowProposal = { action, id: values.id ?? '', version: version ?? '' };
+  const proposal: DataflowProposal = {
+    action: action as DataflowProposal['action'],
+    id: values.id ?? '',
+    version: version ?? '',
+  };
   const files: Files = {
     list: JSON.parse(await readFile(paths.list, 'utf8')) as DataflowEntry[],
     excluded: JSON.parse(await readFile(paths.excluded, 'utf8')) as ExcludedDataflow[],
   };
   const fetcher: LiveFetch = toolFetcher();
   const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 200));
-  const outcome = await applyProposal(proposal, files, inventory, async (flow) => {
+  const check = async (flow: DataflowEntry) => {
     const first = await checkDataflow(flow, fetcher, pause);
     if (first.addable || !/could not be read|could not be loaded/.test(first.reason)) return first;
     await new Promise((resolve) => setTimeout(resolve, 5000));
     return checkDataflow(flow, fetcher, pause);
-  });
+  };
+  const outcome = values.batch
+    ? await applyBatch(JSON.parse(await readFile(values.batch, 'utf8')), files, inventory, check)
+    : { ...(await applyProposal(proposal, files, inventory, check)), ids: [proposal.id] };
   console.log(outcome.changed ? outcome.title : `No change: ${outcome.body}`);
   if (outcome.changed) {
     await writeFile(paths.list, JSON.stringify(outcome.list, null, 1) + '\n');
     await writeFile(paths.excluded, JSON.stringify(outcome.excluded, null, 1) + '\n');
     await writeFile(paths.markdown, excludedMarkdown(outcome.excluded, outcome.list.length));
     // Keep the topic tiles and series search in step with the dataset list.
-    await refreshSearchFiles(outcome.list, { only: [proposal.id] });
+    await refreshSearchFiles(outcome.list, {
+      only: outcome.ids,
+    });
   }
   const delimiter = `EOF_${Math.random().toString(36).slice(2)}`;
   await writeFile(
     output,
     [
       `changed=${outcome.changed}`,
-      `branch=${proposalBranch(proposal)}`,
+      `branch=${values.batch ? batchBranch : proposalBranch(proposal)}`,
       `title=${outcome.title.replaceAll('\n', ' ')}`,
       `body<<${delimiter}`,
       outcome.body,
