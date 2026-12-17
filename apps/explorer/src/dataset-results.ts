@@ -284,14 +284,21 @@ export function encodeFilters(filters: Readonly<Record<string, string>>) {
     .map(([dimension, code]) => `${dimension}=${code}`)
     .join(';');
 }
-export function decodeFilters(text: string | null) {
-  const filters: Record<string, string> = {};
+const reservedKeys = new Set(['__proto__', 'constructor', 'prototype']);
+export function decodeFilters(text: string | null): Record<string, string> {
+  const filters = new Map<string, string>();
   for (const part of (text ?? '').split(';')) {
     const [dimension, code, extra] = part.split('=');
-    if (extra === undefined && dimension && code && /^[A-Za-z0-9_@-]{1,64}$/.test(dimension + code))
-      filters[dimension] = code;
+    if (
+      extra === undefined &&
+      dimension &&
+      code &&
+      !reservedKeys.has(dimension) &&
+      /^[A-Za-z0-9_@-]{1,64}$/.test(dimension + code)
+    )
+      filters.set(dimension, code);
   }
-  return filters;
+  return Object.fromEntries(filters);
 }
 
 /** Codes of a dimension that ABS reports as available, in codelist order. */
@@ -331,7 +338,9 @@ export function headlineCode(
   preferred?: string,
 ) {
   const choices = dimensionChoices(dimension, available);
-  if (preferred && choices.some(({ id }) => id === preferred)) return preferred;
+  // Return ABS's own code, never the caller's string: preferences may come from a shared link.
+  const chosen = preferred ? choices.find(({ id }) => id === preferred) : undefined;
+  if (chosen) return chosen.id;
   if (dimension.id === 'FREQ')
     return ['M', 'Q'].find((frequency) => choices.some(({ id }) => id === frequency));
   for (const pattern of headlinePatterns) {

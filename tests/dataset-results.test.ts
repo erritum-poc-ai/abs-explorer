@@ -232,5 +232,6 @@ describe('topics, yearly families and series search', () => {
     expect(decodeFilters('MEASURE=M13;SEX=3')).toEqual({ MEASURE: 'M13', SEX: '3' });
     expect(decodeFilters('A=1=2;B=<x>;=3;C=')).toEqual({});
     expect(decodeFilters(null)).toEqual({});
+    expect(Object.keys(decodeFilters('__proto__=1;constructor=2;SEX=3'))).toEqual(['SEX']);
   });
 });
