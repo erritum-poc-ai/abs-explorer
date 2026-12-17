@@ -13,6 +13,7 @@ const jobs = readdirSync('.github/workflows')
   });
 
 it.each([
+  ['abs-onboarding.yml:propose', 'Re-verify selected series and prepare snapshot'],
   ['abs-releases.yml:sync', 'Refresh ABS series and discover releases'],
   ['dependency-updates.yml:propose', 'Update dependencies, Expo packages, and lockfile'],
 ])('mints a scoped token immediately before PR creation in %s', (key, preparation) => {
@@ -44,6 +45,7 @@ it('attaches the publisher environment only to canonical main PR jobs', () => {
     ({ job }) => (job.environment?.name ?? job.environment) === 'automated-pr-publisher',
   );
   expect(publishers.map(({ key }) => key).sort()).toEqual([
+    'abs-onboarding.yml:propose',
     'abs-releases.yml:sync',
     'dependency-updates.yml:propose',
   ]);
@@ -54,7 +56,7 @@ it('attaches the publisher environment only to canonical main PR jobs', () => {
   }
 });
 
-it('restricts App credential references to the two PR step pairs', () => {
+it('restricts App credential references to the authorised PR step pairs', () => {
   const actual = [];
   for (const { key, job } of jobs) {
     const { steps = [], ...settings } = job;
@@ -67,6 +69,8 @@ it('restricts App credential references to the two PR step pairs', () => {
     }
   }
   expect(actual.sort()).toEqual([
+    'abs-onboarding.yml:propose:actions/create-github-app-token',
+    'abs-onboarding.yml:propose:peter-evans/create-pull-request',
     'abs-releases.yml:sync:actions/create-github-app-token',
     'abs-releases.yml:sync:peter-evans/create-pull-request',
     'dependency-updates.yml:propose:actions/create-github-app-token',
