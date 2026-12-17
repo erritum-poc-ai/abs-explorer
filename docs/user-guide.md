@@ -1,15 +1,10 @@
 # ABS Statistics Explorer — User Guide (v0.1 vs v0.2)
 
-This guide covers how to use **ABS Statistics Explorer** and summarises what changed between **v0.1** (current public production) and **v0.2** (staging preview).
-
-> **Environments:**
->
-> - **v0.1 (Production, public):** [`https://abs-explorer-prod.ckwyil.workers.dev/`](https://abs-explorer-prod.ckwyil.workers.dev/) (deployed from `f02bc10`). Note: `https://abs-explorer.ckwyil.workers.dev/` is unused and returns `Page not found`.
-> - **v0.2 (Staging, private behind Cloudflare Access):** [`https://abs-explorer-staging.ckwyil.workers.dev/`](https://abs-explorer-staging.ckwyil.workers.dev/) (deployed from `main`).
+This guide covers how to use **ABS Statistics Explorer** and summarises what changed between **v0.1** and **v0.2**.
 
 ## What changed between v0.1 and v0.2
 
-| Area | v0.1 (Production) | v0.2 (Staging) |
+| Area | v0.1 | v0.2 |
 | --- | --- | --- |
 | **Catalogue scope** | 12 curated, pre-bundled series | 80 ABS datasets (dataflows) with automated discovery/onboarding for validated additions |
 | **Home browsing** | Flat list (6 cards per page) sorted by latest/oldest data period or title | Grouped into 5 ABS topics (**People**, **Economy**, **Industries**, **Snapshots**, **Labour**) plus **All datasets**; sub-topics inside each topic |
@@ -24,47 +19,47 @@ This guide covers how to use **ABS Statistics Explorer** and summarises what cha
 
 ## Visual walkthrough
 
-### v0.1 (Production)
+### v0.1
 
 #### 1. Curated catalogue home page
 
 v0.1 opens directly onto a flat list of 12 pre-bundled, reviewed series (6 per page), with keyword search and sorting by latest data period, oldest data period or title.
 
-![v0.1 Production home page](images/v0.1-prod-home.png)
+![v0.1 home page](images/v0.1-home.png)
 
 #### 2. Single-series view and chart
 
 Selecting a card opens its summary facts, reference-period notes, `From` / `To` range pickers, **Combined** or **Line** chart view, keyboard/button point stepper, observation table and CSV download.
 
-![v0.1 Production chart view](images/v0.1-prod-chart.png)
+![v0.1 chart view](images/v0.1-chart.png)
 
 ---
 
-### v0.2 (Staging)
+### v0.2
 
 #### 1. Topic-based home page and unified search
 
 v0.2 organises the expanded catalogue into 5 ABS topic tiles (**People**, **Economy**, **Industries**, **Snapshots**, **Labour**) and an **All datasets** tile (80 datasets in the current catalogue). Typing into the search box searches both dataset names and individual series filters.
 
-![v0.2 Staging topic home page](images/v0.2-staging-home.png)
+![v0.2 topic home page](images/v0.2-home.png)
 
 #### 2. Dataset view: reviewed snapshots + live ABS filters
 
 Opening a reviewed dataset such as **Consumer Price Index (CPI)** shows quick buttons for its **reviewed series with saved data** alongside live ABS dimension pickers (**Measure**, **Index**, **Region** and **More options**) so you can explore any valid combination in that dataflow. Datasets without saved snapshots carry a **NOT REVIEWED** badge and load live from the ABS Data API.
 
-![v0.2 Staging dataset view](images/v0.2-staging-dataset.png)
+![v0.2 dataset view](images/v0.2-dataset.png)
 
 #### 3. Live ABS chart with WCAG 2.2 AA updates
 
 Changing any filter loads the matching series live from ABS and renders it with higher-contrast bars and controls, visible focus rings, a plot-wide snap pointer target, legend swatches and thousands separators on axis ticks.
 
-![v0.2 Staging live ABS chart](images/v0.2-staging-live-chart.png)
+![v0.2 live ABS chart](images/v0.2-live-chart.png)
 
 #### 4. Multi-series comparison and breakdown table
 
 Choosing **Add to comparison** plots up to 5 series from the same dataset (sharing the same frequency and unit) on one chart with numbered colour swatches, individual **Remove** controls, a period-by-series **breakdown table** and **Download comparison CSV** on the web. The comparison stays encoded in the URL (`?compare=...`) so you can share it directly.
 
-![v0.2 Staging multi-series comparison](images/v0.2-staging-compare.png)
+![v0.2 multi-series comparison](images/v0.2-compare.png)
 
 ## How to use key v0.2 features
 
