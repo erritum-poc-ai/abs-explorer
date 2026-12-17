@@ -187,10 +187,30 @@ describe('additional series', () => {
     ).toThrow(/duplicate/);
   });
   it('matches sampled official API observations and keeps series distinct', () => {
-    expect(unemployment.observations.find((o) => o.period === '2024-01')?.value).toBe(4.08967041);
-    expect(participation.observations.find((o) => o.period === '2024-01')?.value).toBe(66.57243616);
-    expect(employment.observations.find((o) => o.period === '2024-01')?.value).toBe(63.84984293);
-    expect(gdp.observations.find((o) => o.period === '2024-Q1')?.value).toBe(687208);
+    // Seasonally adjusted history is revised with each ABS release, so compare
+    // against values sampled from the official API (Dec 2026) within a revision
+    // tolerance rather than exactly.
+    const sampled = (
+      series: { observations: { period: string; value: number | null }[] },
+      period: string,
+    ) => {
+      const value = series.observations.find((o) => o.period === period)?.value;
+      expect(value, period).toEqual(expect.any(Number));
+      return value as number;
+    };
+    const near = (value: number, expected: number, tolerance: number) =>
+      expect(Math.abs(value - expected)).toBeLessThanOrEqual(tolerance);
+    const rates = [
+      sampled(unemployment, '2024-01'),
+      sampled(participation, '2024-01'),
+      sampled(employment, '2024-01'),
+    ];
+    near(rates[0], 4.08967041, 0.5);
+    near(rates[1], 66.57243616, 0.5);
+    near(rates[2], 63.84984293, 0.5);
+    expect(new Set(rates).size).toBe(rates.length);
+    const gdpValue = sampled(gdp, '2024-Q1');
+    near(gdpValue, 687208, 687208 * 0.05);
     expect(gdp.observations.find((o) => o.period === '2024-Q1')?.attributes.UNIT_MULT).toBe(
       '6: Millions',
     );
