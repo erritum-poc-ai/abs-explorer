@@ -12,7 +12,7 @@ Browse, chart and compare Australian Bureau of Statistics (ABS) time series. The
 
 When you sort by data period, the list uses the latest observation in each dataset's reviewed snapshots, not its ABS publication date. Datasets without a saved period sort last.
 
-See the [illustrated user guide](docs/user-guide.md) for a walkthrough of both versions. The [generated coverage report](docs/abs-dataflows-excluded.md) gives the current count of listed ABS dataflows and explains why others are not listed.
+Select **Help** in the app or see the [illustrated user guide](docs/user-guide.md) for a walkthrough of both versions. The [generated coverage report](docs/abs-dataflows-excluded.md) gives the current count of listed ABS dataflows and explains why others are not listed.
 
 ## Getting started
 
