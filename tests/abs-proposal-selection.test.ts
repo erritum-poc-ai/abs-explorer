@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { AUTOMATIC_PROPOSAL_BRANCH, selectAbsProposals } from '../tools/abs-proposal-selection';
+import { selectAbsProposals } from '../tools/abs-proposal-selection';
 
 const entry = (seriesKey: string, dataflow = 'ABS:LF(1.0.0)') => ({
   definition: { seriesKey, dataflow },
@@ -19,74 +19,24 @@ const report = (
 });
 
 describe('automatic ABS proposal selection', () => {
-  it('selects all unreviewed verified candidates across topics and skips configured ones', () => {
-    expect(
-      selectAbsProposals(report([entry('M13.3.1599.20.AUS.M'), entry('M15.3.1599.20.AUS.M')]), []),
-    ).toEqual([
-      { topic: 'labour', key: 'M15.3.1599.20.AUS.M', id: 'abs-labour-m15-3-1599-20-aus-m' },
-      { topic: 'prices', key: '1.114120.10.50.Q', id: 'abs-prices-1-114120-10-50-q' },
-    ]);
-  });
-
-  it('skips declined candidates from closed unmerged single or batch PRs and open single PRs', () => {
-    expect(
-      selectAbsProposals(report(), [
-        {
-          branch: 'chore/189-abs-labour-m15-3-1599-20-aus-m',
-          state: 'closed',
-          merged: false,
-        },
-        {
-          branch: AUTOMATIC_PROPOSAL_BRANCH,
-          state: 'closed',
-          merged: false,
-          body: '- `abs-prices-1-114120-10-50-q` (declined earlier)',
-        },
-      ]),
-    ).toEqual([
-      { topic: 'labour', key: 'M20.3.1599.20.AUS.M', id: 'abs-labour-m20-3-1599-20-aus-m' },
-    ]);
-
-    expect(
-      selectAbsProposals(report(), [
-        {
-          branch: 'chore/189-abs-labour-m20-3-1599-20-aus-m',
-          state: 'open',
-          merged: false,
-        },
-      ]),
-    ).toEqual([
-      { topic: 'labour', key: 'M15.3.1599.20.AUS.M', id: 'abs-labour-m15-3-1599-20-aus-m' },
-      { topic: 'prices', key: '1.114120.10.50.Q', id: 'abs-prices-1-114120-10-50-q' },
-    ]);
-  });
-
-  it('skips re-proposing an identical open batch PR but includes everything when a new candidate arrives', () => {
-    const openBatch = [
-      {
-        branch: AUTOMATIC_PROPOSAL_BRANCH,
-        state: 'open' as const,
-        merged: false,
-        body: [
-          '- `abs-labour-m15-3-1599-20-aus-m`',
-          '- `abs-labour-m20-3-1599-20-aus-m`',
-          '- `abs-prices-1-114120-10-50-q`',
-        ].join('\n'),
-      },
-    ];
-    expect(selectAbsProposals(report(), openBatch)).toEqual([]);
+  it('selects every eligible candidate independently and skips known, duplicate, or previously proposed series', () => {
     expect(
       selectAbsProposals(
-        report(
-          [entry('M15.3.1599.20.AUS.M'), entry('M20.3.1599.20.AUS.M')],
-          [
-            entry('1.114120.10.50.Q', 'ABS:CPI(2.0.0)'),
-            entry('1.114121.10.50.Q', 'ABS:CPI(2.0.0)'),
-          ],
-        ),
-        openBatch,
+        report([
+          entry('M13.3.1599.20.AUS.M'),
+          entry('M15.3.1599.20.AUS.M'),
+          entry('M15.3.1599.20.AUS.M'),
+        ]),
+        [],
       ),
-    ).toHaveLength(4);
+    ).toEqual([
+      { topic: 'labour', key: 'M15.3.1599.20.AUS.M' },
+      { topic: 'prices', key: '1.114120.10.50.Q' },
+    ]);
+    expect(selectAbsProposals(report(), ['chore/189-abs-labour-m15-3-1599-20-aus-m'])).toEqual([
+      { topic: 'labour', key: 'M20.3.1599.20.AUS.M' },
+      { topic: 'prices', key: '1.114120.10.50.Q' },
+    ]);
   });
 
   it('rejects incomplete reports and invalid keys', () => {
@@ -104,22 +54,29 @@ describe('automatic ABS proposal selection', () => {
       types: ['completed'],
       branches: ['main'],
     });
-    expect(proposal.jobs.propose.if).toContain(
+    expect(proposal.jobs.select.if).toContain(
       "github.event.workflow_run.path == '.github/workflows/abs-discovery.yml'",
     );
-    expect(proposal.jobs.propose.if).toContain(
+    expect(proposal.jobs.select.if).toContain(
       'github.event.workflow_run.head_repository.full_name == github.repository',
     );
-    expect(proposal.jobs.propose.if).toContain("github.event.workflow_run.head_branch == 'main'");
-    expect(proposal.jobs.propose.if).toContain("github.event.workflow_run.conclusion == 'success'");
-    expect(proposal.jobs.propose.if).toContain(
+    expect(proposal.jobs.select.if).toContain("github.event.workflow_run.head_branch == 'main'");
+    expect(proposal.jobs.select.if).toContain("github.event.workflow_run.conclusion == 'success'");
+    expect(proposal.jobs.select.if).toContain(
       "(github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')",
     );
-    const mint = proposal.jobs.propose.steps.find((step: { id?: string }) => step.id === 'pr_app');
+    expect(proposal.jobs.select.environment).toBeUndefined();
+    expect(proposal.jobs.propose.needs).toBe('select');
+    expect(proposal.jobs.propose.strategy['fail-fast']).toBe(false);
+    expect(proposal.jobs.propose.strategy.matrix.include).toContain(
+      'needs.select.outputs.candidates',
+    );
     const pr = proposal.jobs.propose.steps.find((step: { uses?: string }) =>
       step.uses?.startsWith('peter-evans/create-pull-request@'),
     );
-    expect(mint.if).toBe("steps.prepare.outputs.has_changes == 'true'");
-    expect(pr.if).toBe("steps.prepare.outputs.has_changes == 'true'");
+    expect(pr.with.branch).toBe('chore/189-${{ steps.prepare.outputs.series_id }}');
+    expect(pr.with['add-paths']).toContain(
+      'apps/explorer/data/${{ steps.prepare.outputs.series_id }}.json',
+    );
   });
 });
