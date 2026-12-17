@@ -54,6 +54,7 @@ import { generatedSnapshots } from './generated-snapshots';
 import { DatasetView, liveDataflows } from './LiveDataset';
 import { PeriodPicker } from './PeriodPicker';
 import { colours as c, focusRing } from './tokens';
+import { Help } from './Help';
 
 const snapshots: Record<string, Snapshot> = {
   '1.10001.10.50.Q': cpi,
@@ -233,6 +234,7 @@ function Link({ label, url }: { label: string; url: string }) {
 export default function App() {
   const [initial] = useState(initialView);
   const [detail, setDetail] = useState(initial.detail);
+  const [showHelp, setShowHelp] = useState(false);
   const [datasetId, setDatasetId] = useState<string | null>(initial.dataset);
   const [datasetFilters, setDatasetFilters] = useState<Record<string, string>>(initial.filters);
   // Compared series apply only to the dataset first opened from a shared link.
@@ -494,6 +496,11 @@ export default function App() {
           <Text style={styles.brandSub}>A clearer view of Australian data</Text>
         </View>
         {!compact && <Text style={styles.headerNote}>An independent project · ABS data</Text>}
+        <Button
+          label={showHelp ? 'Close help' : 'Help'}
+          secondary
+          onPress={() => setShowHelp(!showHelp)}
+        />
       </View>
       <View style={styles.layout}>
         {!compact && (
@@ -502,6 +509,7 @@ export default function App() {
             <Pressable
               accessibilityRole="button"
               onPress={() => {
+                setShowHelp(false);
                 navigateDetail(false);
                 setMessage('');
               }}
@@ -518,13 +526,15 @@ export default function App() {
           </View>
         )}
         <ScrollView
+          key={showHelp ? 'help' : 'explorer'}
           style={styles.scroll}
           contentContainerStyle={[styles.main, compact && styles.mainCompact]}
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.breadcrumb}>
             <Text style={styles.breadcrumbText}>
-              EXPLORER / {openDataset ? 'DATASET' : detail ? 'SERIES DETAIL' : 'DISCOVER'}
+              EXPLORER /{' '}
+              {showHelp ? 'HELP' : openDataset ? 'DATASET' : detail ? 'SERIES DETAIL' : 'DISCOVER'}
             </Text>
           </View>
           {message ? (
@@ -534,7 +544,9 @@ export default function App() {
               </Text>
             </View>
           ) : null}
-          {openDataset ? (
+          {showHelp ? (
+            <Help />
+          ) : openDataset ? (
             <>
               <Pressable
                 accessibilityRole="button"

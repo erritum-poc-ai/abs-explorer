@@ -1,15 +1,17 @@
 # ABS Statistics Explorer — User Guide (v0.1 vs v0.2)
 
-This guide covers how to use **ABS Statistics Explorer** and summarises what changed between **v0.1** and **v0.2**.
+This guide covers how to use **ABS Statistics Explorer** and summarises what changed between **v0.1** and **v0.2**. In the app, select **Help** to open the illustrated walkthrough. Screenshots show the catalogue at the time of capture; see the [coverage report](abs-dataflows-excluded.md) for the current list count.
+
+<!-- When updating this guide or the user-facing README overview, update apps/explorer/src/Help.tsx. For changed screenshots, refresh the matching apps/explorer/assets/guide WebP copies at 960 × 600 (quality 82) and check the web bundle budget. -->
 
 ## What changed between v0.1 and v0.2
 
 | Area | v0.1 | v0.2 |
 | --- | --- | --- |
-| **Catalogue scope** | 12 curated, pre-bundled series | 80 ABS datasets (dataflows) with automated discovery/onboarding for validated additions |
-| **Home browsing** | Flat list (6 cards per page) sorted by latest/oldest data period or title | Grouped into 5 ABS topics (**People**, **Economy**, **Industries**, **Snapshots**, **Labour**) plus **All datasets**; sub-topics inside each topic |
+| **Catalogue scope** | 12 curated, pre-bundled series | An expanded catalogue of live ABS datasets with automated discovery for validated additions |
+| **Home browsing** | Flat list (6 cards per page) sorted by latest/oldest data period or title | Browse by ABS topic and sub-topic, or open **All datasets** |
 | **Boundary-year datasets** | Not included | Yearly LGA boundary releases (such as ERP by LGA across years) are grouped into one card with a **Dataset version** picker |
-| **Search** | Searches titles, keywords and explanations of the 12 static series | Searches all 80 dataset titles **and** 2,651 series filter terms via an on-demand search index, jumping straight to pre-filtered live series |
+| **Search** | Searches titles, keywords and explanations of the 12 static series | Searches the dataset catalogue and, on the web, indexed filter values that open pre-filtered live series |
 | **Data source & trust labels** | Saved, reviewed snapshots only (works without live ABS requests) | Combines **REVIEWED** saved snapshots with **LIVE FROM ABS · NOT REVIEWED** series loaded on demand from the ABS Data API |
 | **Frequencies** | Monthly and quarterly | Monthly, quarterly and **annual** (`FREQ=A`) |
 | **Comparing series** | One series per view | **Add to comparison**: plot up to **5 series** from the same dataset (matching frequency and unit) on a shared scale |
@@ -39,7 +41,7 @@ Selecting a card opens its summary facts, reference-period notes, `From` / `To` 
 
 #### 1. Topic-based home page and unified search
 
-v0.2 organises the expanded catalogue into 5 ABS topic tiles (**People**, **Economy**, **Industries**, **Snapshots**, **Labour**) and an **All datasets** tile (80 datasets in the current catalogue). Typing into the search box searches both dataset names and individual series filters.
+v0.2 organises the expanded catalogue into ABS topic tiles and an **All datasets** list. The search box finds dataset names and, on the web, matching series filters.
 
 ![v0.2 topic home page](images/v0.2-home.png)
 
@@ -65,8 +67,9 @@ Choosing **Add to comparison** plots up to 5 series from the same dataset (shari
 
 ### Browse by topic or search for a series
 
-1. On the home screen, pick a topic tile (for example **Economy**) to view its sub-topics, or choose **All datasets** to sort all 80 datasets by latest data period, oldest data period or name.
-2. To jump straight to a specific series inside a dataset, type a term such as `unemployment` or `vegetables` in the search box. Matching filter values appear under **MATCHING SERIES** and open the dataset pre-filtered to that selection.
+1. In **Discover**, pick a topic tile (for example **Economy**) to view its sub-topics, or choose **All datasets** to sort by data period or name.
+2. On the web, type a term such as `unemployment` or `vegetables` in the search box. A result under **Matching series** opens its dataset with the matching filter selected.
+3. Use **Clear search** (×) to clear the query and return to browsing.
 
 ### Use reviewed series vs live ABS series
 
