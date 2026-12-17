@@ -55,6 +55,16 @@ pnpm exec tsx tools/discover-abs.ts --baseline previous-report.json > abs-discov
 
 Live pilot validation on 17 December 2026 inventoried 1,229 ABS dataflows and verified five unconfigured series, including `ABS:LF(1.0.0)` / `M15.3.1599.20.AUS.M` (unemployment rate for people looking for part-time work, latest observation October 2026). A subsequent local onboarding rehearsal validated all 586 observations through November 2026 when they became available. Neither run updated the hosted catalogue.
 
+## Verify individual series across the inventory
+
+**Verify ABS series (read only)** is independent of discovery, batch proposals and snapshot refresh. It runs on `main` daily at **04:17 UTC / 14:47 ACDT / 13:47 ACST**, or on manual dispatch. It does not write repository files, create proposals, or enable new frequencies or data types in the app.
+
+Each batch reads the current official inventory and makes at most 60 structure, availability and data requests, one at a time. Each dataflow gets at most eight requests in a batch. The verifier follows the codes that ABS reports for each progressively narrower selection, rather than taking the product of codelists, then loads each exact series using the app's parser. The report records the returned dimension codes and labels (including geography and adjustment when present), unit, frequency and observation coverage. Verification confirms what the API returned; it is not editorial review of the statistics or their suitability for a saved snapshot.
+
+The `abs-series-verification-<attempt>` artifact contains `report.json` (per-flow status, reasons and exact series verified **in this batch**) and `checkpoint.json` (cumulative counts and pending paths). **Scanned** means all queued paths for the current version were checked and at least one series verified; **deferred** means more work remains; **unavailable** records a failed request or lack of usable observations; **unsupported** records data outside the app's charting scope. Check the counts as well as the overall status. Inventory omissions are reported separately, not treated as withdrawals. A new version starts fresh, and a temporarily omitted flow retains its previous progress.
+
+The next run resumes from the last successful retained checkpoint. Transient failures retain pending work, and HTTP 429 stops the batch without dropping progress. A failed or cancelled run does not replace the previous checkpoint. Artifacts expire after 90 days; if none is retained, the run starts from the current inventory. Completed versions are not rescanned for routine data updates; the independent snapshot refresh still handles reviewed series.
+
 ## Propose a candidate
 
 After a successful discovery run on `main`, **Propose adding ABS statistics** validates every eligible addition and version update from the report against the current ABS inventory, with no per-run dataflow cap. It opens or updates one PR from `chore/abs-catalogue-batch` containing the datasets that pass, along with their topic and search-index entries. Failed candidates are left out, as are versions already recorded as excluded. An empty batch opens no PR. Check the current head before reviewing because a later discovery can update the proposal.
