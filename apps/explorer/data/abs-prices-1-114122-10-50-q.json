@@ -1,0 +1,1804 @@
+{
+  "dataflow": "ABS:CPI(2.0.0)",
+  "seriesKey": "1.114122.10.50.Q",
+  "retrievedAt": "2026-12-17T06:47:15.328Z",
+  "requestUrl": "https://data.api.abs.gov.au/rest/data/ABS,CPI,2.0.0/1.114122.10.50.Q?dimensionAtObservation=AllDimensions",
+  "checksum": "548d2788d72cfdafbfff080d435b7b7eacd0877d29ce511546bc115baeb99ffc",
+  "dimensions": {
+    "MEASURE": "1: Index numbers",
+    "INDEX": "114122: Vegetables",
+    "TSEST": "10: Original",
+    "REGION": "50: Australia",
+    "FREQ": "Q: Quarterly"
+  },
+  "observations": [
+    {
+      "period": "1989-Q3",
+      "value": 46.34,
+      "valueText": "46.34",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1989-Q4",
+      "value": 41.84,
+      "valueText": "41.84",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1990-Q1",
+      "value": 33.73,
+      "valueText": "33.73",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1990-Q2",
+      "value": 38.75,
+      "valueText": "38.75",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1990-Q3",
+      "value": 32.97,
+      "valueText": "32.97",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1990-Q4",
+      "value": 29.19,
+      "valueText": "29.19",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1991-Q1",
+      "value": 35.58,
+      "valueText": "35.58",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1991-Q2",
+      "value": 28.67,
+      "valueText": "28.67",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1991-Q3",
+      "value": 30.12,
+      "valueText": "30.12",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1991-Q4",
+      "value": 33.69,
+      "valueText": "33.69",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1992-Q1",
+      "value": 32.49,
+      "valueText": "32.49",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1992-Q2",
+      "value": 32.33,
+      "valueText": "32.33",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1992-Q3",
+      "value": 28.31,
+      "valueText": "28.31",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1992-Q4",
+      "value": 31.48,
+      "valueText": "31.48",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1993-Q1",
+      "value": 36.62,
+      "valueText": "36.62",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1993-Q2",
+      "value": 30.68,
+      "valueText": "30.68",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1993-Q3",
+      "value": 31.8,
+      "valueText": "31.8",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1993-Q4",
+      "value": 33.13,
+      "valueText": "33.13",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1994-Q1",
+      "value": 34.94,
+      "valueText": "34.94",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1994-Q2",
+      "value": 33.49,
+      "valueText": "33.49",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1994-Q3",
+      "value": 34.21,
+      "valueText": "34.21",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1994-Q4",
+      "value": 35.58,
+      "valueText": "35.58",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1995-Q1",
+      "value": 40.36,
+      "valueText": "40.36",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1995-Q2",
+      "value": 39.31,
+      "valueText": "39.31",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1995-Q3",
+      "value": 39.31,
+      "valueText": "39.31",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1995-Q4",
+      "value": 39.35,
+      "valueText": "39.35",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1996-Q1",
+      "value": 36.06,
+      "valueText": "36.06",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1996-Q2",
+      "value": 36.3,
+      "valueText": "36.3",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1996-Q3",
+      "value": 35.86,
+      "valueText": "35.86",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1996-Q4",
+      "value": 37.79,
+      "valueText": "37.79",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1997-Q1",
+      "value": 39.31,
+      "valueText": "39.31",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1997-Q2",
+      "value": 39.43,
+      "valueText": "39.43",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1997-Q3",
+      "value": 36.58,
+      "valueText": "36.58",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1997-Q4",
+      "value": 37.35,
+      "valueText": "37.35",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1998-Q1",
+      "value": 40.2,
+      "valueText": "40.2",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1998-Q2",
+      "value": 41.8,
+      "valueText": "41.8",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1998-Q3",
+      "value": 44.01,
+      "valueText": "44.01",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1998-Q4",
+      "value": 46.14,
+      "valueText": "46.14",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1999-Q1",
+      "value": 44.45,
+      "valueText": "44.45",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1999-Q2",
+      "value": 42.45,
+      "valueText": "42.45",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1999-Q3",
+      "value": 40.36,
+      "valueText": "40.36",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "1999-Q4",
+      "value": 40.88,
+      "valueText": "40.88",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2000-Q1",
+      "value": 43.25,
+      "valueText": "43.25",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2000-Q2",
+      "value": 46.82,
+      "valueText": "46.82",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2000-Q3",
+      "value": 43.88,
+      "valueText": "43.88",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2000-Q4",
+      "value": 42.68,
+      "valueText": "42.68",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2001-Q1",
+      "value": 51.22,
+      "valueText": "51.22",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2001-Q2",
+      "value": 48.73,
+      "valueText": "48.73",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2001-Q3",
+      "value": 44.65,
+      "valueText": "44.65",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2001-Q4",
+      "value": 47.16,
+      "valueText": "47.16",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2002-Q1",
+      "value": 45.82,
+      "valueText": "45.82",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2002-Q2",
+      "value": 43.37,
+      "valueText": "43.37",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2002-Q3",
+      "value": 48.61,
+      "valueText": "48.61",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2002-Q4",
+      "value": 51.32,
+      "valueText": "51.32",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2003-Q1",
+      "value": 57.3,
+      "valueText": "57.3",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2003-Q2",
+      "value": 53.73,
+      "valueText": "53.73",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2003-Q3",
+      "value": 49.5,
+      "valueText": "49.5",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2003-Q4",
+      "value": 54,
+      "valueText": "54",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2004-Q1",
+      "value": 61.03,
+      "valueText": "61.03",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2004-Q2",
+      "value": 54.07,
+      "valueText": "54.07",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2004-Q3",
+      "value": 49.93,
+      "valueText": "49.93",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2004-Q4",
+      "value": 50.81,
+      "valueText": "50.81",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2005-Q1",
+      "value": 53.01,
+      "valueText": "53.01",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2005-Q2",
+      "value": 53.03,
+      "valueText": "53.03",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2005-Q3",
+      "value": 53.08,
+      "valueText": "53.08",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2005-Q4",
+      "value": 56.71,
+      "valueText": "56.71",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2006-Q1",
+      "value": 61.14,
+      "valueText": "61.14",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2006-Q2",
+      "value": 61.26,
+      "valueText": "61.26",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2006-Q3",
+      "value": 58.01,
+      "valueText": "58.01",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2006-Q4",
+      "value": 60.41,
+      "valueText": "60.41",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2007-Q1",
+      "value": 61.54,
+      "valueText": "61.54",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2007-Q2",
+      "value": 65.3,
+      "valueText": "65.3",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2007-Q3",
+      "value": 70.48,
+      "valueText": "70.48",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2007-Q4",
+      "value": 65.6,
+      "valueText": "65.6",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2008-Q1",
+      "value": 67.55,
+      "valueText": "67.55",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2008-Q2",
+      "value": 63.16,
+      "valueText": "63.16",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2008-Q3",
+      "value": 64.01,
+      "valueText": "64.01",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2008-Q4",
+      "value": 66.09,
+      "valueText": "66.09",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2009-Q1",
+      "value": 70.08,
+      "valueText": "70.08",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2009-Q2",
+      "value": 65.24,
+      "valueText": "65.24",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2009-Q3",
+      "value": 61.61,
+      "valueText": "61.61",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2009-Q4",
+      "value": 62.83,
+      "valueText": "62.83",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2010-Q1",
+      "value": 69.32,
+      "valueText": "69.32",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2010-Q2",
+      "value": 67.27,
+      "valueText": "67.27",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2010-Q3",
+      "value": 63.62,
+      "valueText": "63.62",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2010-Q4",
+      "value": 70.88,
+      "valueText": "70.88",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2011-Q1",
+      "value": 82.24,
+      "valueText": "82.24",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2011-Q2",
+      "value": 73.77,
+      "valueText": "73.77",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2011-Q3",
+      "value": 71.91,
+      "valueText": "71.91",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2011-Q4",
+      "value": 68.36,
+      "valueText": "68.36",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2012-Q1",
+      "value": 68.13,
+      "valueText": "68.13",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2012-Q2",
+      "value": 71.68,
+      "valueText": "71.68",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2012-Q3",
+      "value": 79.27,
+      "valueText": "79.27",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2012-Q4",
+      "value": 74.79,
+      "valueText": "74.79",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2013-Q1",
+      "value": 71.78,
+      "valueText": "71.78",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2013-Q2",
+      "value": 74.15,
+      "valueText": "74.15",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2013-Q3",
+      "value": 70.82,
+      "valueText": "70.82",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2013-Q4",
+      "value": 75.83,
+      "valueText": "75.83",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2014-Q1",
+      "value": 78.39,
+      "valueText": "78.39",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2014-Q2",
+      "value": 77.23,
+      "valueText": "77.23",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2014-Q3",
+      "value": 77.89,
+      "valueText": "77.89",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2014-Q4",
+      "value": 76.52,
+      "valueText": "76.52",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2015-Q1",
+      "value": 78.91,
+      "valueText": "78.91",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2015-Q2",
+      "value": 77.61,
+      "valueText": "77.61",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2015-Q3",
+      "value": 73.03,
+      "valueText": "73.03",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2015-Q4",
+      "value": 74.43,
+      "valueText": "74.43",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2016-Q1",
+      "value": 75.53,
+      "valueText": "75.53",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2016-Q2",
+      "value": 77.19,
+      "valueText": "77.19",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2016-Q3",
+      "value": 81.74,
+      "valueText": "81.74",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2016-Q4",
+      "value": 83.77,
+      "valueText": "83.77",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2017-Q1",
+      "value": 85.43,
+      "valueText": "85.43",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2017-Q2",
+      "value": 85.72,
+      "valueText": "85.72",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2017-Q3",
+      "value": 76.39,
+      "valueText": "76.39",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2017-Q4",
+      "value": 77.73,
+      "valueText": "77.73",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2018-Q1",
+      "value": 80.61,
+      "valueText": "80.61",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2018-Q2",
+      "value": 78.28,
+      "valueText": "78.28",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2018-Q3",
+      "value": 79.53,
+      "valueText": "79.53",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2018-Q4",
+      "value": 78.59,
+      "valueText": "78.59",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2019-Q1",
+      "value": 84.61,
+      "valueText": "84.61",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2019-Q2",
+      "value": 83.15,
+      "valueText": "83.15",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2019-Q3",
+      "value": 81.01,
+      "valueText": "81.01",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2019-Q4",
+      "value": 81.51,
+      "valueText": "81.51",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2020-Q1",
+      "value": 88.91,
+      "valueText": "88.91",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2020-Q2",
+      "value": 87.65,
+      "valueText": "87.65",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2020-Q3",
+      "value": 88.02,
+      "valueText": "88.02",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2020-Q4",
+      "value": 82.74,
+      "valueText": "82.74",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2021-Q1",
+      "value": 83.02,
+      "valueText": "83.02",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2021-Q2",
+      "value": 87.59,
+      "valueText": "87.59",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2021-Q3",
+      "value": 88.15,
+      "valueText": "88.15",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2021-Q4",
+      "value": 87.81,
+      "valueText": "87.81",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2022-Q1",
+      "value": 93.61,
+      "valueText": "93.61",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2022-Q2",
+      "value": 100.39,
+      "valueText": "100.39",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2022-Q3",
+      "value": 103.36,
+      "valueText": "103.36",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2022-Q4",
+      "value": 92.84,
+      "valueText": "92.84",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2023-Q1",
+      "value": 94.63,
+      "valueText": "94.63",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2023-Q2",
+      "value": 98.22,
+      "valueText": "98.22",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2023-Q3",
+      "value": 92.77,
+      "valueText": "92.77",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2023-Q4",
+      "value": 91.65,
+      "valueText": "91.65",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2024-Q1",
+      "value": 97.98,
+      "valueText": "97.98",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2024-Q2",
+      "value": 101.21,
+      "valueText": "101.21",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2024-Q3",
+      "value": 100.12,
+      "valueText": "100.12",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2024-Q4",
+      "value": 96.89,
+      "valueText": "96.89",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2025-Q1",
+      "value": 100.64,
+      "valueText": "100.64",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2025-Q2",
+      "value": 105.12,
+      "valueText": "105.12",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2025-Q3",
+      "value": 103.27,
+      "valueText": "103.27",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2025-Q4",
+      "value": 99.23,
+      "valueText": "99.23",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2026-Q1",
+      "value": 101.4,
+      "valueText": "101.4",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2026-Q2",
+      "value": 104.34,
+      "valueText": "104.34",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    },
+    {
+      "period": "2026-Q3",
+      "value": 102.58,
+      "valueText": "102.58",
+      "status": "",
+      "comment": "",
+      "attributes": {
+        "UNIT_MEASURE": "IN: Index Numbers",
+        "DECIMALS": "",
+        "BASE_PERIOD": "25: Sep 2025 = 100.0"
+      }
+    }
+  ]
+}
