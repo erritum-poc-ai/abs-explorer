@@ -1,5 +1,44 @@
 [
   {
+    "id": "abs-labour-m15-3-1599-20-aus-m",
+    "title": "Unemployment rate - looking for part-time work",
+    "explanation": "ABS Labour Force series: Unemployment rate - looking for part-time work. See the ABS source for definitions and methodology.",
+    "keywords": "labour Unemployment rate - looking for part-time work",
+    "dataflow": "ABS:LF(1.0.0)",
+    "seriesKey": "M15.3.1599.20.AUS.M",
+    "dimensions": {
+      "MEASURE": "M15",
+      "SEX": "3",
+      "AGE": "1599",
+      "TSEST": "20",
+      "REGION": "AUS",
+      "FREQ": "M"
+    },
+    "columns": [
+      "DATAFLOW",
+      "MEASURE",
+      "SEX",
+      "AGE",
+      "TSEST",
+      "REGION",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNIT_MEASURE",
+      "UNIT_MULT",
+      "OBS_STATUS",
+      "OBS_COMMENT",
+      "DECIMALS"
+    ],
+    "unitCode": "PCT",
+    "frequency": "monthly",
+    "topic": "LABOUR",
+    "unit": "per cent",
+    "decimals": 1,
+    "subtitle": "Persons · Australia · Seasonally adjusted",
+    "sourcePage": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia"
+  },
+  {
     "id": "balance-on-goods",
     "dataflow": "ABS:ITGS(1.2.0)",
     "seriesKey": "M1.170.20.AUS.M",
