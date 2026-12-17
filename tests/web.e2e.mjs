@@ -80,21 +80,35 @@ if (
   throw new Error('Keyboard activation should clear search and return focus on a narrow viewport');
 await page.setViewportSize(desktopViewport);
 
-const help = page.getByRole('button', { name: 'Help', exact: true });
-const closeHelp = page.getByRole('button', { name: 'Close help', exact: true });
-const helpHeading = page.getByRole('heading', { name: 'Help and user guide' });
-const screenshot = page.getByLabel(/v0\.1 Discover page showing a search box/);
+const tabs = page.getByRole('tablist', { name: 'Explorer views' });
+const discover = tabs.getByRole('tab', { name: 'Discover', exact: true });
+const help = tabs.getByRole('tab', { name: 'Help', exact: true });
+const helpPanel = page.getByRole('tabpanel', { name: 'Help', exact: true });
+const helpHeading = helpPanel.getByRole('heading', { name: 'Help and user guide' });
+await search.fill('retail');
+const discoverUrl = page.url();
 await help.click();
+await tabs.getByRole('tab', { name: 'Help', selected: true }).waitFor();
 await helpHeading.waitFor();
-await screenshot.waitFor();
-await closeHelp.click();
+await helpPanel.getByLabel(/v0\.1 Discover page showing a search box/).waitFor();
+await search.waitFor({ state: 'hidden' });
+await discover.click();
+await tabs.getByRole('tab', { name: 'Discover', selected: true }).waitFor();
+await page.getByRole('heading', { name: 'Datasets and series' }).waitFor();
+if ((await search.inputValue()) !== 'retail' || page.url() !== discoverUrl)
+  throw new Error('Switching tabs should preserve the Discover query and URL');
+await clearSearch.click();
 await browseHeading.waitFor();
+
 await page.setViewportSize({ width: 375, height: 800 });
-await help.press('Enter');
+await discover.press('ArrowRight');
 await helpHeading.waitFor();
-await screenshot.waitFor();
-await closeHelp.press('Enter');
+if (!(await help.evaluate((el) => el === document.activeElement)))
+  throw new Error('Right arrow should focus and select the Help tab');
+await page.keyboard.press('Home');
 await browseHeading.waitFor();
+if (!(await discover.evaluate((el) => el === document.activeElement)))
+  throw new Error('Home should focus and select the first tab');
 await page.setViewportSize(desktopViewport);
 
 if (await cards.count())
