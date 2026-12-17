@@ -98,10 +98,11 @@ Open the PR’s **Checks** tab and select the latest **verify** run for its test
 
 ## Current limitations
 
-Live ABS datasets are not reviewed, have no saved copy if ABS is unavailable, and annual or census-only dataflows are not listed. This prototype does not yet provide comparison or indexing, saved charts, native sharing or CSV export, or automatic device refresh. It also has no production API, database, refresh scheduler, alerting or other production operational safeguards. Accessibility and device verification are incomplete.
+Live ABS datasets are not reviewed and have no saved copy if the ABS Data API is unavailable. Cross-dataset comparisons, series indexing/rebasing, saved charts, native mobile sharing or CSV export, and automatic device refresh are not yet implemented. This prototype has no production API, database, user accounts or production operational safeguards, and native mobile accessibility/device verification is incomplete.
 
 ## Documentation
 
+- [User guide: v0.1 vs v0.2](docs/user-guide.md)
 - [Design overview](docs/design/00-design-doc.md)
 - [Decisions and open questions](docs/design/open-questions.md)
 - [Operations, CI/CD, security and runbooks](docs/operations.md) (proposed; not deployed)
