@@ -1,6 +1,6 @@
 # ABS Statistics Explorer — User Guide (v0.1 vs v0.2)
 
-This guide covers how to use **ABS Statistics Explorer** and summarises what changed between **v0.1** and **v0.2**. In the app, open the **Help** tab next to **Discover** to read the illustrated walkthrough without leaving the explorer. Screenshots show the catalogue at the time of capture; see the [coverage report](abs-dataflows-excluded.md) for the current list count.
+This guide covers how to use **ABS Statistics Explorer** and summarises what changed between **v0.1** and **v0.2**. On wide screens, the illustrated guide opens beside the explorer. On smaller screens, select **Show guide** to open it below the explorer. Both panels scroll independently, and **Hide guide** gives the explorer more room without losing your place. Screenshots show the catalogue at the time of capture; see the [coverage report](abs-dataflows-excluded.md) for the current list count.
 
 <!-- When updating this guide or the user-facing README overview, update apps/explorer/src/Help.tsx. For changed screenshots, refresh the matching apps/explorer/assets/guide WebP copies at 960 × 600 (quality 82) and check the web bundle budget. -->
 

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { chromium } from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 const browser = await chromium.launch({
   executablePath:
     process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -80,36 +80,48 @@ if (
   throw new Error('Keyboard activation should clear search and return focus on a narrow viewport');
 await page.setViewportSize(desktopViewport);
 
-const tabs = page.getByRole('tablist', { name: 'Explorer views' });
-const discover = tabs.getByRole('tab', { name: 'Discover', exact: true });
-const help = tabs.getByRole('tab', { name: 'Help', exact: true });
-const helpPanel = page.getByRole('tabpanel', { name: 'Help', exact: true });
-const helpHeading = helpPanel.getByRole('heading', { name: 'Help and user guide' });
+const explorer = page.getByRole('main');
+const guide = page.getByRole('complementary', { name: 'User guide' });
+const showGuide = page.getByRole('button', { name: 'Show guide', exact: true });
+const hideGuide = page.getByRole('button', { name: 'Hide guide', exact: true });
+await expect(guide.getByRole('heading', { name: 'Help and user guide' })).toBeInViewport();
+await guide.getByLabel(/v0\.1 Discover page showing a search box/).waitFor();
+const desktopExplorerBox = await explorer.boundingBox();
+const desktopGuideBox = await guide.boundingBox();
+if (desktopExplorerBox.x + desktopExplorerBox.width > desktopGuideBox.x + 1)
+  throw new Error('The desktop guide should sit to the right of the Explorer');
+const explorerScroll = await explorer.evaluate((el) => el.scrollTop);
+await guide.press('End');
+await expect.poll(() => guide.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+if ((await explorer.evaluate((el) => el.scrollTop)) !== explorerScroll)
+  throw new Error('Scrolling the guide should not move the Explorer');
+
 await search.fill('retail');
 const discoverUrl = page.url();
-await help.click();
-await tabs.getByRole('tab', { name: 'Help', selected: true }).waitFor();
-await helpHeading.waitFor();
-await helpPanel.getByLabel(/v0\.1 Discover page showing a search box/).waitFor();
-await search.waitFor({ state: 'hidden' });
-await discover.click();
-await tabs.getByRole('tab', { name: 'Discover', selected: true }).waitFor();
 await page.getByRole('heading', { name: 'Datasets and series' }).waitFor();
+await expect(guide).toBeInViewport();
+await page.setViewportSize({ width: 375, height: 800 });
+await expect(guide).toBeHidden();
+await expect(showGuide).toHaveAttribute('aria-expanded', 'false');
+await showGuide.press('Enter');
+await expect(hideGuide).toBeFocused();
+await expect(hideGuide).toHaveAttribute('aria-expanded', 'true');
+await expect(guide).toBeInViewport();
+await expect(explorer).toBeInViewport();
+const narrowExplorerBox = await explorer.boundingBox();
+const narrowGuideBox = await guide.boundingBox();
+if (narrowExplorerBox.y + narrowExplorerBox.height > narrowGuideBox.y + 1)
+  throw new Error('The narrow guide should sit below the Explorer');
+await hideGuide.press('Enter');
+await expect(guide).toBeHidden();
+await expect(showGuide).toBeFocused();
 if ((await search.inputValue()) !== 'retail' || page.url() !== discoverUrl)
-  throw new Error('Switching tabs should preserve the Discover query and URL');
+  throw new Error('Opening and closing the guide should preserve the Explorer query and URL');
+await page.setViewportSize(desktopViewport);
+await showGuide.click();
+await expect(guide).toBeInViewport();
 await clearSearch.click();
 await browseHeading.waitFor();
-
-await page.setViewportSize({ width: 375, height: 800 });
-await discover.press('ArrowRight');
-await helpHeading.waitFor();
-if (!(await help.evaluate((el) => el === document.activeElement)))
-  throw new Error('Right arrow should focus and select the Help tab');
-await page.keyboard.press('Home');
-await browseHeading.waitFor();
-if (!(await discover.evaluate((el) => el === document.activeElement)))
-  throw new Error('Home should focus and select the first tab');
-await page.setViewportSize(desktopViewport);
 
 if (await cards.count())
   throw new Error('Expected topic tiles, not dataset cards, on the home page');
@@ -492,7 +504,9 @@ for (const width of [1280, 390]) {
   axeFindings.push(...(await axeViolations(`GDP chart ${width}px`)));
   await page.goto(baseUrl, { waitUntil: 'networkidle' });
   await page.getByRole('heading', { name: 'Browse by topic' }).waitFor();
-  axeFindings.push(...(await axeViolations(`topic tiles ${width}px`)));
+  if (await showGuide.isVisible()) await showGuide.click();
+  await expect(guide).toBeInViewport();
+  axeFindings.push(...(await axeViolations(`topic tiles and guide ${width}px`)));
   await page.goto(`${baseUrl}/?dataset=RT&compare=M1.M,M2.M`, { waitUntil: 'networkidle' });
   await page.getByText('LIVE ABS DATA · NOT REVIEWED', { exact: true }).waitFor();
   await page.getByRole('heading', { name: 'Comparing 2 of 5 series' }).waitFor();
