@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   Linking,
   Platform,
@@ -242,6 +242,7 @@ export default function App() {
   const [indexStatus, setIndexStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [selectedId, setSelectedId] = useState(initial.id);
   const [query, setQuery] = useState('');
+  const searchInput = useRef<ComponentRef<typeof TextInput>>(null);
   const [catalogueSort, setCatalogueSort] = useState<CatalogueSort>('period-newest');
   const [cataloguePage, setCataloguePage] = useState(1);
   const [start, setStart] = useState(initial.start);
@@ -574,6 +575,7 @@ export default function App() {
               <View style={styles.searchBox}>
                 <Text style={styles.searchIcon}>⌕</Text>
                 <TextInput
+                  ref={searchInput}
                   accessibilityLabel="Search statistics"
                   placeholder="Search datasets, e.g. CPI, retail or building"
                   placeholderTextColor={c.placeholder}
@@ -581,6 +583,23 @@ export default function App() {
                   onChangeText={changeQuery}
                   style={styles.searchInput}
                 />
+                {query.length > 0 && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Clear search"
+                    onPress={() => {
+                      changeQuery('');
+                      searchInput.current?.focus();
+                    }}
+                    style={(state) => [
+                      styles.clearSearch,
+                      state.pressed && { opacity: 0.75 },
+                      (state as typeof state & { focused?: boolean }).focused && focusRing,
+                    ]}
+                  >
+                    <Text style={styles.clearSearchIcon}>×</Text>
+                  </Pressable>
+                )}
               </View>
               {searching ? (
                 <View style={styles.sectionHeader}>
@@ -753,7 +772,6 @@ export default function App() {
                         Try “CPI”, “unemployment”, “retail” or “building”. Only ABS datasets with
                         monthly, quarterly or annual data are listed.
                       </Text>
-                      <Button label="Clear search" secondary onPress={() => changeQuery('')} />
                     </View>
                   )}
                 </>
@@ -1173,7 +1191,16 @@ const styles = StyleSheet.create({
     marginBottom: 42,
   },
   searchIcon: { fontSize: 28, color: c.primary, marginRight: 12 },
-  searchInput: { flex: 1, color: c.ink, fontSize: 16, minHeight: 48 },
+  searchInput: { flex: 1, minWidth: 0, color: c.ink, fontSize: 16, minHeight: 48 },
+  clearSearch: {
+    width: 44,
+    height: 44,
+    marginLeft: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 8,
+  },
+  clearSearchIcon: { color: c.primary, fontSize: 24 },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
