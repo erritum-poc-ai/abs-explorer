@@ -122,6 +122,7 @@ function initialView() {
       id: seriesDefinitions[0].id,
       dataset: requestedDataset,
       filters: decodeFilters(params.get('filters')),
+      compare: params.get('compare'),
       topic,
       detail: false,
       start: cpi.observations[0].period,
@@ -133,6 +134,7 @@ function initialView() {
       id: seriesDefinitions[0].id,
       dataset: null,
       filters: {},
+      compare: null,
       topic,
       detail: false,
       start: cpi.observations[0].period,
@@ -143,6 +145,7 @@ function initialView() {
     id: definition.id,
     dataset: null,
     filters: {},
+    compare: null,
     topic,
     detail: requested === definition.id,
     start,
@@ -232,6 +235,8 @@ export default function App() {
   const [detail, setDetail] = useState(initial.detail);
   const [datasetId, setDatasetId] = useState<string | null>(initial.dataset);
   const [datasetFilters, setDatasetFilters] = useState<Record<string, string>>(initial.filters);
+  // Compared series apply only to the dataset first opened from a shared link.
+  const [datasetCompare, setDatasetCompare] = useState<string | null>(initial.compare);
   const [topic, setTopic] = useState<string | null>(initial.topic);
   const [searchIndex, setSearchIndex] = useState<SearchIndex | null>(null);
   const [indexStatus, setIndexStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
@@ -394,6 +399,7 @@ export default function App() {
     setDetail(false);
     setDatasetId(id);
     setDatasetFilters(filters);
+    setDatasetCompare(null);
     setMessage('');
     replaceUrl({ dataset: id, filters: encodeFilters(filters) });
   }
@@ -544,9 +550,14 @@ export default function App() {
                 item={openDataset}
                 initialFlowId={datasetId}
                 initialFilters={datasetFilters}
+                initialCompare={datasetCompare}
                 onOpenFeatured={openSeries}
-                onChange={(flowId, selection) =>
-                  replaceUrl({ dataset: flowId, filters: encodeFilters(selection) })
+                onChange={(flowId, selection, compare) =>
+                  replaceUrl({
+                    dataset: flowId,
+                    filters: encodeFilters(selection),
+                    compare: compare.join(','),
+                  })
                 }
               />
             </>

@@ -331,6 +331,29 @@ if (
   !liveRequests.some((url) => url.endsWith('/rest/data/ABS,RT,1.0.0/M2.M') || /\/M2\.M$/.test(url))
 )
   throw new Error('Changing a filter did not load the matching series');
+// Up to five series from one dataset share a chart and a breakdown table, kept in the link.
+const addToCompare = page.getByRole('button', { name: /^Add to comparison/ });
+await addToCompare.click();
+await page.getByRole('heading', { name: 'Comparing 1 of 5 series' }).waitFor();
+if (!(await addToCompare.isDisabled())) throw new Error('The same series could be added twice');
+await page.getByLabel('Measure', { exact: true }).selectOption('M1');
+await page.getByText('Turnover · Monthly', { exact: true }).waitFor();
+await addToCompare.click();
+await page.getByRole('heading', { name: 'Comparing 2 of 5 series' }).waitFor();
+await page.getByLabel(/^Line chart comparing 2 series, .*: Change, Turnover\./).waitFor();
+if (!decodeURIComponent(page.url()).includes('compare=M2.M,M1.M'))
+  throw new Error('Compared series not shared in URL');
+await page.getByRole('button', { name: 'Show breakdown table' }).click();
+await page
+  .getByLabel('Breakdown table, newest period first')
+  .getByText('1. Change', { exact: true })
+  .waitFor();
+await page.getByLabel(/^2026-10: Change -0\.4; Turnover 36,210\.75/).waitFor();
+await page.reload({ waitUntil: 'networkidle' });
+await page.getByRole('heading', { name: 'Comparing 2 of 5 series' }).waitFor();
+await page.getByRole('button', { name: 'Remove Change from the comparison' }).click();
+await page.getByRole('heading', { name: 'Comparing 1 of 5 series' }).waitFor();
+if (decodeURIComponent(page.url()).includes('M2.M,')) throw new Error('Removed series kept in URL');
 // ABS failures are explained instead of showing an empty chart.
 // Search finds series inside datasets; a match opens its dataset with that filter chosen.
 await page.goto(baseUrl, { waitUntil: 'networkidle' });
@@ -393,13 +416,15 @@ for (const width of [1280, 390]) {
   await page.goto(baseUrl, { waitUntil: 'networkidle' });
   await page.getByRole('heading', { name: 'Browse by topic' }).waitFor();
   axeFindings.push(...(await axeViolations(`topic tiles ${width}px`)));
-  await page.goto(`${baseUrl}/?dataset=RT`, { waitUntil: 'networkidle' });
-  await page.getByText('LIVE ABS DATA · NOT REVIEWED').waitFor();
-  axeFindings.push(...(await axeViolations(`live dataset ${width}px`)));
+  await page.goto(`${baseUrl}/?dataset=RT&compare=M1.M,M2.M`, { waitUntil: 'networkidle' });
+  await page.getByText('LIVE ABS DATA · NOT REVIEWED', { exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Comparing 2 of 5 series' }).waitFor();
+  await page.getByRole('button', { name: 'Show breakdown table' }).click();
+  axeFindings.push(...(await axeViolations(`live dataset and comparison ${width}px`)));
 }
 if (axeFindings.length) throw new Error(`Accessibility violations:\n${axeFindings.join('\n')}`);
 console.log(
-  'Web smoke passed: topic tiles, dataset catalogue, series search, dataset versions, CPI, monthly unemployment, GDP, trade balance, live dataset filters (mocked ABS), ranges, tables, CSV content, URL reload and axe WCAG 2.2 AA checks',
+  'Web smoke passed: topic tiles, dataset catalogue, series search, dataset versions, CPI, monthly unemployment, GDP, trade balance, live dataset filters and comparison (mocked ABS), ranges, tables, CSV content, URL reload and axe WCAG 2.2 AA checks',
 );
 await browser.close();
 
