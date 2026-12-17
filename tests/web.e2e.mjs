@@ -8,6 +8,17 @@ const browser = await chromium.launch({
 });
 const page = await browser.newPage();
 const baseUrl = process.env.E2E_BASE_URL || 'http://localhost:8081';
+const verifyStyleCsp = process.env.E2E_VERIFY_STYLE_CSP === '1';
+const styleViolations = [];
+if (verifyStyleCsp) {
+  await page.exposeFunction('recordStyleViolation', (directive) => styleViolations.push(directive));
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', ({ effectiveDirective }) => {
+      if (effectiveDirective.startsWith('style-src'))
+        void window.recordStyleViolation(effectiveDirective);
+    });
+  });
+}
 // Live datasets: answer ABS Data API requests for Retail Trade from fixtures and refuse every
 // other ABS request, so the smoke test is deterministic and never depends on the live API.
 const liveRequests = [];
@@ -29,7 +40,20 @@ await page.route('https://data.api.abs.gov.au/**', async (route) => {
   if (data) return json(retailData(data[1], data[2]));
   return route.abort('blockedbyclient');
 });
-await page.goto(baseUrl, { waitUntil: 'networkidle', timeout: 120000 });
+const homepage = await page.goto(baseUrl, { waitUntil: 'networkidle', timeout: 120000 });
+if (verifyStyleCsp) {
+  const csp = (await homepage.headerValue('content-security-policy')) ?? '';
+  const styleDirectives = csp
+    .split(';')
+    .map((part) => part.trim())
+    .filter((part) => part.startsWith('style-src'));
+  expect(styleDirectives).toEqual(["style-src 'self'"]);
+  await expect
+    .poll(() =>
+      page.locator('link#react-native-stylesheet').evaluate((el) => el.sheet?.cssRules.length ?? 0),
+    )
+    .toBeGreaterThan(0);
+}
 const expectedCommit = process.env.EXPECTED_APP_COMMIT;
 await page
   .getByText(
@@ -471,7 +495,8 @@ await page
 // selected point, at desktop and narrow widths. Only rule ids, counts and element tags print.
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core'), 'utf8');
 async function axeViolations(label) {
-  await page.addScriptTag({ content: axeSource });
+  // Load the test harness via Playwright, not an inline page script blocked by the export CSP.
+  await page.evaluate(axeSource);
   const violations = await page.evaluate(async () => {
     const result = await globalThis.axe.run(document, {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
@@ -514,6 +539,7 @@ for (const width of [1280, 390]) {
   axeFindings.push(...(await axeViolations(`live dataset and comparison ${width}px`)));
 }
 if (axeFindings.length) throw new Error(`Accessibility violations:\n${axeFindings.join('\n')}`);
+if (verifyStyleCsp) expect(styleViolations).toEqual([]);
 console.log(
   'Web smoke passed: topic tiles, dataset catalogue, series search, dataset versions, CPI, monthly unemployment, GDP, trade balance, live dataset filters and comparison (mocked ABS), ranges, tables, CSV content, URL reload and axe WCAG 2.2 AA checks',
 );

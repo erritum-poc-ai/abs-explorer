@@ -1,0 +1,15 @@
+/* Keep the root and the React Native ScrollViews sized to the viewport. */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+}
+
+#root {
+  display: flex;
+  flex: 1;
+}

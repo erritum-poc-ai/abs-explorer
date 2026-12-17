@@ -26,14 +26,19 @@ export const rolloutHeaders = new Set([
   'strict-transport-security',
 ]);
 
-/**
- * Exact previous values still accepted while a changed header rolls out (#198 lets the app
- * connect to the ABS Data API). Remove once staging and production both serve the new value.
- */
+/** Exact older deployed policies until staging and production both serve the new value. */
+const productionCsp =
+  "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; worker-src 'none'";
 export const rolloutPreviousValues = new Map([
   [
     'content-security-policy',
-    "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; worker-src 'none'",
+    new Set([
+      productionCsp,
+      productionCsp.replace(
+        "connect-src 'self';",
+        "connect-src 'self' https://data.api.abs.gov.au;",
+      ),
+    ]),
   ],
 ]);
 
@@ -42,7 +47,7 @@ export function unexpectedHeaders(actual) {
     .filter(([name, expected]) => {
       const value = actual[name]?.trim();
       if (value === undefined && rolloutHeaders.has(name)) return false;
-      if (value !== undefined && value === rolloutPreviousValues.get(name)) return false;
+      if (value !== undefined && rolloutPreviousValues.get(name)?.has(value)) return false;
       return value !== expected;
     })
     .map(([name]) => name);
