@@ -156,22 +156,41 @@ export async function applyBatch(
   for (const flow of accepted) listed.set(flow[0], flow);
   const ids = accepted.map(([id]) => id);
   const acceptedIds = new Set(ids);
+  const skipped = candidates.length - ids.length;
+  const summary = `${ids.length} ABS dataflows passed live structure, availability and sample-series validation; ${skipped} ${skipped === 1 ? 'candidate was' : 'candidates were'} not applied (validation failed or no current change). No datasets were removed.`;
+  const review =
+    'Series load live and are not reviewed. Review the current head and let required checks pass before merging. The workflow does not approve, merge or deploy this PR.';
+  const entries = accepted.map(([id, version]) => `- \`ABS:${id}(${version})\``);
+  const fullBody = [
+    summary,
+    '',
+    '<details>',
+    `<summary>Show all ${ids.length} validated datasets</summary>`,
+    '',
+    ...entries,
+    '',
+    '</details>',
+    '',
+    review,
+  ].join('\n');
+  // Respect GitHub's PR body size limit without imposing a dataset count limit.
+  const overflow = Buffer.byteLength(fullBody, 'utf8') > 65_536;
   return {
     list: sortFlows([...listed.values()]),
     excluded: files.excluded.filter(({ id }) => !acceptedIds.has(id)),
     ids,
     changed: ids.length > 0,
     title: `data: onboard ${ids.length} validated ABS datasets`,
-    body: [
-      `${ids.length} ABS dataflows passed live structure, availability and sample-series validation; ${candidates.length - ids.length} candidates were not applied (validation failed or no current change). No datasets were removed.`,
-      '',
-      ...accepted.slice(0, 100).map(([id, version]) => `- \`ABS:${id}(${version})\``),
-      ...(accepted.length > 100
-        ? ['', 'See the catalogue diff for the remaining validated dataflows.']
-        : []),
-      '',
-      'Series load live and are not reviewed. Review the current head and let required checks pass before merging. The workflow does not approve, merge or deploy this PR.',
-    ].join('\n'),
+    body: overflow
+      ? [
+          summary,
+          '',
+          'The full list exceeds the PR description limit. Download it below, or inspect the catalogue diff under **Files changed**.',
+          '',
+          review,
+        ].join('\n')
+      : fullBody,
+    overflowReport: overflow ? [summary, '', ...entries, ''].join('\n') : undefined,
   };
 }
 
@@ -179,6 +198,7 @@ async function main() {
   const { values } = parseArgs({
     options: {
       batch: { type: 'string' },
+      'overflow-report': { type: 'string' },
       action: { type: 'string' },
       id: { type: 'string' },
       version: { type: 'string' },
@@ -212,7 +232,17 @@ async function main() {
   };
   const outcome = values.batch
     ? await applyBatch(JSON.parse(await readFile(values.batch, 'utf8')), files, inventory, check)
-    : { ...(await applyProposal(proposal, files, inventory, check)), ids: [proposal.id] };
+    : {
+        ...(await applyProposal(proposal, files, inventory, check)),
+        ids: [proposal.id],
+        overflowReport: undefined,
+      };
+  let overflowPath = '';
+  if (outcome.overflowReport) {
+    overflowPath = values['overflow-report'] ?? '';
+    if (!overflowPath) throw new Error('Use --overflow-report <path> for an oversized batch');
+    await writeFile(overflowPath, outcome.overflowReport);
+  }
   console.log(outcome.changed ? outcome.title : `No change: ${outcome.body}`);
   if (outcome.changed) {
     await writeFile(paths.list, JSON.stringify(outcome.list, null, 1) + '\n');
@@ -229,6 +259,7 @@ async function main() {
     [
       `changed=${outcome.changed}`,
       `branch=${values.batch ? batchBranch : proposalBranch(proposal)}`,
+      `overflow_report=${overflowPath}`,
       `title=${outcome.title.replaceAll('\n', ' ')}`,
       `body<<${delimiter}`,
       outcome.body,

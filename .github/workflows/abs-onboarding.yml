@@ -68,10 +68,19 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
-            pnpm exec tsx tools/propose-abs-dataflow.ts --batch "$RUNNER_TEMP/abs-proposal/abs-discovery.json"
+            pnpm exec tsx tools/propose-abs-dataflow.ts --batch "$RUNNER_TEMP/abs-proposal/abs-discovery.json" \
+              --overflow-report "$RUNNER_TEMP/abs-proposal/validated-abs-datasets.md"
           else
             pnpm exec tsx tools/propose-abs-dataflow.ts --action "$ABS_ACTION" --id "$ABS_DATAFLOW" --version "$ABS_VERSION"
           fi
+      - name: Upload the full dataset list if it exceeds the PR description limit
+        if: steps.prepare.outputs.overflow_report != ''
+        id: dataset_list
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: validated-abs-datasets-${{ github.run_attempt }}
+          path: ${{ steps.prepare.outputs.overflow_report }}
+          if-no-files-found: error
       - name: Mint publisher token
         if: steps.prepare.outputs.changed == 'true'
         id: pr_app
@@ -98,3 +107,5 @@ jobs:
           title: ${{ steps.prepare.outputs.title }}
           body: |
             ${{ steps.prepare.outputs.body }}
+
+            ${{ steps.dataset_list.outputs.artifact-url && format('[Download the full list of validated datasets]({0})', steps.dataset_list.outputs.artifact-url) || '' }}
