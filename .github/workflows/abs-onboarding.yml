@@ -27,19 +27,19 @@ concurrency:
   group: abs-statistics-onboarding
   cancel-in-progress: false
 jobs:
-  select:
+  propose:
     if: >-
       github.repository == 'erritum-poc-ai/abs-explorer' && github.ref == 'refs/heads/main' &&
-      github.event_name == 'workflow_run' &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'workflow_run' &&
          github.event.workflow_run.path == '.github/workflows/abs-discovery.yml' &&
          github.event.workflow_run.head_repository.full_name == github.repository &&
          github.event.workflow_run.head_branch == 'main' &&
          github.event.workflow_run.conclusion == 'success' &&
-         (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')
+         (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')))
+    environment: automated-pr-publisher
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      candidates: ${{ steps.select.outputs.candidates }}
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,52 +50,28 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
-      - name: Read the trusted discovery report and dataflow PR history
-        id: select
+      - name: Download the trusted discovery report
+        if: github.event_name == 'workflow_run'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
           set -euo pipefail
-          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" \
-            --name "abs-discovery-$RUN_ATTEMPT" --dir "$RUNNER_TEMP/abs-proposal"
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=all&base=main&per_page=100" \
-            | jq '[.[][] | select(.head.label == (.base.repo.owner.login + ":" + .head.ref) and (.head.ref | startswith("chore/198-"))) | .head.ref]' \
-            > "$RUNNER_TEMP/abs-proposal-history.json"
-          pnpm exec tsx tools/abs-proposal-selection.ts "$RUNNER_TEMP/abs-proposal/abs-discovery.json" "$RUNNER_TEMP/abs-proposal-history.json"
-  propose:
-    needs: select
-    if: >-
-      github.repository == 'erritum-poc-ai/abs-explorer' && github.ref == 'refs/heads/main' &&
-      !cancelled() && (github.event_name == 'workflow_dispatch' ||
-        (needs.select.result == 'success' && needs.select.outputs.candidates != '[]'))
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        include: >-
-          ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[{"manual":true}]' || needs.select.outputs.candidates || '[]') }}
-    environment: automated-pr-publisher
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-      - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY"             --name "abs-discovery-$RUN_ATTEMPT" --dir "$RUNNER_TEMP/abs-proposal"
       - name: Check the dataflow and update the dataset list
         id: prepare
         env:
-          ABS_ACTION: ${{ inputs.action || matrix.action }}
-          ABS_DATAFLOW: ${{ inputs.dataflow || matrix.id }}
-          ABS_VERSION: ${{ inputs.version || matrix.version }}
-        run: pnpm exec tsx tools/propose-abs-dataflow.ts --action "$ABS_ACTION" --id "$ABS_DATAFLOW" --version "$ABS_VERSION"
+          ABS_ACTION: ${{ inputs.action }}
+          ABS_DATAFLOW: ${{ inputs.dataflow }}
+          ABS_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            pnpm exec tsx tools/propose-abs-dataflow.ts --batch "$RUNNER_TEMP/abs-proposal/abs-discovery.json"
+          else
+            pnpm exec tsx tools/propose-abs-dataflow.ts --action "$ABS_ACTION" --id "$ABS_DATAFLOW" --version "$ABS_VERSION"
+          fi
       - name: Mint publisher token
         if: steps.prepare.outputs.changed == 'true'
         id: pr_app
@@ -122,5 +98,3 @@ jobs:
           title: ${{ steps.prepare.outputs.title }}
           body: |
             ${{ steps.prepare.outputs.body }}
-
-            One PR per ABS dataflow change (#198). Review it, let the required checks run, then merge or close it yourself.
