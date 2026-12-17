@@ -256,6 +256,7 @@ export async function loadAvailability(
 export function periodFrequency(period: string): Frequency | null {
   if (periodIndex(period, 'monthly') !== null) return 'monthly';
   if (periodIndex(period, 'quarterly') !== null) return 'quarterly';
+  if (periodIndex(period, 'annual') !== null) return 'annual';
   return null;
 }
 
@@ -266,7 +267,7 @@ function valueName(dimension: Json | undefined, index: unknown) {
   return { id: value.id, name: cleanText(value.name, value.id) };
 }
 
-/** Parse an SDMX-JSON 1.0 data message holding exactly one monthly or quarterly series. */
+/** Parse an SDMX-JSON 1.0 data message holding exactly one monthly, quarterly or annual series. */
 export function parseLiveSeries(input: unknown, key: string): LiveSeries {
   const data = isObject(input) && isObject(input.data) ? input.data : null;
   const structure = isObject(data?.structure) ? data.structure : null;
@@ -317,7 +318,7 @@ export function parseLiveSeries(input: unknown, key: string): LiveSeries {
     const periodType = periodFrequency(period);
     if (!periodType || (frequency && frequency !== periodType) || seen.has(period))
       throw new Error(
-        `Only monthly or quarterly series can be charted (period "${period.slice(0, 20)}")`,
+        `Only monthly, quarterly or annual series can be charted (period "${period.slice(0, 20)}")`,
       );
     frequency = periodType;
     seen.add(period);

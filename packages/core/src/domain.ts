@@ -23,10 +23,14 @@ export function quarterIndex(period: string): number | null {
   return match?.[0] === period ? Number(match[1]) * 4 + Number(match[2]) - 1 : null;
 }
 
-export type Frequency = 'monthly' | 'quarterly';
+export type Frequency = 'monthly' | 'quarterly' | 'annual';
+
+/** Periods per year for each frequency. */
+export const periodsPerYear: Record<Frequency, number> = { monthly: 12, quarterly: 4, annual: 1 };
 
 export function periodIndex(period: string, frequency: Frequency): number | null {
   if (frequency === 'quarterly') return quarterIndex(period);
+  if (frequency === 'annual') return /^\d{4}$/.exec(period)?.[0] === period ? Number(period) : null;
   const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(period);
   return match?.[0] === period ? Number(match[1]) * 12 + Number(match[2]) - 1 : null;
 }
@@ -46,13 +50,14 @@ export function periodChoices(first: string, last: string, frequency: Frequency)
   const from = periodIndex(first, frequency);
   const to = periodIndex(last, frequency);
   if (from === null || to === null || from > to) return [];
-  const perYear = frequency === 'monthly' ? 12 : 4;
+  const perYear = periodsPerYear[frequency];
   return Array.from({ length: to - from + 1 }, (_, offset) => {
     const index = from + offset;
     const year = Math.floor(index / perYear)
       .toString()
       .padStart(4, '0');
     const part = (index % perYear) + 1;
+    if (frequency === 'annual') return year;
     return frequency === 'monthly'
       ? `${year}-${String(part).padStart(2, '0')}`
       : `${year}-Q${part}`;
@@ -137,9 +142,13 @@ export function csvCell(value: string): string {
 }
 
 export function observationsCsv(
-  snapshot: Snapshot,
+  snapshot: Pick<
+    Snapshot,
+    'requestUrl' | 'dataflow' | 'seriesKey' | 'retrievedAt' | 'observations'
+  >,
   observations: Observation[],
   unit = 'Index number',
+  note = 'Coverage before the first returned period is unknown. ABS API beta data may be revised.',
 ): string {
   const sourceUrl = trustedAbsUrl(snapshot.requestUrl)
     ? snapshot.requestUrl
@@ -153,10 +162,7 @@ export function observationsCsv(
       'Coverage in snapshot',
       `${snapshot.observations[0]?.period ?? 'unknown'} to ${snapshot.observations.at(-1)?.period ?? 'unknown'}`,
     ],
-    [
-      'Note',
-      'Coverage before the first returned period is unknown. ABS API beta data may be revised.',
-    ],
+    ['Note', note],
     ['Period', unit, 'Status', 'Comment', 'Source attributes (JSON)'],
     ...observations.map((item) => [
       item.period,

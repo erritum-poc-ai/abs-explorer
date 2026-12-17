@@ -72,6 +72,7 @@ function structureMessage(overrides: { time?: unknown[]; codes?: unknown[] } = {
           codes: [
             { id: 'A', name: 'Annual' },
             { id: 'M', name: 'Monthly' },
+            { id: 'S', name: 'Half-yearly' },
           ],
         },
       ],
@@ -98,7 +99,11 @@ const availabilityMessage = (values: Record<string, string[]>) => ({
   },
 });
 
-function dataMessage(periods = ['2026-09', '2026-10'], values: unknown[] = [1.5, null]) {
+function dataMessage(
+  periods = ['2026-09', '2026-10'],
+  values: unknown[] = [1.5, null],
+  annual = false,
+) {
   return {
     data: {
       dataSets: [
@@ -115,7 +120,10 @@ function dataMessage(periods = ['2026-09', '2026-10'], values: unknown[] = [1.5,
         dimensions: {
           series: [
             { id: 'MEASURE', values: [{ id: 'M1', name: 'Turnover' }] },
-            { id: 'FREQ', values: [{ id: 'M', name: 'Monthly' }] },
+            {
+              id: 'FREQ',
+              values: [annual ? { id: 'A', name: 'Annual' } : { id: 'M', name: 'Monthly' }],
+            },
           ],
           observation: [{ id: 'TIME_PERIOD', values: periods.map((id) => ({ id, name: id })) }],
         },
@@ -215,9 +223,18 @@ describe('live ABS datasets', () => {
     ]);
   });
 
-  it('refuses annual, mismatched, non-numeric or empty series', () => {
-    expect(() => parseLiveSeries(dataMessage(['2025', '2026']), 'M1.M')).toThrow(
-      'Only monthly or quarterly',
+  it('parses annual series', () => {
+    const series = parseLiveSeries(dataMessage(['2025', '2026'], [1, 2], true), 'M1.A');
+    expect(series.frequency).toBe('annual');
+    expect(series.observations.map(({ period }) => period)).toEqual(['2025', '2026']);
+  });
+
+  it('refuses mixed or unknown periods, mismatched, non-numeric or empty series', () => {
+    expect(() => parseLiveSeries(dataMessage(['2025', '2026-Q1']), 'M1.M')).toThrow(
+      'Only monthly, quarterly or annual',
+    );
+    expect(() => parseLiveSeries(dataMessage(['2011-01-01/P9Y', '2026']), 'M1.M')).toThrow(
+      'Only monthly, quarterly or annual',
     );
     expect(() => parseLiveSeries(dataMessage(), 'M2.M')).toThrow('not the one requested');
     expect(() => parseLiveSeries(dataMessage(undefined, ['abc', 2]), 'M1.M')).toThrow(
@@ -247,7 +264,7 @@ describe('live ABS datasets', () => {
 });
 
 describe('dataflow checks', () => {
-  it('adds a dataflow only after a real monthly or quarterly series loads', async () => {
+  it('adds a dataflow only after a real monthly, quarterly or annual series loads', async () => {
     const { fetcher } = mockFetch({
       '/rest/dataflow/ABS/RT/1.0.0': structureMessage(),
       'availableconstraint/ABS,RT,1.0.0/.M': availabilityMessage({ MEASURE: ['M1'], FREQ: ['M'] }),
@@ -266,7 +283,22 @@ describe('dataflow checks', () => {
     });
   });
 
-  it('treats data confined to one calendar year as point-in-time, not monthly or quarterly', () => {
+  it('accepts a dataflow with only annual data', async () => {
+    const availability = availabilityMessage({ MEASURE: ['M1'], FREQ: ['A'] });
+    const { fetcher } = mockFetch({
+      '/rest/dataflow/ABS/RT/1.0.0': structureMessage(),
+      'availableconstraint/ABS,RT,1.0.0/.A': availability,
+      'availableconstraint/ABS,RT,1.0.0/all': availability,
+      '/rest/data/ABS,RT,1.0.0/M1.A': dataMessage(['2021', '2023'], [1, 2], true),
+    });
+    expect(await checkDataflow(flow, fetcher)).toMatchObject({
+      addable: true,
+      frequencies: ['A'],
+      sampleKey: 'M1.A',
+    });
+  });
+
+  it('treats data confined to one calendar year as point-in-time', () => {
     const range = (start: string, end: string) => ({ start, end });
     expect(singleYear(range('2016-01-01T00:00:00', '2016-12-31T23:59:59'))).toBe('2016');
     expect(singleYear(range('2016-01-01T00:00:00', '2021-12-31T23:59:59'))).toBeNull();
@@ -277,12 +309,12 @@ describe('dataflow checks', () => {
   it('explains why a dataflow cannot be added', async () => {
     const annual = mockFetch({
       '/rest/dataflow/ABS/RT/1.0.0': structureMessage(),
-      'availableconstraint/ABS,RT,1.0.0/all': availabilityMessage({ MEASURE: ['M1'], FREQ: ['A'] }),
+      'availableconstraint/ABS,RT,1.0.0/all': availabilityMessage({ MEASURE: ['M1'], FREQ: ['S'] }),
     });
     expect(await checkDataflow(flow, annual.fetcher)).toMatchObject({
       addable: false,
-      reason: 'No monthly or quarterly data',
-      detail: 'Frequencies: A',
+      reason: 'No monthly, quarterly or annual data',
+      detail: 'Frequencies: S',
     });
     expect(await checkDataflow(flow, mockFetch({}).fetcher)).toMatchObject({
       addable: false,

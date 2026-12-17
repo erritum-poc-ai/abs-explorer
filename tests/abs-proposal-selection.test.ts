@@ -49,8 +49,13 @@ describe('automatic ABS dataflow proposals', () => {
     const rest = proposalBranch({ action: 'update', id: 'RT__X', version: '1.0.0' }).slice(6);
     expect(rest).toBe('198-update-rt-x-1-0-0');
     expect(/^[a-z0-9-]+$/.test(rest) && !rest.includes('--') && !rest.endsWith('-')).toBe(true);
-    const many = Array.from({ length: 50 }, (_, i) => flow(`FLOW_${i}`));
-    expect(selectAbsProposals(report(many, [], []), [], [])).toHaveLength(maxProposalsPerRun);
+    const many = Array.from({ length: 51 }, (_, i) => flow(`FLOW_${i}`));
+    const selected = selectAbsProposals(report(many, [], []), [], []);
+    expect(maxProposalsPerRun).toBe(50);
+    expect(selected).toHaveLength(maxProposalsPerRun);
+    expect(selectAbsProposals(report(many, [], []), selected.map(proposalBranch), [])).toEqual([
+      { action: 'add', id: 'FLOW_50', version: '1.0.0' },
+    ]);
   });
 
   it('rejects incomplete reports and invalid references', () => {
@@ -63,7 +68,7 @@ describe('automatic ABS dataflow proposals', () => {
     const discovery = parse(readFileSync('.github/workflows/abs-discovery.yml', 'utf8'));
     const proposal = parse(readFileSync('.github/workflows/abs-onboarding.yml', 'utf8'));
     expect(discovery.name).toBe('Find new ABS statistics');
-    expect(discovery.on.schedule).toEqual([{ cron: '47 3 1 * *' }]);
+    expect(discovery.on.schedule).toEqual([{ cron: '47 3 * * *' }]);
     expect(proposal.name).toBe('Propose adding ABS statistics');
     expect(proposal.on.workflow_run).toEqual({
       workflows: [discovery.name],
@@ -121,8 +126,8 @@ describe('applying a dataflow proposal', () => {
   const annual = async (checked: DataflowEntry): Promise<DataflowCheck> => ({
     flow: checked,
     addable: false,
-    reason: 'No monthly or quarterly data',
-    detail: 'Frequencies: A',
+    reason: 'No monthly, quarterly or annual data',
+    detail: 'Frequencies: S',
   });
 
   it('adds a dataflow only after the check passes, keeping the list sorted', async () => {
@@ -153,8 +158,8 @@ describe('applying a dataflow proposal', () => {
         id: 'RT',
         version: '1.0.0',
         name: 'Retail Trade',
-        reason: 'No monthly or quarterly data',
-        detail: 'Frequencies: A',
+        reason: 'No monthly, quarterly or annual data',
+        detail: 'Frequencies: S',
       },
     ]);
     const again = await applyProposal(

@@ -108,11 +108,14 @@ describe('headline series', () => {
     expect(headlineCode(region, ['AUS', '2'], '1')).toBe('AUS');
   });
 
-  it('chooses frequency first and offers only monthly or quarterly data', () => {
+  it('chooses frequency first, monthly before quarterly before annual', () => {
     expect(headlineCode(freq, ['A', 'Q', 'M'])).toBe('M');
     expect(headlineCode(freq, ['A', 'Q'])).toBe('Q');
-    expect(headlineCode(freq, ['A'])).toBeUndefined();
-    expect(dimensionChoices(freq, ['A', 'Q'])).toEqual([code('Q', 'Quarterly')]);
+    expect(headlineCode(freq, ['A'])).toBe('A');
+    expect(headlineCode(freq, ['S'])).toBeUndefined();
+    expect(dimensionChoices(freq, ['A', 'Q', 'S']).map(({ id }) => id)).toEqual(
+      freq.codes.map(({ id }) => id).filter((id) => id === 'A' || id === 'Q'),
+    );
     expect(choiceOrder([region, freq, sex]).map(({ id }) => id)).toEqual(['FREQ', 'REGION', 'SEX']);
   });
 });

@@ -628,10 +628,10 @@ export default function App() {
                     <Text style={styles.count}>{datasets.length} datasets</Text>
                   </View>
                   <Text style={styles.bodyMuted}>
-                    Each statistic is an ABS dataset (dataflow) with monthly or quarterly data,
-                    grouped by ABS topic. Reviewed datasets show their reviewed series with saved
-                    data; every series in every dataset can be explored live from ABS. Search finds
-                    datasets and the series inside them.
+                    Each statistic is an ABS dataset (dataflow) with monthly, quarterly or annual
+                    data, grouped by ABS topic. Reviewed datasets show their reviewed series with
+                    saved data; every series in every dataset can be explored live from ABS. Search
+                    finds datasets and the series inside them.
                   </Text>
                   <View style={styles.tiles}>
                     {[
@@ -751,7 +751,7 @@ export default function App() {
                       <Text style={styles.cardTitle}>No matching statistics</Text>
                       <Text style={styles.bodyMuted}>
                         Try “CPI”, “unemployment”, “retail” or “building”. Only ABS datasets with
-                        monthly or quarterly data are listed.
+                        monthly, quarterly or annual data are listed.
                       </Text>
                       <Button label="Clear search" secondary onPress={() => changeQuery('')} />
                     </View>

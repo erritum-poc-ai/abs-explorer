@@ -2,8 +2,9 @@ name: Find new ABS statistics
 on:
   workflow_dispatch:
   schedule:
-    # Monthly on the 1st, after the daily ABS release sync (02:17 UTC). Dataflows change rarely.
-    - cron: '47 3 1 * *'
+    # Daily during annual-data onboarding, after the independent ABS release sync.
+    # Once the backlog has been reviewed, restore monthly on the 1st: '47 3 1 * *'.
+    - cron: '47 3 * * *'
 permissions:
   contents: read
   actions: read

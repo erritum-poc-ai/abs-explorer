@@ -76,6 +76,7 @@ CI enforces static web export budgets via `tools/check-bundle-budget.mjs` after 
 
 - **Raw web JS:** `<= 1,550,000` bytes (~1.51 MiB; current 12-series export is ~1.30 MiB / ~235 KiB gzipped)
 - **Gzipped web JS:** `<= 450,000` bytes
-- **Total static export (`apps/explorer/dist`):** `<= 1,650,000` bytes
+- **Static export excluding the on-demand search index (`apps/explorer/dist`):** `<= 1,650,000` bytes
+- **On-demand ABS search index (`abs-search-index.json`):** `<= 600,000` bytes raw and `<= 150,000` bytes gzipped
 
 **Code/data-splitting evaluation:** Bundling the 12 static JSON snapshots directly keeps the single-bundle Cloudflare Assets export deterministic, offline-capable, and within ~235 KiB gzipped (~43 KiB raw per 3 quarterly series). Once the catalogue approaches ~25+ series or crosses the 1.55 MB raw / 450 KiB gzip budget, split historical snapshots into hashed static JSON files under `public/data/` fetched on demand by series detail and lazy-load `Chart` with `React.lazy`, preserving static Workers Assets deployment and `staging-file-sbom.mjs` file-hash verification.

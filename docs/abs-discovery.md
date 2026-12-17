@@ -1,6 +1,8 @@
 # Discover and propose new ABS statistics
 
-**Find new ABS statistics** runs monthly on the 1st at 03:47 UTC (14:17 ACDT, 13:47 ACST) and can be dispatched on `main`. Dataflows are added or retired rarely, so a daily scan isn't needed. It only generates a report. A separate workflow, **Propose adding ABS statistics**, automatically uses a successful report to open separate PRs. **Refresh existing ABS statistics** runs independently, even if discovery or proposal fails.
+**Find new ABS statistics** runs daily at 03:47 UTC (14:17 ACDT, 13:47 ACST) while the annual backlog is being reviewed and can be dispatched on `main`. It only generates a report. A separate workflow, **Propose adding ABS statistics**, uses a successful report to open up to 50 PRs per run, one per dataflow change. **Refresh existing ABS statistics** runs independently, even if discovery or proposal fails.
+
+Once the annual backlog has been proposed and reviewed (no remaining annual proposals to review), restore `47 3 1 * *` in `.github/workflows/abs-discovery.yml` and update the schedule test: monthly on the 1st at the same time.
 
 ## All ABS datasets (live, not reviewed)
 
@@ -13,7 +15,7 @@ Two generated files support browsing and search; both are written by `tools/abs-
 
 Dataflows whose IDs differ only by a trailing year (`BA_LGA2018` to `BA_LGA2026`) are shown as one dataset, newest first.
 
-**Explore dataset** opens the dataflow (`?dataset=<ID>`). The app loads its structure from the ABS Data API and opens on a headline series: the first reviewed series' dimensions if there is one, otherwise Australia, Persons, Seasonally adjusted and All groups or Total where available, monthly before quarterly. Frequency is chosen first and only monthly or quarterly values are offered. After each choice the app asks ABS (`availableconstraint`) which values still have data; later choices keep their previous value if it still has data. Dimensions with a single value are shown as text, and frequency and adjustment sit under **More options**. When the selection matches a reviewed series, the page links to it.
+**Explore dataset** opens the dataflow (`?dataset=<ID>`). The app loads its structure from the ABS Data API and opens on a headline series: the first reviewed series' dimensions if there is one, otherwise Australia, Persons, Seasonally adjusted and All groups or Total where available, monthly before quarterly before annual. Frequency is chosen first and only monthly, quarterly or annual values are offered. After each choice the app asks ABS (`availableconstraint`) which values still have data; later choices keep their previous value if it still has data. Dimensions with a single value are shown as text, and frequency and adjustment sit under **More options**. When the selection matches a reviewed series, the page links to it.
 
 The list is generated, not hand-written:
 
@@ -23,18 +25,20 @@ pnpm exec tsx tools/check-abs-dataflows.ts --out packages/core/src/abs-dataflows
   --report /tmp/abs-check-report.json --progress /tmp/abs-check.jsonl
 ```
 
-For each dataflow in the ABS inventory, the check reads the structure exactly as the app does, asks ABS which frequencies have data, then walks the dimensions choosing only available values (monthly first, then quarterly) and loads and parses that real series. A dataflow is listed only if that succeeds. Anything else is recorded in [ABS dataflows not listed in the app](abs-dataflows-excluded.md) with a reason:
+For each dataflow in the ABS inventory, the check reads the structure exactly as the app does, asks ABS which frequencies have data, then walks the dimensions choosing only available values (monthly first, then quarterly, then annual) and loads and parses that real series. A dataflow is listed only if that succeeds. Anything else is recorded in [ABS dataflows not listed in the app](abs-dataflows-excluded.md) with a reason:
 
-- **No monthly or quarterly data**: annual, census or other point-in-time data. The app charts only monthly and quarterly periods. A dataflow without a frequency dimension whose data covers exactly one calendar year is treated as point-in-time (census) data.
+- **No monthly, quarterly or annual data**: census or other point-in-time data, or another frequency (such as half-yearly). The app charts monthly (`YYYY-MM`), quarterly (`YYYY-Qn`) and annual (`YYYY`) periods. A dataflow without a frequency dimension whose data covers exactly one calendar year is treated as point-in-time (census) data.
 - **ABS reports no data**: the dataflow is defined but has no observations.
 - **Structure could not be read** or **No series could be loaded and charted**: the structure, a codelist or the sample series did not validate, or ABS returned an error. Most current cases are census structures larger than the 10 MB safety limit. These get one retry. Rerun the check later; ABS can be temporarily unavailable.
 - **ABS test dataflow, not a statistic**: ABS's own `TEST` placeholder.
 
-On 17 December 2026, 80 of the 1,229 ABS dataflows were listed: 1,081 had no monthly or quarterly data, 67 structures exceeded the safety limit and one was the test dataflow.
+The initial inventory listed 80 of 1,229 ABS dataflows: 1,081 had no monthly or quarterly data, 67 structures exceeded the safety limit and one was the test dataflow. For annual support (#208), 370 previously excluded dataflows were rechecked: 318 passed and were taken off the excluded list, making them eligible for individual proposals. Of the remaining 52, 41 cover a single year, 7 have no numeric series or returned an ABS error, 3 use other period formats and 1 is half-yearly.
+
+Annual periods are calendar years (`YYYY`). The live annual chart, data table and web CSV respect the selected year range. The search index remains available for annual series and has its own size budget because the browser only fetches it on search.
 
 The report also records each dataflow's observation count and the maximum possible number of series (the product of available codes per dimension). Use `--only <ID>` to check single dataflows.
 
-The monthly discovery report compares the live inventory with this list (`catalogue` in the JSON and the step summary): dataflows ABS publishes that are not listed (new, or previously not addable), version changes, and listed dataflows ABS no longer publishes.
+The discovery report compares the live inventory with this list (`catalogue` in the JSON and the step summary): dataflows ABS publishes that are not listed (new, or previously not addable), version changes, and listed dataflows ABS no longer publishes.
 
 ## Read the report
 
@@ -59,7 +63,7 @@ After a successful discovery run on `main`, **Propose adding ABS statistics** op
 - **update**: a listed dataflow with a new version (`chore/198-update-…`).
 - **remove**: a listed dataflow missing from the ABS inventory (`chore/198-remove-…`). An omission does not prove withdrawal; check ABS before merging.
 
-Each job runs the full dataflow check again (`tools/propose-abs-dataflow.ts`). An addable dataflow is added to `packages/core/src/abs-dataflows.json`; one that is not addable is recorded in `docs/evidence/abs-dataflows-excluded.json` and `docs/abs-dataflows-excluded.md` with its reason, so it is not proposed again until ABS publishes a new version. Dataflows already recorded at the same version, and changes that already have an open or closed PR on their branch, are skipped. At most 20 PRs are opened per run; the rest follow next month. A failure for one dataflow does not stop the others. These PRs touch the same files, so after merging one, update the remaining branches from `main` if they conflict. Manual dispatch accepts an action, a dataflow ID and an optional version.
+Each job runs the full dataflow check again (`tools/propose-abs-dataflow.ts`). An addable dataflow is added to `packages/core/src/abs-dataflows.json`; one that is not addable is recorded in `docs/evidence/abs-dataflows-excluded.json` and `docs/abs-dataflows-excluded.md` with its reason, so it is not proposed again until ABS publishes a new version. Dataflows already recorded at the same version, and changes that already have an open or closed PR on their branch, are skipped. At most 50 PRs are opened per run; the rest follow on later runs. A failure for one dataflow does not stop the others. These PRs touch the same files, so after merging one, regenerate conflicting proposals from current `main` with a manual dispatch of **Propose adding ABS statistics**. It accepts an action, a dataflow ID and an optional version. Recheck and review the regenerated PR head before merging.
 
 Review the PR against the official ABS source. Let the normal required checks run, then merge it yourself or close it. The workflow does not approve, merge, or deploy the PR. Series from a merged dataflow load live and are labelled not reviewed.
 
