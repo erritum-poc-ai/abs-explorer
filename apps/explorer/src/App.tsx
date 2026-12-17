@@ -243,7 +243,7 @@ const guidePanelId = 'user-guide';
 export default function App() {
   const [initial] = useState(initialView);
   const [detail, setDetail] = useState(initial.detail);
-  const [guidePreference, setGuidePreference] = useState<boolean | null>(null);
+  const [showGuide, setShowGuide] = useState(false);
   const [datasetId, setDatasetId] = useState<string | null>(initial.dataset);
   const [datasetFilters, setDatasetFilters] = useState<Record<string, string>>(initial.filters);
   // Compared series apply only to the dataset first opened from a shared link.
@@ -269,7 +269,6 @@ export default function App() {
   const [chartMode, setChartMode] = useState<'line' | 'combined'>('combined');
   const { width } = useWindowDimensions();
   const sideBySide = width >= 1024;
-  const showGuide = guidePreference ?? sideBySide;
   const guideWidth = Math.min(440, Math.max(320, width * 0.32));
   const explorerWidth = sideBySide && showGuide ? width - guideWidth : width;
   const compact = explorerWidth < 760;
@@ -513,7 +512,7 @@ export default function App() {
           label={showGuide ? 'Hide guide' : 'Show guide'}
           disclosure={{ expanded: showGuide, controls: guidePanelId }}
           secondary
-          onPress={() => setGuidePreference(!showGuide)}
+          onPress={() => setShowGuide((visible) => !visible)}
         />
       </View>
       <View style={[styles.layout, sideBySide && styles.layoutWide]}>
