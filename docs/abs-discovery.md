@@ -1,6 +1,6 @@
 # Discover and propose new ABS statistics
 
-The **ABS statistics discovery** workflow is independent of **ABS latest releases**. Discovery runs Mondays at 03:47 UTC and can be dispatched on `main`. It does not modify the catalogue or create PRs. Existing snapshots still refresh through the release sync even if discovery fails.
+The **ABS statistics discovery** workflow is independent of **ABS latest releases**. Discovery runs daily at 03:47 UTC (14:17 ACDT, 13:47 AEST) and can be dispatched on `main`. It does not modify the catalogue or create PRs. Existing snapshots still refresh through the release sync even if discovery fails.
 
 ## Read the report
 
