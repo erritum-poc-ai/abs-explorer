@@ -14,6 +14,14 @@ import {
   type LiveStructure,
 } from '../../../packages/core/src/live-abs';
 import { Chart } from './Chart';
+import { CompareView } from './CompareView';
+import {
+  compareBlocker,
+  compareLabels,
+  compareLimit,
+  compareSelections,
+  type CompareLine,
+} from './compare-model';
 import {
   choiceOrder,
   dimensionChoices,
@@ -30,11 +38,31 @@ const fetcher: LiveFetch = (url, init) =>
   fetch(url, { ...init, credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' });
 
 const label = (value: string) => value.split(': ').slice(1).join(': ') || value;
-const decimalsOf = (series: LiveSeries) =>
+const decimalsOf = (series: Pick<LiveSeries, 'observations'>) =>
   Math.min(
     3,
     Math.max(0, ...series.observations.map((item) => item.valueText.split('.')[1]?.length ?? 0)),
   );
+const unitOf = (series: LiveSeries) => {
+  const multiplier = label(series.multiplier);
+  return (
+    (label(series.unit) || 'Value') +
+    (multiplier && multiplier !== 'Units' ? ` (${multiplier})` : '')
+  );
+};
+const compareLine = (
+  key: string,
+  selection: Record<string, string>,
+  url: string,
+  series: LiveSeries,
+): CompareLine => ({
+  key,
+  selection,
+  url,
+  unit: unitOf(series),
+  frequency: series.frequency,
+  observations: series.observations,
+});
 const format = (value: number | null, decimals: number) =>
   value === null
     ? 'Not available'
@@ -82,6 +110,7 @@ export function DatasetView({
   item: { flow: headFlow, name, featured, versions },
   initialFlowId,
   initialFilters,
+  initialCompare,
   onOpenFeatured,
   onChange,
 }: {
@@ -90,9 +119,11 @@ export function DatasetView({
   initialFlowId?: string | null;
   /** Values to choose first (from a search match or a shared link), where ABS has data. */
   initialFilters?: Readonly<Record<string, string>>;
+  /** Compared series keys from a shared link (`KEY,KEY`); unknown codes are ignored. */
+  initialCompare?: string | null;
   onOpenFeatured: (id: string) => void;
-  /** Called with the dataflow and full selection once a series is chosen, for the URL. */
-  onChange?: (flowId: string, selection: Record<string, string>) => void;
+  /** Called with the dataflow, full selection and compared keys when they change, for the URL. */
+  onChange?: (flowId: string, selection: Record<string, string>, compare: string[]) => void;
 }) {
   const [flow, setFlow] = useState<DataflowEntry>(
     () => versions.find((version) => version.flow[0] === initialFlowId)?.flow ?? headFlow,
@@ -106,6 +137,12 @@ export function DatasetView({
   const [load, setLoad] = useState<Load>({ status: 'idle' });
   const [showTable, setShowTable] = useState(false);
   const [showMore, setShowMore] = useState(false);
+  const [compare, setCompare] = useState<CompareLine[]>([]);
+  const [compareStatus, setCompareStatus] = useState('');
+  // Keys for the URL; a shared link's keys are kept until its series have loaded.
+  const compareKeys = useRef<string[]>(
+    (initialCompare ?? '').split(',').filter(Boolean).slice(0, compareLimit),
+  );
   // Ignore responses that arrive after the user has moved on.
   const request = useRef(0);
   // Starting filters apply to the version first opened, not to one chosen later.
@@ -135,7 +172,7 @@ export function DatasetView({
     }
     setOptions(nextOptions);
     setSelection(picked);
-    onChange?.(flow[0], picked);
+    onChange?.(flow[0], picked, compareKeys.current);
     setLoad({ status: 'loading', message: 'Loading the series from ABS…' });
     const key = seriesKey(nextStructure, picked);
     const loaded = await loadSeries(flow, key, fetcher);
@@ -151,6 +188,7 @@ export function DatasetView({
       .then((nextStructure) => {
         if (id !== request.current) return;
         setStructure(nextStructure);
+        if (flow === startFlow.current && initialCompare) void loadCompare(nextStructure);
         const reviewed = featured.find(
           ({ dataflow }) => dataflow === `ABS:${flow[0]}(${flow[1]})`,
         )?.dimensions;
@@ -167,9 +205,43 @@ export function DatasetView({
     // dataset list and the first render; the view is remounted (keyed by ID) for another dataset.
   }, [flow, featured]);
 
+  function updateCompare(next: CompareLine[]) {
+    setCompare(next);
+    compareKeys.current = next.map(({ key }) => key);
+    onChange?.(flow[0], selection, compareKeys.current);
+  }
+
+  // Series from a shared comparison link load alongside the headline series.
+  async function loadCompare(nextStructure: LiveStructure) {
+    const selections = compareSelections(initialCompare ?? null, nextStructure.dimensions);
+    if (!selections.length) return;
+    setCompareStatus(`Loading ${selections.length} compared series from ABS…`);
+    const results = await Promise.allSettled(
+      selections.map(async (picked) => {
+        const key = seriesKey(nextStructure, picked);
+        const loaded = await loadSeries(flow, key, fetcher);
+        return compareLine(key, picked, loaded.url, loaded.series);
+      }),
+    );
+    const lines: CompareLine[] = [];
+    for (const result of results)
+      if (result.status === 'fulfilled' && !compareBlocker(lines, result.value))
+        lines.push(result.value);
+    setCompare(lines);
+    compareKeys.current = lines.map(({ key }) => key);
+    setCompareStatus(
+      lines.length < selections.length
+        ? `${selections.length - lines.length} compared series could not be loaded from ABS.`
+        : '',
+    );
+  }
+
   function chooseVersion(id: string) {
     const next = versions.find((version) => version.flow[0] === id)?.flow;
     if (!next || next === flow) return;
+    setCompare([]);
+    compareKeys.current = [];
+    setCompareStatus('');
     setStructure(null);
     setSeries(null);
     setOptions({});
@@ -211,6 +283,12 @@ export function DatasetView({
   const technical = dimensions.filter(
     ({ id }) => (options[id]?.length ?? 0) > 1 && technicalDimensions.has(id),
   );
+  const candidate =
+    series && load.status !== 'error'
+      ? compareLine(series.key, selection, series.url, series.series)
+      : null;
+  const blocker = candidate ? compareBlocker(compare, candidate) : null;
+  const labels = structure ? compareLabels(compare, structure.dimensions) : [];
   const codeName = (dimensionId: string, code: string | undefined) =>
     structure?.dimensions.find(({ id }) => id === dimensionId)?.codes.find(({ id }) => id === code)
       ?.name ?? code;
@@ -335,6 +413,34 @@ export function DatasetView({
           />
         </>
       )}
+      {candidate && (
+        <View style={styles.group}>
+          <SmallButton
+            text={`Add to comparison (${compare.length} of ${compareLimit})`}
+            disabled={blocker !== null}
+            onPress={() => updateCompare([...compare, candidate])}
+          />
+          {blocker && compare.length > 0 && <Text style={styles.muted}>{blocker}</Text>}
+        </View>
+      )}
+      {compareStatus !== '' && (
+        <Text accessibilityLiveRegion="polite" style={styles.muted}>
+          {compareStatus}
+        </Text>
+      )}
+      {compare.length > 0 && (
+        <CompareView
+          dataflow={`ABS:${flow[0]}(${flow[1]})`}
+          lines={compare}
+          labels={labels}
+          decimals={Math.max(
+            0,
+            ...compare.map((line) => decimalsOf({ observations: line.observations })),
+          )}
+          onRemove={(key) => updateCompare(compare.filter((line) => line.key !== key))}
+          onClear={() => updateCompare([])}
+        />
+      )}
     </View>
   );
 }
@@ -351,10 +457,7 @@ function LiveSeriesView({
   toggleTable: () => void;
 }) {
   const decimals = decimalsOf(series);
-  const multiplier = label(series.multiplier);
-  const unit =
-    (label(series.unit) || 'Value') +
-    (multiplier && multiplier !== 'Units' ? ` (${multiplier})` : '');
+  const unit = unitOf(series);
   const values = series.observations.filter((item) => item.value !== null);
   const latest = values.at(-1);
   const first = series.observations[0].period;

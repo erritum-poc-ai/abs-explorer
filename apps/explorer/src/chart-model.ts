@@ -18,7 +18,7 @@ export const nativeTargetSize = 44;
 /** SVG axis text size in CSS pixels (the web chart is drawn without scaling). */
 export const axisFontSize = 13;
 const axisCharWidth = 7.5;
-const axisGap = 10;
+export const axisGap = 10;
 
 export type ChartMode = 'line' | 'combined';
 export type ChartNavKey = 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End' | 'Escape';
