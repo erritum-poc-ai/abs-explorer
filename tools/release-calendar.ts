@@ -25,7 +25,20 @@ function text(root: Node): string {
   return 'childNodes' in root ? root.childNodes.map(text).join(' ') : '';
 }
 
+const RELEASE_PATH = /^\/(?:statistics|articles|media-centre)\/[a-z0-9/-]+$/i;
+// Same-site ABS pages that are not statistical releases (Census guides, corporate reporting,
+// methodology). They are counted separately so they do not mark discovery as degraded.
+const OUT_OF_SCOPE_PATH = /^\/(?:census|about|methodologies)\/[a-z0-9/-]+$/i;
+
 export function safeReleaseUrl(href: string): string | null {
+  return canonicalAbsUrl(href, RELEASE_PATH);
+}
+
+export function isOutOfScopeAbsPage(href: string): boolean {
+  return canonicalAbsUrl(href, OUT_OF_SCOPE_PATH) !== null;
+}
+
+function canonicalAbsUrl(href: string, path: RegExp): string | null {
   if (
     href.length > 512 ||
     href !== href.trim() ||
@@ -46,7 +59,7 @@ export function safeReleaseUrl(href: string): string | null {
       url.hash
     )
       return null;
-    if (!/^\/(?:statistics|articles|media-centre)\/[a-z0-9/-]+$/i.test(url.pathname)) return null;
+    if (!path.test(url.pathname)) return null;
     return url.href.replace(/\/$/, '');
   } catch {
     return null;
@@ -56,6 +69,7 @@ export function safeReleaseUrl(href: string): string | null {
 export function parseCalendarPage(html: string): {
   entries: ReleaseEntry[];
   invalid: number;
+  outOfScope: number;
   next: boolean;
 } {
   const document = parse(html);
@@ -72,6 +86,7 @@ export function parseCalendarPage(html: string): {
   if (!rows.length || rows.length > 100)
     throw new Error('Unexpected ABS release calendar row count');
   let invalid = 0;
+  let outOfScope = 0;
   const entries: ReleaseEntry[] = [];
   for (const row of rows) {
     const links = elements(row, (element) => element.tagName === 'h3').flatMap((heading) =>
@@ -82,6 +97,10 @@ export function parseCalendarPage(html: string): {
     const url = href ? safeReleaseUrl(href) : null;
     const title = links.length === 1 ? text(links[0]).replace(/\s+/g, ' ').trim() : '';
     const date = times.length === 1 ? (attr(times[0], 'datetime') ?? '') : '';
+    if (!url && href && isOutOfScopeAbsPage(href)) {
+      outOfScope++;
+      continue;
+    }
     const topic = elements(row, (element) =>
       hasClass(element, 'views-field-field-abs-topic-releases'),
     )
@@ -108,7 +127,7 @@ export function parseCalendarPage(html: string): {
       element.tagName === 'a' && (attr(element, 'rel') ?? '').split(/\s+/).includes('next'),
   );
   if (next.length > 1) throw new Error('Ambiguous ABS calendar pagination');
-  return { entries, invalid, next: next.length === 1 };
+  return { entries, invalid, outOfScope, next: next.length === 1 };
 }
 
 export async function fetchCalendarPage(
@@ -152,15 +171,17 @@ export async function fetchCalendarPage(
 export async function readAllReleases(
   fetcher: typeof fetch = fetch,
   pause: () => Promise<void> = () => new Promise((resolve) => setTimeout(resolve, 1_000)),
-): Promise<{ entries: ReleaseEntry[]; invalid: number; pages: number }> {
+): Promise<{ entries: ReleaseEntry[]; invalid: number; outOfScope: number; pages: number }> {
   const entries: ReleaseEntry[] = [];
   let invalid = 0;
+  let outOfScope = 0;
   for (let page = 0; page < MAX_CALENDAR_PAGES; page++) {
     if (page) await pause();
     const result = parseCalendarPage(await fetchCalendarPage(page, fetcher));
     entries.push(...result.entries);
     invalid += result.invalid;
-    if (!result.next) return { entries, invalid, pages: page + 1 };
+    outOfScope += result.outOfScope;
+    if (!result.next) return { entries, invalid, outOfScope, pages: page + 1 };
   }
   throw new Error('ABS calendar exceeds page limit; refusing incomplete sync');
 }

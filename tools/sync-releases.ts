@@ -128,6 +128,7 @@ export async function syncReleases(options: SyncOptions) {
   const stats = {
     releases: 0,
     invalid: 0,
+    outOfScope: 0,
     duplicates: 0,
     matched: 0,
     skipped: 0,
@@ -177,7 +178,8 @@ export async function syncReleases(options: SyncOptions) {
   }
   const entries = calendar?.entries ?? [];
   stats.invalid = calendar?.invalid ?? 0;
-  stats.releases = entries.length + stats.invalid;
+  stats.outOfScope = calendar?.outOfScope ?? 0;
+  stats.releases = entries.length + stats.invalid + stats.outOfScope;
   for (const entry of entries) {
     // Only publish canonical, query-free ABS URLs even if a caller bypasses the parser.
     if (safeReleaseUrl(entry.url) !== entry.url || !Number.isFinite(Date.parse(entry.date))) {
@@ -258,6 +260,7 @@ async function main() {
           version: 3,
           discovery: counts.discovery,
           invalidCount: counts.invalid,
+          outOfScopeCount: counts.outOfScope,
           countsByCategory: skippedByCategory,
           unmappedPublications,
           entries: skippedReleases,
@@ -278,7 +281,7 @@ async function main() {
   if (summary)
     await writeFile(
       summary,
-      `## ABS latest releases sync\n\nDiscovery: ${stats.discovery}; pages: ${stats.pages ?? 'unknown'}; releases: ${stats.releases}; matched: ${stats.matched}; skipped: ${stats.skipped}; invalid: ${stats.invalid}; duplicates: ${stats.duplicates}; created: ${stats.created}; updated: ${stats.updated}; unchanged: ${stats.unchanged}; failed: ${stats.failed}.\n\nFailed series: ${stats.failedSeries.join(', ') || 'none'}.\n\nSkipped breakdown: unmapped statistics ${skippedByCategory['unmapped-statistics']} (${unmappedPublications.length} unique publications); articles ${skippedByCategory.article}; media releases ${skippedByCategory['media-release']}; microdata/TableBuilder ${skippedByCategory['microdata-or-tablebuilder']}; methodology/reference ${skippedByCategory['methodology-or-reference']}; future ${skippedByCategory.future}.\n\nReview unmapped entries at ${'https://www.abs.gov.au/release-calendar/latest-releases'}. A skipped release was not added.\n`,
+      `## ABS latest releases sync\n\nDiscovery: ${stats.discovery}; pages: ${stats.pages ?? 'unknown'}; releases: ${stats.releases}; matched: ${stats.matched}; skipped: ${stats.skipped}; invalid: ${stats.invalid}; out of scope (Census, corporate, methodology pages): ${stats.outOfScope}; duplicates: ${stats.duplicates}; created: ${stats.created}; updated: ${stats.updated}; unchanged: ${stats.unchanged}; failed: ${stats.failed}.\n\nFailed series: ${stats.failedSeries.join(', ') || 'none'}.\n\nSkipped breakdown: unmapped statistics ${skippedByCategory['unmapped-statistics']} (${unmappedPublications.length} unique publications); articles ${skippedByCategory.article}; media releases ${skippedByCategory['media-release']}; microdata/TableBuilder ${skippedByCategory['microdata-or-tablebuilder']}; methodology/reference ${skippedByCategory['methodology-or-reference']}; future ${skippedByCategory.future}.\n\nReview unmapped entries at ${'https://www.abs.gov.au/release-calendar/latest-releases'}. A skipped release was not added.\n`,
       { flag: 'a' },
     );
 }

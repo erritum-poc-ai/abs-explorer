@@ -62,7 +62,15 @@ it('normalizes multiple generated series with different dimension keys', () => {
 describe('ABS release calendar', () => {
   it('parses the official row structure and decodes text, reporting malformed rows', () => {
     const result = parseCalendarPage(
-      page(row('/statistics/a/b/nov-2026', 'Prices &amp; costs') + row('https://evil.example/x')),
+      page(
+        row('/statistics/a/b/nov-2026', 'Prices &amp; costs') +
+          row('https://evil.example/x') +
+          row('/census/guide-census-data/census-dictionary/2026') +
+          row('/about/our-organisation/corporate-reporting/abs-corporate-plan/2026-27') +
+          row('/methodologies/data-region-methodology/2011-25') +
+          row('/census/a?b=1') +
+          row('https://evil.example/census/a'),
+      ),
     );
     expect(result.entries).toEqual([
       {
@@ -72,7 +80,10 @@ describe('ABS release calendar', () => {
         topic: '',
       },
     ]);
-    expect(result.invalid).toBe(1);
+    // Same-site Census, corporate and methodology pages are out of scope, not invalid;
+    // unsafe or off-site links in those sections still count as invalid.
+    expect(result.outOfScope).toBe(3);
+    expect(result.invalid).toBe(3);
     expect(result.next).toBe(false);
     expect(() => parseCalendarPage('<html>unexpected layout</html>')).toThrow();
   });
@@ -150,6 +161,7 @@ it('updates an existing statistic, onboards a reviewed new series, and does not 
           entry(`${candidate.sourcePage}/oct-2026`),
         ],
         invalid: 1,
+        outOfScope: 0,
         pages: 1,
       }),
       existing: [cpi],
@@ -218,6 +230,7 @@ it('records safe, actionable skipped URLs without including external titles or m
           entry('https://evil.example/credentials'),
         ],
         invalid: 0,
+        outOfScope: 0,
         pages: 1,
       }),
       existing: [],
@@ -277,6 +290,7 @@ it('preserves last-good data if an update fails and refuses an unregistered exis
       discover: async () => ({
         entries: [entry(`${candidate.sourcePage}/oct-2026`)],
         invalid: 0,
+        outOfScope: 2,
         pages: 1,
       }),
       existing: [],
@@ -289,7 +303,14 @@ it('preserves last-good data if an update fails and refuses an unregistered exis
       pause: async () => {},
       now: Date.parse('2026-12-11'),
     });
-    expect(result).toMatchObject({ failed: 1, created: 0 });
+    // Out-of-scope calendar pages are reported but do not degrade discovery.
+    expect(result).toMatchObject({
+      failed: 1,
+      created: 0,
+      releases: 3,
+      outOfScope: 2,
+      discovery: 'available',
+    });
     expect(await readFile(join(root, `${candidate.id}.json`), 'utf8')).toBe('unrelated file');
     expect(() => renderGeneratedSnapshots([{ ...candidate, id: '../injection' }])).toThrow(
       'Invalid generated',
