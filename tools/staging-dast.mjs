@@ -136,6 +136,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const summary = summariseZap(JSON.parse(readFileSync(path, 'utf8')));
     const text = formatZapSummary(summary);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
+    // Only a boolean may cross into the issue-writing job, never scanner text or evidence.
+    if (process.env.GITHUB_OUTPUT)
+      appendFileSync(
+        process.env.GITHUB_OUTPUT,
+        `has_findings=${summary.offSite === 0 && summary.alerts.length > 0}\n`,
+      );
     console.log(text);
     if (summary.failed || exitCodeText === '1') process.exit(1);
   } else {

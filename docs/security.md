@@ -134,6 +134,8 @@ The scan job uses a job-level `staging-dast` concurrency group, so scans never o
 
 #### Reviewing staging DAST results
 
+A completed staging-only scan with at least one finding, including informational alerts, opens or comments on the bot's **Staging DAST findings to review** issue. The issue links to the run; it does not copy alert text or raw evidence. Clean, incomplete and off-scope scans do not post. Close the issue once all linked runs have been triaged; a later run with findings can open a fresh issue. The issue job has `issues: write` but no staging credentials, and does not change the scan gate.
+
 The repository maintainer is the proposed reviewer until a security owner is named. Review the job summary even when the run passes. Compare rule IDs, severity and instance counts with the last triaged run; review new rules, higher severities, and increases in count before treating them as part of the baseline. A passed gate is not a clean bill of health.
 
 - Prioritize High findings and incomplete scans. Check configuration, application source and dependency versions as applicable. For a confirmed issue, record an owner, priority and next action. Use private vulnerability reporting for sensitive findings and keep raw scanner evidence out of public issues.
