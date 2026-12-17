@@ -1,6 +1,8 @@
 # ABS Statistics Explorer — User Guide (v0.1 vs v0.2)
 
-This guide covers how to use **ABS Statistics Explorer** and summarises what changed between **v0.1** and **v0.2**.
+This guide covers how to use **ABS Statistics Explorer** and summarises what changed between **v0.1** and **v0.2**. In the app, select **Help** to open the illustrated walkthrough.
+
+<!-- When updating this guide or the user-facing README overview, update apps/explorer/src/Help.tsx. For changed screenshots, refresh the matching apps/explorer/assets/guide WebP copies at 960 × 600 (quality 82) and check the web bundle budget. -->
 
 ## What changed between v0.1 and v0.2
 

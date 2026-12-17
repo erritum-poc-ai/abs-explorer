@@ -80,6 +80,23 @@ if (
   throw new Error('Keyboard activation should clear search and return focus on a narrow viewport');
 await page.setViewportSize(desktopViewport);
 
+const help = page.getByRole('button', { name: 'Help', exact: true });
+const closeHelp = page.getByRole('button', { name: 'Close help', exact: true });
+const helpHeading = page.getByRole('heading', { name: 'Help and user guide' });
+const screenshot = page.getByLabel(/v0\.1 Discover page showing a search box/);
+await help.click();
+await helpHeading.waitFor();
+await screenshot.waitFor();
+await closeHelp.click();
+await browseHeading.waitFor();
+await page.setViewportSize({ width: 375, height: 800 });
+await help.press('Enter');
+await helpHeading.waitFor();
+await screenshot.waitFor();
+await closeHelp.press('Enter');
+await browseHeading.waitFor();
+await page.setViewportSize(desktopViewport);
+
 if (await cards.count())
   throw new Error('Expected topic tiles, not dataset cards, on the home page');
 await page.getByRole('button', { name: /^Economy\s*\d+ datasets/ }).click();
