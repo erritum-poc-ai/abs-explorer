@@ -1,6 +1,6 @@
 # Discover and propose new ABS statistics
 
-**Find new ABS statistics** runs daily at 03:47 UTC (14:17 ACDT, 13:47 ACST) and can be dispatched on `main`. It only generates a report. A separate workflow, **Propose ABS statistic**, can use a successful report to open a PR. **Refresh existing ABS statistics** runs independently, even if discovery or proposal fails.
+**Find new ABS statistics** runs daily at 03:47 UTC (14:17 ACDT, 13:47 ACST) and can be dispatched on `main`. It only generates a report. A separate workflow, **Propose adding ABS statistics**, automatically uses a successful report to open or update a PR. **Refresh existing ABS statistics** runs independently, even if discovery or proposal fails.
 
 ## Read the report
 
@@ -19,9 +19,9 @@ Live pilot validation on 17 December 2026 inventoried 1,229 ABS dataflows and ve
 
 ## Propose a candidate
 
-After a successful discovery run on `main`, **Propose ABS statistic** selects at most one verified candidate that has not already been proposed. If a proposal is already open, it waits for the next discovery run after that PR is resolved. Closing a PR without merging it will not cause automation to reopen the same proposal. You can still dispatch the workflow manually on `main` with a topic and the exact `definition.seriesKey` to choose a candidate yourself.
+After a successful discovery run on `main`, **Propose adding ABS statistics** selects all verified candidates from the report that are not already in the catalogue, open in a manual single-series PR, or listed in a previously closed (unmerged) proposal PR. It proposes them together in a single `chore/189-abs-discovered-statistics` PR so additions do not conflict on the shared catalogue files. If that PR is already open with the same set of candidates, the workflow skips creating a new commit; if new candidates appear, it updates the open PR. Closing a proposal PR without merging it prevents automation from reopening those same candidates. You can still dispatch the workflow manually on `main` with a topic and the exact `definition.seriesKey` to propose one candidate yourself.
 
-The proposal workflow re-checks the pinned structure and an exact observation directly against the ABS Data API. It validates the full series and opens a PR with the snapshot and catalogue registration. It does not copy the definition or data from the discovery artifact and does not use the release calendar.
+The proposal workflow re-checks each candidate's pinned structure and an exact observation directly against the ABS Data API. It validates each full series and opens a PR with the snapshots and catalogue registration. It does not copy definitions or data from the discovery artifact and does not use the release calendar. If an individual candidate fails validation, the other valid candidates are still proposed and the run finishes as failed so the failure is visible.
 
 Review the PR against the official ABS source, including the statistic's meaning, unit, frequency, coverage, and the applicable redistribution and attribution terms. Let the normal required checks run, then merge it yourself or close it. The workflow does not approve, merge, or deploy the PR. A merged series joins the daily refresh automatically.
 

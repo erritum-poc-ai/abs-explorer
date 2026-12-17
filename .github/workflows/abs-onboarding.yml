@@ -1,4 +1,4 @@
-name: Propose ABS statistic
+name: Propose adding ABS statistics
 on:
   workflow_dispatch:
     inputs:
@@ -35,7 +35,7 @@ jobs:
          (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')))
     environment: automated-pr-publisher
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,7 +57,7 @@ jobs:
           gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" \
             --name "abs-discovery-$RUN_ATTEMPT" --dir "$RUNNER_TEMP/abs-proposal"
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=all&base=main&per_page=100" \
-            | jq '[.[][] | select(.head.repo.full_name == .base.repo.full_name and (.head.ref | startswith("chore/189-"))) | {branch: .head.ref, state}]' \
+            | jq '[.[][] | select(.head.repo.full_name == .base.repo.full_name and (.head.ref | startswith("chore/189-"))) | {branch: .head.ref, state, merged: (.merged_at != null), body: (.body // "")}]' \
             > "$RUNNER_TEMP/abs-proposal-history.json"
       - name: Re-verify selected series and prepare snapshot
         id: prepare
@@ -67,12 +67,14 @@ jobs:
         run: |
           if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
             pnpm onboard:abs --report "$RUNNER_TEMP/abs-proposal/abs-discovery.json" \
-              --history "$RUNNER_TEMP/abs-proposal-history.json"
+              --history "$RUNNER_TEMP/abs-proposal-history.json" \
+              --body-out "$RUNNER_TEMP/abs-proposal-body.md"
           else
-            pnpm onboard:abs --topic "$ABS_TOPIC" --key "$ABS_SERIES_KEY"
+            pnpm onboard:abs --topic "$ABS_TOPIC" --key "$ABS_SERIES_KEY" \
+              --body-out "$RUNNER_TEMP/abs-proposal-body.md"
           fi
       - name: Mint publisher token
-        if: steps.prepare.outputs.series_id != ''
+        if: steps.prepare.outputs.has_changes == 'true'
         id: pr_app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -81,18 +83,21 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
       - name: Propose validated snapshot and catalogue entry
-        if: steps.prepare.outputs.series_id != ''
+        if: steps.prepare.outputs.has_changes == 'true'
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           token: ${{ steps.pr_app.outputs.token }}
-          branch: chore/189-${{ steps.prepare.outputs.series_id }}
+          branch: ${{ steps.prepare.outputs.branch }}
           base: main
           add-paths: |
-            apps/explorer/data/${{ steps.prepare.outputs.series_id }}.json
+            apps/explorer/data/*.json
             apps/explorer/src/generated-snapshots.ts
             packages/core/src/extra-series.json
-          commit-message: 'data: propose ${{ steps.prepare.outputs.series_id }}'
-          title: 'data: propose ${{ steps.prepare.outputs.series_id }}'
-          body: |
-            Validated ABS candidate from the SDMX discovery pilot (#189).
-            Review provenance, series meaning, unit and frequency, redistribution terms and attribution, and the required checks before merging. This workflow does not approve, merge, or deploy the PR.
+          commit-message: ${{ steps.prepare.outputs.title }}
+          title: ${{ steps.prepare.outputs.title }}
+          body-path: ${{ runner.temp }}/abs-proposal-body.md
+      - name: Fail the run when an individual candidate failed
+        if: steps.prepare.outputs.failed_count != '' && steps.prepare.outputs.failed_count != '0'
+        run: |
+          echo "One or more ABS candidates failed validation; inspect the PR body and logs." >&2
+          exit 1
