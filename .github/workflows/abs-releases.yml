@@ -1,4 +1,4 @@
-name: ABS latest releases
+name: Refresh existing ABS statistics
 on:
   workflow_dispatch:
   schedule:
