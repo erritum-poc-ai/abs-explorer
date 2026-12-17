@@ -1,0 +1,63 @@
+name: Propose ABS statistic
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: Discovery pilot topic
+        type: choice
+        options: [labour, prices]
+        required: true
+      series_key:
+        description: Exact definition.seriesKey from the discovery report
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: abs-statistics-onboarding
+  cancel-in-progress: false
+jobs:
+  propose:
+    if: github.repository == 'erritum-poc-ai/abs-explorer' && github.ref == 'refs/heads/main'
+    environment: automated-pr-publisher
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
+      - name: Re-verify selected series and prepare snapshot
+        id: prepare
+        env:
+          ABS_TOPIC: ${{ inputs.topic }}
+          ABS_SERIES_KEY: ${{ inputs.series_key }}
+        run: pnpm onboard:abs --topic "$ABS_TOPIC" --key "$ABS_SERIES_KEY"
+      - name: Mint publisher token
+        id: pr_app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.AUTOMATED_PR_APP_CLIENT_ID }}
+          private-key: ${{ secrets.AUTOMATED_PR_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Propose validated snapshot and catalogue entry
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          token: ${{ steps.pr_app.outputs.token }}
+          branch: chore/189-${{ steps.prepare.outputs.series_id }}
+          base: main
+          add-paths: |
+            apps/explorer/data/${{ steps.prepare.outputs.series_id }}.json
+            apps/explorer/src/generated-snapshots.ts
+            packages/core/src/extra-series.json
+          commit-message: 'data: propose ${{ steps.prepare.outputs.series_id }}'
+          title: 'data: propose ${{ steps.prepare.outputs.series_id }}'
+          body: |
+            Reviewer-selected ABS candidate from the SDMX discovery pilot (#189).
+            Review provenance, series meaning, unit and frequency, redistribution terms and attribution, and the required checks before merging. This workflow does not approve, merge, or deploy the PR.
