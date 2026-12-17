@@ -1,20 +1,18 @@
 # ABS Statistics Explorer
 
-Explore a small selection of Australian Bureau of Statistics (ABS) time series. Search for a statistic, view its source and coverage, and see how it changes over time.
+Browse, chart and compare Australian Bureau of Statistics (ABS) time series. The explorer combines reviewed snapshots of statistics such as CPI, unemployment and GDP with hundreds of datasets that load live from the ABS Data API.
 
-> **Prototype:** This is an independent project. It is not affiliated with or endorsed by the ABS, and its catalogue does not cover all ABS statistics.
+> **Prototype:** This independent project is not affiliated with or endorsed by the ABS. It does not cover every ABS statistic.
 
 ## What you can explore
 
-| Statistic | Frequency | Series |
-| --- | --- | --- |
-| Consumer Price Index (CPI) | Quarterly | All groups, original |
-| Unemployment rate | Monthly | Seasonally adjusted |
-| Labour force participation rate | Monthly | Seasonally adjusted |
-| Employment-to-population ratio | Monthly | Seasonally adjusted |
-| Gross domestic product (GDP) | Quarterly | Chain volume measure, seasonally adjusted |
+- **Browse or search.** Choose an ABS topic and sub-topic, or open **All datasets** for a sortable list. Search finds datasets; on the web, it also matches series filter values. Where ABS publishes separate dataflows for different boundary years, use **Dataset version** to switch between them.
+- **Open a series.** Pick a featured reviewed series to view its saved snapshot, or select **Explore dataset** and use filters such as measure, region and frequency to load monthly, quarterly or annual observations from ABS. Live series are labelled **Not reviewed**.
+- **Compare and export.** Select **Add to comparison** to plot up to five live series from the same dataset with the same frequency and unit. Inspect the breakdown table, or on the web download a series or comparison CSV and share a link to the view.
 
-All five series are for Australia. For each one, you can search, view details, select a time range, and inspect a line chart and observation table. On the web, you can also download the selected observations as CSV or copy a chart link.
+When you sort by data period, the list uses the latest observation in each dataset's reviewed snapshots, not its ABS publication date. Datasets without a saved period sort last.
+
+See the [illustrated user guide](docs/user-guide.md) for a walkthrough of both versions. The [generated coverage report](docs/abs-dataflows-excluded.md) gives the current count of listed ABS dataflows and explains why others are not listed.
 
 ## Getting started
 
@@ -41,7 +39,7 @@ pnpm android
 pnpm ios       # iOS simulator requires macOS
 ```
 
-The app uses the committed data snapshots, so a database, paid service or live ABS connection is not needed to view them. Install dependencies before starting the app.
+Reviewed series use snapshots bundled with the app and do not need a live ABS connection. Exploring other series requires access to the ABS Data API. No database or paid service is required.
 
 ## Data and coverage
 
@@ -49,14 +47,14 @@ The snapshots come from the official ABS Data API. Each series shows its source,
 
 The app displays labour-force rates rounded to one decimal place; CSV downloads retain the source precision. The snapshots are bundled with the app and do not refresh automatically on a device.
 
-Sources: [ABS CPI](https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia), [Labour Force](https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia), and [Australian National Accounts](https://www.abs.gov.au/statistics/economy/national-accounts/australian-national-accounts-national-income-expenditure-and-product). See also [ABS copyright and attribution](https://www.abs.gov.au/website-privacy-copyright-and-disclaimer#copyright-and-creative-commons). API-specific redistribution and attribution need review before public launch.
+Sources: [ABS CPI](https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia), [Labour Force](https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia), and [Australian National Accounts](https://www.abs.gov.au/statistics/economy/national-accounts/australian-national-accounts-national-income-expenditure-and-product). Before redistributing API data, review [ABS copyright and attribution](https://www.abs.gov.au/website-privacy-copyright-and-disclaimer#copyright-and-creative-commons) and the applicable API terms.
 
 ### Refresh the snapshots
 
 With an internet connection, run:
 
 ```sh
-pnpm ingest                     # refresh all five series, sequentially
+pnpm ingest                     # refresh all configured snapshots, sequentially
 pnpm ingest unemployment-rate   # refresh one series
 ```
 
@@ -64,15 +62,15 @@ Find the other series IDs in [`packages/core/src/catalog.ts`](packages/core/src/
 
 Each fetch uses the official ABS HTTPS host, rejects redirects and enforces the 10 MB response limit while streaming. It validates the CSV and preserves the last good snapshot if that series fails validation or a previously ingested period is missing. If a later series fails, earlier successful refreshes remain in place. The snapshot records the request, retrieval time and SHA-256 checksum; the refresh command reports the row count.
 
-The [Refresh existing ABS statistics](docs/abs-release-sync.md) workflow updates the configured series daily from the ABS Data API and proposes changes through a PR. [Find new ABS statistics](docs/abs-discovery.md) checks the ABS dataflow inventory monthly, and **Propose adding ABS statistics** opens one PR per new, changed or removed dataflow for review.
-
-The catalogue lists one card per ABS dataflow with monthly, quarterly or annual data (318 annual dataflows passed the recheck and are eligible for batched proposals). Reviewed series appear as featured views inside their dataflow's card. **Explore dataset** opens the dataflow on a headline series that loads live from the ABS Data API, labelled not reviewed; filters narrow it to any other series ABS has data for. **Add to comparison** puts up to five series from the same dataset on one chart, on a shared scale. Each line is numbered and named in the legend. Every series in a comparison must have the same frequency and unit. The **breakdown table** lists every period with one column per series, and on the web you can download it as CSV. The link keeps the comparison (`compare=KEY,KEY`), so it can be shared. See [All ABS datasets](docs/abs-discovery.md#all-abs-datasets-live-not-reviewed) for how the list is generated and why some dataflows are left out.
-
-The home page groups datasets by ABS topic (Economy, Labour, Industries, People and so on). Tap a topic to see its sub-topics, each with its dataset cards, or **All datasets** for one sortable list. Datasets ABS splits by year of boundaries (Building approvals by LGA, 2018 to 2026) are one card that opens on the newest boundaries, with a **Dataset version** picker for earlier years. Search covers every dataset and the series inside them: a matching series (for example "unemployment rate") opens its dataset with that filter chosen, and the link can be shared.
-
-The **All datasets** list shows six statistics per page and opens with **Latest data period first**. Search filters the full catalogue, and **Sort statistics** lets you switch to an alphabetical order or show the oldest data period first. Data-period sorting uses the observations bundled with the app, not ABS publication dates. Series with no available observations appear last in either direction. Each statistic page summarises its latest value, period and annual movement, and explains the reference period, revisions, and ABS source beside the chart.
-
 Refreshes use per-series lock files. If a refresh is interrupted, remove the corresponding `apps/explorer/data/*.json.lock` file **only after confirming that no refresh is still running**.
+
+### Catalogue maintenance
+
+Three separate workflows keep the catalogue and snapshots up to date:
+
+- **Find new ABS statistics** checks the inventory and produces a report. See [ABS discovery](docs/abs-discovery.md) for the current schedule.
+- **Propose adding ABS statistics** uses the report to open or update one batch PR for validated additions and version updates. Removals are reviewed separately; the workflow does not approve or merge PRs.
+- [**Refresh existing ABS statistics**](docs/abs-release-sync.md) independently checks configured snapshots daily and proposes any changes in a PR.
 
 ## Checks and build
 
@@ -98,14 +96,15 @@ Open the PR’s **Checks** tab and select the latest **verify** run for its test
 
 ## Current limitations
 
-Live ABS datasets are not reviewed and have no saved copy if the ABS Data API is unavailable. Cross-dataset comparisons, series indexing/rebasing, saved charts, native mobile sharing or CSV export, and automatic device refresh are not yet implemented. This prototype has no production API, database, user accounts or production operational safeguards, and native mobile accessibility/device verification is incomplete.
+Live series are not reviewed and have no saved copy if the ABS Data API is unavailable. Cross-dataset comparisons, rebasing series to a common index, saved charts, native sharing and native CSV export are not yet supported. The app has no accounts or database, and native accessibility and device verification are incomplete.
 
 ## Documentation
 
 - [User guide: v0.1 vs v0.2](docs/user-guide.md)
 - [Design overview](docs/design/00-design-doc.md)
 - [Decisions and open questions](docs/design/open-questions.md)
-- [Operations, CI/CD, security and runbooks](docs/operations.md) (proposed; not deployed)
+- [Web deployments and monitoring](docs/environments.md)
+- [Operations and security plan](docs/operations.md) (planning document)
 - [Security baseline, threat model and checks](docs/security.md)
 - [Dependency patching and update automation](docs/dependency-maintenance.md)
 - [Testing and operations design](docs/design/05-testing-ops.md)
