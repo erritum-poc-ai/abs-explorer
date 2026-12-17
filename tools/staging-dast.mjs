@@ -109,6 +109,10 @@ export function formatZapSummary({ alerts, counts, offSite, failed }) {
     for (const alert of alerts)
       lines.push(`| ${alert.id} | ${alert.name} | ${risks[alert.risk]} | ${alert.count} |`);
   }
+  lines.push(
+    '',
+    '[Review staging DAST results](https://github.com/erritum-poc-ai/abs-explorer/blob/main/docs/security.md#reviewing-staging-dast-results), even when the gate passes. Report sensitive findings privately.',
+  );
   return `${lines.join('\n')}\n`;
 }
 
@@ -132,6 +136,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const summary = summariseZap(JSON.parse(readFileSync(path, 'utf8')));
     const text = formatZapSummary(summary);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
+    // Only a boolean may cross into the issue-writing job, never scanner text or evidence.
+    if (process.env.GITHUB_OUTPUT)
+      appendFileSync(
+        process.env.GITHUB_OUTPUT,
+        `has_findings=${summary.offSite === 0 && summary.alerts.length > 0}\n`,
+      );
     console.log(text);
     if (summary.failed || exitCodeText === '1') process.exit(1);
   } else {

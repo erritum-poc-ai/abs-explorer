@@ -54,6 +54,8 @@ jobs:
   zap_baseline:
     name: OWASP ZAP Baseline (staging)
     needs: staging_deploy
+    outputs:
+      has_findings: ${{ steps.summary.outputs.has_findings }}
     if: >-
       !cancelled() &&
       github.repository == 'erritum-poc-ai/abs-explorer' && github.ref == 'refs/heads/main' &&
@@ -99,4 +101,35 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/zap/zap-auth.prop"
       - name: Summarise findings
+        id: summary
         run: node tools/staging-dast.mjs summary "$RUNNER_TEMP/zap/report.json" "$ZAP_EXIT"
+  track_findings:
+    name: Track staging DAST findings
+    needs: zap_baseline
+    if: >-
+      !cancelled() && github.repository == 'erritum-poc-ai/abs-explorer' &&
+      github.ref == 'refs/heads/main' && needs.zap_baseline.outputs.has_findings == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    concurrency:
+      group: staging-dast-issue
+      cancel-in-progress: false
+    steps:
+      - name: Open or update the triage issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          title='Staging DAST findings to review'
+          run_url="https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
+          guide="https://github.com/$GITHUB_REPOSITORY/blob/main/docs/security.md#reviewing-staging-dast-results"
+          issue=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" |
+            jq -r --arg title "$title" 'first(.[][] | select(.pull_request == null and .title == $title and .user.login == "github-actions[bot]") | .number) // empty')
+          note="[Staging DAST run]($run_url) reported findings. Review the sanitized summary, even if the gate passed. Follow the [triage instructions]($guide), and report sensitive findings privately."
+          if [[ -z "$issue" ]]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$note"
+          else
+            gh issue comment "$issue" --repo "$GITHUB_REPOSITORY" --body "$note"
+          fi

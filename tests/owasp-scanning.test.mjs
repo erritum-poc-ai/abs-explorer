@@ -1,4 +1,7 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { formatOsvSummary, summariseOsv } from '../tools/osv-summary.mjs';
@@ -10,6 +13,60 @@ const steps = (workflow) => Object.values(workflow.jobs).flatMap((job) => job.st
 const staging = 'https://abs-explorer-staging.ckwyil.workers.dev';
 
 describe('OWASP scanning workflows', () => {
+  it('isolates issue-writing permission and tracks findings even if the gate failed', () => {
+    const dast = read('staging-dast.yml');
+    expect(dast.permissions).toEqual({ contents: 'read' });
+    expect(dast.jobs.zap_baseline.outputs.has_findings).toBe(
+      '${{ steps.summary.outputs.has_findings }}',
+    );
+    const job = dast.jobs.track_findings;
+    expect(job.needs).toBe('zap_baseline');
+    expect(job.if).toContain('!cancelled()');
+    expect(job.if).toContain("needs.zap_baseline.outputs.has_findings == 'true'");
+    expect(job.if).not.toContain('success()');
+    expect(job.permissions).toEqual({ issues: 'write' });
+    expect(job.environment).toBeUndefined();
+    expect(job.steps).toHaveLength(1);
+    expect(job.steps[0].run).toContain('gh issue create');
+    expect(job.steps[0].run).toContain('gh issue comment');
+    expect(JSON.stringify(job)).not.toMatch(/secrets\.|report\.json|checkout/);
+  });
+
+  it('signals only whether a completed staging-only report contains findings', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'dast-issue-'));
+    const report = join(dir, 'report.json');
+    const output = join(dir, 'output');
+    try {
+      for (const [risk, origin, zapExit, findings, status] of [
+        [null, staging, '0', 'false', 0],
+        ['0', staging, '0', 'true', 0],
+        ['3', staging, '1', 'true', 1],
+        ['3', 'https://example.test', '1', 'false', 1],
+        ['3', staging, '3', null, 1],
+      ]) {
+        const alert = { riskcode: risk, evidence: 'must not reach issue output' };
+        writeFileSync(
+          report,
+          JSON.stringify({ site: [{ '@name': origin, alerts: risk === null ? [] : [alert] }] }),
+        );
+        writeFileSync(output, '');
+        const { status: actual } = spawnSync(
+          process.execPath,
+          ['tools/staging-dast.mjs', 'summary', report, zapExit],
+          {
+            env: { ...process.env, GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: '' },
+          },
+        );
+        expect(actual).toBe(status);
+        expect(readFileSync(output, 'utf8')).toBe(
+          findings === null ? '' : `has_findings=${findings}\n`,
+        );
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('pins every action in every workflow to a full commit SHA', () => {
     for (const file of readdirSync('.github/workflows').filter((name) => name.endsWith('.yml'))) {
       for (const step of steps(read(file)).filter((item) => item.uses)) {
@@ -260,6 +317,7 @@ describe('ZAP Baseline helper', () => {
     expect(text).toContain('| 10055-6 | CSP: style-src unsafe-inline | Medium | 1 |');
     expect(text).toContain('| 10020 | (unrecognised alert name) | Low | 1 |');
     expect(text).toContain('| 10021 | (unrecognised alert name) | Low | 2 |');
+    expect(text).toContain('docs/security.md#reviewing-staging-dast-results');
     expect(text).not.toContain('evil');
 
     const high = summariseZap({
