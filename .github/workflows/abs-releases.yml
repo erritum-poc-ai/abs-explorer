@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   schedule:
     # 02:17 UTC is after ABS's usual 11:30am Canberra-time release in both AEDT (1:17pm) and AEST (12:17pm).
+    # The Data API can lag a release; the next daily run picks up anything missed.
     - cron: '17 2 * * *'
 permissions:
   contents: read
@@ -26,17 +27,8 @@ jobs:
           node-version-file: .nvmrc
       - name: Install pinned tools without package scripts
         run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
-      - name: Refresh ABS series and discover releases
-        env:
-          ABS_SKIPPED_REPORT: ${{ runner.temp }}/abs-skipped-releases.json
+      - name: Refresh configured ABS series from the Data API
         run: pnpm exec tsx tools/sync-releases.ts > "$RUNNER_TEMP/abs-release-report.json"
-      - name: Upload skipped release report
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: abs-skipped-releases-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/abs-skipped-releases.json
-          if-no-files-found: error
-          retention-days: 14
       - name: Mint GitHub App token for the update PR
         id: pr_app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -53,12 +45,10 @@ jobs:
           base: main
           add-paths: |
             apps/explorer/data/*.json
-            apps/explorer/src/generated-snapshots.ts
-            packages/core/src/extra-series.json
           commit-message: 'data: sync ABS releases'
           title: 'data: sync ABS releases'
           body: |
-            Automated ABS release sync. Review the source, series definitions, revisions, skipped entries, test results and attribution before merging. This workflow does not approve or merge PRs. Check the workflow summary for counts and failed series. Unmapped releases require review.
+            Automated ABS release sync. Review the source, revisions, test results and attribution before merging. This workflow does not approve or merge PRs. Check the workflow summary for counts and failed series.
       - name: Fail the run when an individual series failed
         run: |
           node -e 'const r=require(process.argv[1]); if (!Number.isSafeInteger(r.failed) || r.failed > 0) { console.error("One or more ABS series failed validation; inspect the summary and retry."); process.exit(1); }' "$RUNNER_TEMP/abs-release-report.json"

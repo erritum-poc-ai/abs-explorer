@@ -1,7 +1,6 @@
 import { expect, it } from 'vitest';
 import { parseSeries } from '../tools/parse-series';
-import { releaseCandidates } from '../tools/release-candidates';
-import { matchesPublication } from '../tools/sync-releases';
+import { extraSeriesDefinitions as releaseCandidates } from '../packages/core/src/catalog';
 
 const trade = releaseCandidates.find(({ id }) => id === 'balance-on-goods')!;
 const header =
@@ -14,13 +13,7 @@ const provenance = {
   checksum: 'a'.repeat(64),
 };
 
-it('maps the official monthly goods balance release to the reviewed ABS series', () => {
-  expect(
-    matchesPublication(
-      'https://www.abs.gov.au/statistics/economy/international-trade/international-trade-goods/oct-2026',
-      trade.sourcePage,
-    ),
-  ).toBe(true);
+it('maps the monthly goods balance to the reviewed ABS series', () => {
   expect(trade.seriesKey).toBe('M1.170.20.AUS.M');
   const parsed = parseSeries(
     [header, row('2026-09', '-123.45'), row('2026-10', '1538')].join('\n'),
