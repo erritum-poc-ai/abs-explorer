@@ -1,34 +1,11 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import {
-  extraSeriesDefinitions,
-  seriesDefinitions,
-  type SeriesDefinition,
-} from '../packages/core/src/catalog';
+import { seriesDefinitions, type SeriesDefinition } from '../packages/core/src/catalog';
 import { ingestSeries } from './ingest-series';
-import { readAllReleases, safeReleaseUrl } from './release-calendar';
-import { releaseCandidates } from './release-candidates';
 
 function isSafeId(id: string): boolean {
   return id.length <= 80 && id.split('-').every((part) => /^[a-z0-9]+$/.test(part));
-}
-const periodFormats = [
-  /^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)-\d{4}$/,
-  /^(?:mar|jun|sep|dec)-quarter-\d{4}$/,
-  /^\d{4}$/,
-  /^\d{4}-\d{2,4}$/,
-  /^\d{4}-q[1-4]$/,
-];
-
-export function matchesPublication(release: string, source: string): boolean {
-  const url = safeReleaseUrl(release);
-  const base = safeReleaseUrl(source);
-  if (!url || !base) return false;
-  if (url === base) return true;
-  if (!url.startsWith(`${base}/`)) return false;
-  const suffix = url.slice(base.length + 1).toLowerCase();
-  return periodFormats.some((pattern) => pattern.exec(suffix)?.[0] === suffix);
 }
 
 export function renderGeneratedSnapshots(definitions: SeriesDefinition[]): string {
@@ -52,64 +29,11 @@ export function renderGeneratedSnapshots(definitions: SeriesDefinition[]): strin
   ].join('\n');
 }
 
-export type SkippedRelease = {
-  url: string;
-  publication: string;
-  category:
-    | 'future'
-    | 'article'
-    | 'media-release'
-    | 'microdata-or-tablebuilder'
-    | 'methodology-or-reference'
-    | 'unmapped-statistics';
-  reason: 'not-yet-released' | 'non-series-publication' | 'no-reviewed-mapping';
-};
-
-export function classifySkippedRelease(url: string, future: boolean): Omit<SkippedRelease, 'url'> {
-  const parsed = new URL(url);
-  const parts = parsed.pathname.split('/').filter(Boolean);
-  const publicationPath =
-    parts.length > 2 &&
-    periodFormats.some(
-      (pattern) => pattern.exec(parts.at(-1)!.toLowerCase())?.[0] === parts.at(-1)!.toLowerCase(),
-    )
-      ? `/${parts.slice(0, -1).join('/')}`
-      : parsed.pathname;
-  const publication = `https://www.abs.gov.au${publicationPath}`;
-  if (future) {
-    return { publication, category: 'future', reason: 'not-yet-released' };
-  }
-  if (parts[0] === 'articles') {
-    return { publication, category: 'article', reason: 'non-series-publication' };
-  }
-  if (parts[0] === 'media-centre') {
-    return { publication, category: 'media-release', reason: 'non-series-publication' };
-  }
-  if (parts[1] === 'microdata-tablebuilder') {
-    return { publication, category: 'microdata-or-tablebuilder', reason: 'non-series-publication' };
-  }
-  if (
-    parts[1] === 'detailed-methodology-information' ||
-    parts[1] === 'classifications' ||
-    parts[1] === 'standards' ||
-    parts[1] === 'research'
-  ) {
-    return { publication, category: 'methodology-or-reference', reason: 'non-series-publication' };
-  }
-  return { publication, category: 'unmapped-statistics', reason: 'no-reviewed-mapping' };
-}
-
 type SyncOptions = {
-  discover?: typeof readAllReleases;
   existing: SeriesDefinition[];
-  extras: SeriesDefinition[];
-  candidates: SeriesDefinition[];
   dataDirectory: string;
-  extraPath: string;
-  generatedPath: string;
   fetcher?: typeof fetch;
   pause?: () => Promise<void>;
-  now?: number;
 };
 
 async function readOptional(path: string): Promise<string | undefined> {
@@ -121,43 +45,30 @@ async function readOptional(path: string): Promise<string | undefined> {
   }
 }
 
+/**
+ * Refresh every configured series from the ABS Data API. New statistics are proposed by the
+ * separate ABS statistics discovery workflow, so this never creates series.
+ */
 export async function syncReleases(options: SyncOptions) {
-  const { existing, candidates, dataDirectory, extraPath, generatedPath } = options;
-  const extras = [...options.extras];
+  const { existing, dataDirectory } = options;
   const pause = options.pause ?? (() => new Promise<void>((resolve) => setTimeout(resolve, 1_000)));
-  const stats = {
-    releases: 0,
-    invalid: 0,
-    duplicates: 0,
-    matched: 0,
-    skipped: 0,
-    created: 0,
-    updated: 0,
-    unchanged: 0,
-    failed: 0,
-  };
-  const skippedReleases: SkippedRelease[] = [];
-  const seen = new Set<string>();
+  const stats = { series: 0, updated: 0, unchanged: 0, failed: 0 };
   const completed = new Set<string>();
-  const definitions = [...existing];
   const failedSeries: string[] = [];
-  async function refresh(definition: SeriesDefinition, known: boolean) {
-    if (completed.has(definition.id)) return;
+  for (const definition of existing) {
+    if (completed.has(definition.id)) continue;
     completed.add(definition.id);
+    stats.series++;
     const file = definition.id === '1.10001.10.50.Q' ? 'cpi' : definition.id;
     try {
       if (!isSafeId(file)) throw new Error('Invalid snapshot filename');
       const destination = resolve(dataDirectory, `${file}.json`);
       const before = await readOptional(destination);
-      if (known !== (before !== undefined)) throw new Error('Unexpected snapshot state');
+      if (before === undefined) throw new Error('Unexpected snapshot state');
       await pause();
       await ingestSeries(definition, dataDirectory, options.fetcher);
       const after = await readFile(destination, 'utf8');
-      if (!known) {
-        extras.push(definition);
-        definitions.push(definition);
-        stats.created++;
-      } else if (before === after) stats.unchanged++;
+      if (before === after) stats.unchanged++;
       else stats.updated++;
     } catch {
       // Report only bounded configured IDs, never external exception text or payloads.
@@ -167,124 +78,26 @@ export async function syncReleases(options: SyncOptions) {
       }
     }
   }
-
-  for (const definition of existing) await refresh(definition, true);
-  let calendar: Awaited<ReturnType<typeof readAllReleases>> | undefined;
-  try {
-    calendar = await (options.discover ?? readAllReleases)(options.fetcher, pause);
-  } catch {
-    // An unavailable or incomplete discovery scan must not suppress validated updates.
-  }
-  const entries = calendar?.entries ?? [];
-  stats.invalid = calendar?.invalid ?? 0;
-  stats.releases = entries.length + stats.invalid;
-  for (const entry of entries) {
-    // Only publish canonical, query-free ABS URLs even if a caller bypasses the parser.
-    if (safeReleaseUrl(entry.url) !== entry.url || !Number.isFinite(Date.parse(entry.date))) {
-      stats.invalid++;
-      continue;
-    }
-    if (seen.has(entry.url)) {
-      stats.duplicates++;
-      continue;
-    }
-    seen.add(entry.url);
-    if (Date.parse(entry.date) > (options.now ?? Date.now())) {
-      stats.skipped++;
-      skippedReleases.push({ url: entry.url, ...classifySkippedRelease(entry.url, true) });
-      continue;
-    }
-    const applicable = [
-      ...definitions,
-      ...candidates.filter(
-        (candidate) => !definitions.some((current) => current.id === candidate.id),
-      ),
-    ].filter((definition) => matchesPublication(entry.url, definition.sourcePage));
-    if (!applicable.length) {
-      stats.skipped++;
-      skippedReleases.push({ url: entry.url, ...classifySkippedRelease(entry.url, false) });
-      continue;
-    }
-    stats.matched++;
-    for (const definition of applicable) await refresh(definition, false);
-  }
-  if (stats.created) {
-    extras.sort((a, b) => a.id.localeCompare(b.id));
-    await writeFile(extraPath, `${JSON.stringify(extras, null, 2)}\n`, 'utf8');
-    await writeFile(generatedPath, renderGeneratedSnapshots(extras), 'utf8');
-  }
-  const discovery = !calendar ? 'unavailable' : stats.invalid ? 'degraded' : 'available';
-  return { ...stats, discovery, pages: calendar?.pages ?? null, failedSeries, skippedReleases };
+  return { ...stats, failedSeries };
 }
 
 async function main() {
   const stats = await syncReleases({
     existing: seriesDefinitions,
-    extras: extraSeriesDefinitions,
-    candidates: releaseCandidates,
     dataDirectory: resolve('apps/explorer/data'),
-    extraPath: resolve('packages/core/src/extra-series.json'),
-    generatedPath: resolve('apps/explorer/src/generated-snapshots.ts'),
   });
-  const { skippedReleases, ...counts } = stats;
-  const skippedByCategory = Object.fromEntries(
-    (
-      [
-        'unmapped-statistics',
-        'article',
-        'media-release',
-        'microdata-or-tablebuilder',
-        'methodology-or-reference',
-        'future',
-      ] as const
-    ).map((category) => [
-      category,
-      skippedReleases.filter((item) => item.category === category).length,
-    ]),
-  );
-  const unmappedPublications = [
-    ...new Set(
-      skippedReleases
-        .filter((item) => item.category === 'unmapped-statistics')
-        .map((item) => item.publication),
-    ),
-  ].sort();
-  const skippedReport = process.env.ABS_SKIPPED_REPORT;
-  if (skippedReport) {
-    await writeFile(
-      skippedReport,
-      `${JSON.stringify(
-        {
-          version: 3,
-          discovery: counts.discovery,
-          invalidCount: counts.invalid,
-          countsByCategory: skippedByCategory,
-          unmappedPublications,
-          entries: skippedReleases,
-        },
-        null,
-        2,
-      )}\n`,
-      'utf8',
-    );
-  }
-  console.log(JSON.stringify({ ...counts, skippedByCategory }));
-  if (stats.discovery !== 'available') {
-    console.error(
-      `ABS calendar discovery ${stats.discovery}; configured series refresh ran independently.`,
-    );
-  }
+  console.log(JSON.stringify(stats));
   const summary = process.env.GITHUB_STEP_SUMMARY;
   if (summary)
     await writeFile(
       summary,
-      `## ABS latest releases sync\n\nDiscovery: ${stats.discovery}; pages: ${stats.pages ?? 'unknown'}; releases: ${stats.releases}; matched: ${stats.matched}; skipped: ${stats.skipped}; invalid: ${stats.invalid}; duplicates: ${stats.duplicates}; created: ${stats.created}; updated: ${stats.updated}; unchanged: ${stats.unchanged}; failed: ${stats.failed}.\n\nFailed series: ${stats.failedSeries.join(', ') || 'none'}.\n\nSkipped breakdown: unmapped statistics ${skippedByCategory['unmapped-statistics']} (${unmappedPublications.length} unique publications); articles ${skippedByCategory.article}; media releases ${skippedByCategory['media-release']}; microdata/TableBuilder ${skippedByCategory['microdata-or-tablebuilder']}; methodology/reference ${skippedByCategory['methodology-or-reference']}; future ${skippedByCategory.future}.\n\nReview unmapped entries at ${'https://www.abs.gov.au/release-calendar/latest-releases'}. A skipped release was not added.\n`,
+      `## ABS series refresh\n\nSeries: ${stats.series}; updated: ${stats.updated}; unchanged: ${stats.unchanged}; failed: ${stats.failed}.\n\nFailed series: ${stats.failedSeries.join(', ') || 'none'}.\n\nNew statistics are proposed by the ABS statistics discovery workflow.\n`,
       { flag: 'a' },
     );
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch(() => {
-    console.error('ABS release sync failed; no details or untrusted content were published.');
+    console.error('ABS series refresh failed; no details or untrusted content were published.');
     process.exitCode = 1;
   });
 }

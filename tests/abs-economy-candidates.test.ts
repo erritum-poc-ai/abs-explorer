@@ -1,7 +1,6 @@
 import { expect, it } from 'vitest';
 import { parseSeries } from '../tools/parse-series';
-import { releaseCandidates } from '../tools/release-candidates';
-import { matchesPublication } from '../tools/sync-releases';
+import { extraSeriesDefinitions as releaseCandidates } from '../packages/core/src/catalog';
 
 const provenance = {
   retrievedAt: '2026-12-11T00:00:00Z',
@@ -15,7 +14,6 @@ it('maps and validates the seasonally adjusted monthly household spending series
     'DATAFLOW,MEASURE: Measure,CATEGORY: Category,PRICE_ADJUSTMENT: Price Adjustment,TSEST: Adjustment Type,STATE: State,FREQ: Frequency,TIME_PERIOD: Time Period,OBS_VALUE,UNIT_MEASURE: Unit of Measure,UNIT_MULT: Unit of Multiplier,OBS_STATUS: Observation Status,OBS_COMMENT: Observation Comment';
   const row =
     'ABS:HSI_M(1.6.0),7: Household spending,TOT: Total,CUR: Current Price,20: Seasonally Adjusted,AUS: Australia,M: Monthly,2026-10,84324.6,AUD: Australian Dollars,6: Millions,,';
-  expect(matchesPublication(`${definition.sourcePage}/oct-2026`, definition.sourcePage)).toBe(true);
   expect(definition.seriesKey).toBe('7.TOT.CUR.20.AUS.M');
   expect(parseSeries(`${header}\n${row}`, definition, provenance).observations[0]).toMatchObject({
     period: '2026-10',
@@ -32,7 +30,6 @@ it('maps and validates the quarterly wage price index for all industries and sec
     'DATAFLOW,MEASURE: Measure,INDEX: Index,SECTOR: Sector,INDUSTRY: Industry,TSEST: Adjustment Type,REGION: Region,FREQ: Frequency,TIME_PERIOD: Time Period,OBS_VALUE,UNIT_MEASURE: Unit of Measure,BASE_PERIOD: Reference Base Period,OBS_STATUS: Observation Status,OBS_COMMENT: Observation Comment';
   const row =
     'ABS:WPI(1.2.0),1: Quarterly Index,THRPEB: Total hourly rates of pay excluding bonuses,7: Private and Public,TOT: All Industries,20: Seasonally Adjusted,AUS: Australia,Q: Quarterly,2026-Q3,163.4,IN: Index Numbers,,,';
-  expect(matchesPublication(`${definition.sourcePage}/sep-2026`, definition.sourcePage)).toBe(true);
   expect(definition.seriesKey).toBe('1.THRPEB.7.TOT.20.AUS.Q');
   expect(parseSeries(`${header}\n${row}`, definition, provenance).observations[0]).toMatchObject({
     period: '2026-Q3',
@@ -53,7 +50,6 @@ it('maps and validates the employee living cost index for eight capital cities',
     'DATAFLOW,MEASURE: Measure,INDEX: Index,HOUSHOLD_TYPE: Household Type,REGION: Region,FREQ: Frequency,TIME_PERIOD: Time Period,OBS_VALUE,UNIT_MEASURE: Unit of Measure,BASE_PERIOD: Reference Base Period,OBS_STATUS: Observation Status,OBS_COMMENT: Observation Comment';
   const row =
     'ABS:LCI(1.0.0),1: Index Number,10001: All groups,P1: Employee households,50: Weighted average of eight capital cities,Q: Quarterly,2026-Q3,105.05,IN: Index Numbers,,,';
-  expect(matchesPublication(`${definition.sourcePage}/sep-2026`, definition.sourcePage)).toBe(true);
   expect(definition.seriesKey).toBe('1.10001.P1.50.Q');
   expect(parseSeries(`${header}\n${row}`, definition, provenance).observations[0]).toMatchObject({
     period: '2026-Q3',
@@ -76,7 +72,6 @@ it('maps and validates the final demand producer price index excluding exports',
     'DATAFLOW,MEASURE: Measure,INDEX: Index,SOURCE: Source,DESTINATION: Destination,FREQ: Frequency,TIME_PERIOD: Time Period,OBS_VALUE,UNIT_MEASURE: Unit of Measure,OBS_STATUS: Observation Status,OBS_COMMENT: Observation Comment,DECIMALS: Decimals';
   const row =
     'ABS:PPI_FD(1.1.0),1: Index Number,TOT: Total All Industries,TOT: Total,TOTXE: Total (excl. exports),Q: Quarterly,2026-Q3,141.5,IN: Index Numbers,,,1: One';
-  expect(matchesPublication(`${definition.sourcePage}/sep-2026`, definition.sourcePage)).toBe(true);
   expect(definition.seriesKey).toBe('1.TOT.TOT.TOTXE.Q');
   expect(parseSeries(`${header}\n${row}`, definition, provenance).observations[0]).toMatchObject({
     period: '2026-Q3',
@@ -97,9 +92,6 @@ it('maps and validates the quarterly total value of residential dwellings', () =
     'DATAFLOW,MEASURE: Measure,REGION: Region,FREQ: Frequency,TIME_PERIOD: Time Period,OBS_VALUE,UNIT_MEASURE: Unit of Measure,UNIT_MULT: Unit of Multiplier,OBS_STATUS: Observation Status,OBS_COMMENT: Observation Comment';
   const row =
     'ABS:RES_DWELL_ST(1.0.0),1: Value of dwelling stock: Owned by all sectors,AUS: Australia,Q: Quarterly,2026-Q3,12155538.6,AUD: Australian Dollars,6: Millions,p: preliminary figure or series subject to revision,';
-  expect(
-    matchesPublication(`${definition.sourcePage}/sep-quarter-2026`, definition.sourcePage),
-  ).toBe(true);
   expect(definition.seriesKey).toBe('1.AUS.Q');
   expect(parseSeries(`${header}\n${row}`, definition, provenance).observations[0]).toMatchObject({
     period: '2026-Q3',
