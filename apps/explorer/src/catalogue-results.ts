@@ -1,5 +1,5 @@
 import type { SeriesDefinition } from '../../../packages/core/src/catalog';
-import { periodIndex, type Snapshot } from '../../../packages/core/src/domain';
+import { periodIndex, periodsPerYear, type Snapshot } from '../../../packages/core/src/domain';
 
 export const catalogueSortOptions = [
   { value: 'name-asc', label: 'Name A–Z' },
@@ -27,8 +27,9 @@ export function latestDataPeriodEnds(
       if (value === null) continue;
       const index = periodIndex(period, frequency);
       if (index === null) continue;
-      // Compare both frequencies on the same scale: the last month of the period.
-      const end = frequency === 'quarterly' ? index * 3 + 2 : index;
+      // Compare frequencies on the same scale: the last month of the period.
+      const months = 12 / periodsPerYear[frequency];
+      const end = index * months + months - 1;
       if (end > (ends.get(id) ?? -1)) ends.set(id, end);
     }
   }

@@ -36,7 +36,8 @@ export function toolFetcher(fetchImpl: typeof fetch = fetch): LiveFetch {
   };
 }
 
-const frequencyOrder = ['M', 'Q'];
+const frequencyOrder = ['M', 'Q', 'A'];
+const noFrequencyReason = 'No monthly, quarterly or annual data';
 
 /** The year, if ABS reports data only from 1 January to 31 December of one year. */
 export function singleYear(range: { start: string; end: string } | null) {
@@ -47,7 +48,7 @@ export function singleYear(range: { start: string; end: string } | null) {
 
 /**
  * Walk the dimensions in order, always choosing a code ABS reports as available, preferring
- * monthly then quarterly data. The resulting key is a real series, which is then loaded and
+ * monthly, then quarterly, then annual data. The resulting key is a real series, which is then loaded and
  * parsed exactly as the app does.
  */
 async function findChartableSeries(
@@ -78,7 +79,7 @@ async function walk(
   if (freq && frequencies.length === 0) return { status: 'no-data' as const, frequencies };
   if (freq && chartable.length === 0) return { status: 'frequency' as const, frequencies };
   // Without a FREQ dimension, data confined to one calendar year (census and other
-  // point-in-time collections) cannot form a monthly or quarterly chart worth showing, and
+  // point-in-time collections) cannot form a chart worth showing, and
   // walking these very large flows takes minutes each.
   const year = singleYear(all.timeRange);
   if (!freq && year)
@@ -143,15 +144,15 @@ export async function checkDataflow(
       return {
         flow,
         addable: false,
-        reason: 'No monthly or quarterly data',
+        reason: noFrequencyReason,
         detail: `Frequencies: ${result.frequencies.join(', ')}`,
         size,
       };
-    return result.detail.startsWith('Only monthly or quarterly')
+    return result.detail.startsWith('Only monthly, quarterly or annual')
       ? {
           flow,
           addable: false,
-          reason: 'No monthly or quarterly data',
+          reason: noFrequencyReason,
           detail: result.detail,
           size,
         }

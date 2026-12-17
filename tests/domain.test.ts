@@ -72,6 +72,23 @@ describe('period selection', () => {
       '2024-Q2',
     ]);
   });
+  it('treats annual periods as whole years, with gaps breaking the line', () => {
+    expect(periodIndex('2024', 'annual')).toBe(2024);
+    for (const text of ['24', '2024-01', '2024-Q1', '2011-01-01/P9Y'])
+      expect(periodIndex(text, 'annual')).toBeNull();
+    expect(periodChoices('2021', '2024', 'annual')).toEqual(['2021', '2022', '2023', '2024']);
+    const year = (period: string, value: number) => ({
+      period,
+      value,
+      valueText: String(value),
+      status: '',
+      comment: '',
+      attributes: {},
+    });
+    const points = [year('2020', 1), year('2021', 2), year('2023', 3)];
+    expect(chartSegments(points, 'annual').map((segment) => segment.length)).toEqual([2, 1]);
+    expect(missingPeriods(points, 'annual')).toBe(1);
+  });
 });
 
 describe('quarter and chart semantics', () => {

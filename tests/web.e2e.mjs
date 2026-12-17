@@ -25,8 +25,8 @@ await page.route('https://data.api.abs.gov.au/**', async (route) => {
   const structure = /\/rest\/dataflow\/ABS\/RT\/([0-9.]+)\?/.exec(url);
   if (structure) return json(retailStructure(structure[1]));
   if (/\/availableconstraint\/ABS,RT,/.test(url)) return json(retailAvailability());
-  const data = /\/rest\/data\/ABS,RT,[0-9.]+\/(M[12])\.M$/.exec(url);
-  if (data) return json(retailData(data[1]));
+  const data = /\/rest\/data\/ABS,RT,[0-9.]+\/(M[12])\.([MA])$/.exec(url);
+  if (data) return json(retailData(data[1], data[2]));
   return route.abort('blockedbyclient');
 });
 await page.goto(baseUrl, { waitUntil: 'networkidle', timeout: 120000 });
@@ -321,7 +321,7 @@ await page
   .first()
   .click();
 await page.getByText('LIVE ABS DATA · NOT REVIEWED').waitFor();
-await page.getByText('Frequency: Monthly').waitFor();
+await page.getByRole('button', { name: 'More options (Monthly)' }).waitFor();
 await page.getByText('Turnover · Monthly', { exact: true }).waitFor();
 if (!page.url().includes('dataset=RT')) throw new Error('Dataset not shared in URL');
 await page.getByLabel('Measure', { exact: true }).selectOption('M2');
@@ -354,6 +354,22 @@ await page.getByRole('heading', { name: 'Comparing 2 of 5 series' }).waitFor();
 await page.getByRole('button', { name: 'Remove Change from the comparison' }).click();
 await page.getByRole('heading', { name: 'Comparing 1 of 5 series' }).waitFor();
 if (decodeURIComponent(page.url()).includes('M2.M,')) throw new Error('Removed series kept in URL');
+// Annual periods are selectable by year and the table and CSV use the applied range.
+await page.goto(`${baseUrl}/?dataset=RT&filters=FREQ%3DA`, { waitUntil: 'networkidle' });
+await page.getByText('Turnover · Annual', { exact: true }).waitFor();
+await page.getByLabel('From year', { exact: true }).fill('2024');
+await page.getByRole('button', { name: 'Apply year range' }).click();
+await page.getByText('Showing 2024 to 2025.', { exact: true }).waitFor();
+await page.getByRole('button', { name: 'Show data table' }).click();
+await page.getByLabel(/^2024: 36,120.25/).waitFor();
+const annualDownload = page.waitForEvent('download');
+await page.getByRole('button', { name: 'Download live series CSV' }).click();
+const annualCsv = await fs.readFile(await (await annualDownload).path(), 'utf8');
+if (!annualCsv.includes('"2024","36120.25"') || annualCsv.includes('"2022","36000.5"'))
+  throw new Error('Annual CSV did not use the applied year range');
+await page.getByRole('button', { name: 'Reset year range' }).click();
+await page.getByLabel(/^2022: 36,000.5/).waitFor();
+
 // ABS failures are explained instead of showing an empty chart.
 // Search finds series inside datasets; a match opens its dataset with that filter chosen.
 await page.goto(baseUrl, { waitUntil: 'networkidle' });
@@ -480,6 +496,7 @@ function retailStructure(version) {
           codes: [
             { id: 'M', name: 'Monthly' },
             { id: 'Q', name: 'Quarterly' },
+            { id: 'A', name: 'Annual' },
           ],
         },
       ],
@@ -497,7 +514,7 @@ function retailAvailability() {
               include: true,
               keyValues: [
                 { id: 'MEASURE', values: [{ value: 'M1' }, { value: 'M2' }] },
-                { id: 'FREQ', values: [{ value: 'M' }] },
+                { id: 'FREQ', values: [{ value: 'M' }, { value: 'A' }] },
               ],
             },
           ],
@@ -507,9 +524,9 @@ function retailAvailability() {
   };
 }
 
-function retailData(measure) {
+function retailData(measure, frequency) {
   const values = measure === 'M1' ? [36000.5, 36120.25, 36210.75] : [0.3, 0.2, -0.4];
-  const periods = ['2026-08', '2026-09', '2026-10'];
+  const periods = frequency === 'A' ? ['2022', '2024', '2025'] : ['2026-08', '2026-09', '2026-10'];
   return {
     data: {
       dataSets: [
@@ -531,7 +548,10 @@ function retailData(measure) {
                 measure === 'M1' ? { id: 'M1', name: 'Turnover' } : { id: 'M2', name: 'Change' },
               ],
             },
-            { id: 'FREQ', values: [{ id: 'M', name: 'Monthly' }] },
+            {
+              id: 'FREQ',
+              values: [{ id: frequency, name: frequency === 'A' ? 'Annual' : 'Monthly' }],
+            },
           ],
           observation: [{ id: 'TIME_PERIOD', values: periods.map((id) => ({ id, name: id })) }],
         },

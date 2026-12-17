@@ -40,7 +40,7 @@ const same = (a: { id: string; version: string }, b: { id: string; version: stri
 
 /**
  * Apply one dataflow change to the dataset list. Additions and new versions are listed only
- * if the full check (structure, availability and a real monthly or quarterly series) passes;
+ * if the full check (structure, availability and a real monthly, quarterly or annual series) passes;
  * otherwise they are recorded as not addable with the reason. A removal is applied only if
  * the listed version is no longer in the ABS inventory.
  */
@@ -94,7 +94,7 @@ export async function applyProposal(
           ? `ABS published version ${version} of \`${id}\` (${name}); the app listed ${previous[1]}.`
           : `ABS publishes dataflow \`ABS:${id}(${version})\` (${name}), which the app does not list yet.`,
         '',
-        `The dataflow check passed: its structure parses, ABS reports ${result.frequencies.join(', ')} data, and the real series \`${result.sampleKey}\` loads and parses as monthly or quarterly data.`,
+        `The dataflow check passed: its structure parses, ABS reports ${result.frequencies.join(', ')} data, and the real series \`${result.sampleKey}\` loads and parses as monthly, quarterly or annual data.`,
         ...(result.size
           ? [
               '',
@@ -119,7 +119,7 @@ export async function applyProposal(
       '',
       `Reason: **${entry.reason}**${entry.detail ? ` (${entry.detail})` : ''}.`,
       '',
-      'Merging records this, so the monthly check does not propose it again until ABS publishes a new version. Close the PR instead to have it rechecked next month (for example, after an ABS outage).',
+      'Merging records this exclusion. Closing without merging leaves the exclusion unrecorded, but discovery skips previously proposed branches; dispatch a manual recheck after a transient ABS outage.',
     ].join('\n'),
   };
 }

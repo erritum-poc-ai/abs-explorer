@@ -4,8 +4,8 @@ import { z } from 'zod';
 import excludedList from '../docs/evidence/abs-dataflows-excluded.json';
 import { validFlowId, validVersion } from '../packages/core/src/live-abs';
 
-/** At most this many dataflow PRs per monthly run; the rest follow next run. */
-export const maxProposalsPerRun = 20;
+/** At most this many dataflow PRs per run; the rest follow on subsequent runs. */
+export const maxProposalsPerRun = 50;
 
 const flow = z.object({
   agencyID: z.literal('ABS'),

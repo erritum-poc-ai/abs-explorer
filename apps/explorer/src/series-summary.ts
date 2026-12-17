@@ -1,4 +1,9 @@
-import { periodIndex, type Frequency, type Observation } from '../../../packages/core/src/domain';
+import {
+  periodIndex,
+  periodsPerYear,
+  type Frequency,
+  type Observation,
+} from '../../../packages/core/src/domain';
 
 export type Movement = {
   latest: Observation;
@@ -43,7 +48,7 @@ export function movementSummary(
             : 1,
       }
     : undefined;
-  const perYear = frequency === 'quarterly' ? 4 : 12;
+  const perYear = periodsPerYear[frequency];
   const annualItem =
     latestIndex === null
       ? undefined

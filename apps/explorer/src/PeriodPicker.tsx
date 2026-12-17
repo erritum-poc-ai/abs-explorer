@@ -107,6 +107,8 @@ export function PeriodPicker({
   const years = [...new Set(choices.map((period) => period.slice(0, 4)))];
   const year = value.slice(0, 4);
   const selectedYearChoices = choices.filter((period) => period.startsWith(`${year}-`));
+  const sameYear = (period: string, nextYear: string) =>
+    frequency === 'annual' ? period === nextYear : period.startsWith(`${nextYear}-`);
   const part = value.slice(5);
   const labels =
     frequency === 'monthly'
@@ -126,8 +128,8 @@ export function PeriodPicker({
         ]
       : ['Quarter 1', 'Quarter 2', 'Quarter 3', 'Quarter 4'];
   function changeYear(nextYear: string) {
-    const available = choices.filter((period) => period.startsWith(`${nextYear}-`));
-    const desired = `${nextYear}-${part}`;
+    const available = choices.filter((period) => sameYear(period, nextYear));
+    const desired = frequency === 'annual' ? nextYear : `${nextYear}-${part}`;
     const desiredIndex = periodIndex(desired, frequency)!;
     const nearest = available.reduce((best, candidate) =>
       Math.abs(periodIndex(candidate, frequency)! - desiredIndex) <
@@ -161,16 +163,19 @@ export function PeriodPicker({
           </Text>
         ) : null}
       </View>
-      <Choice
-        label={`${label} ${frequency === 'monthly' ? 'month' : 'quarter'}`}
-        value={part}
-        options={selectedYearChoices.map((period) => {
-          const suffix = period.slice(5);
-          const index = frequency === 'monthly' ? Number(suffix) : Number(suffix.slice(1));
-          return { value: suffix, label: labels[index - 1] };
-        })}
-        onChange={(nextPart) => onPeriodChange(`${year}-${nextPart}`)}
-      />
+      {/* Annual periods are whole years, so the year field is the only choice. */}
+      {frequency !== 'annual' && (
+        <Choice
+          label={`${label} ${frequency === 'monthly' ? 'month' : 'quarter'}`}
+          value={part}
+          options={selectedYearChoices.map((period) => {
+            const suffix = period.slice(5);
+            const index = frequency === 'monthly' ? Number(suffix) : Number(suffix.slice(1));
+            return { value: suffix, label: labels[index - 1] };
+          })}
+          onChange={(nextPart) => onPeriodChange(`${year}-${nextPart}`)}
+        />
+      )}
     </View>
   );
 }

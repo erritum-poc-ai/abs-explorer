@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import dataflows from '../../../packages/core/src/abs-dataflows.json';
-import { trustedAbsUrl } from '../../../packages/core/src/domain';
+import {
+  observationsCsv,
+  selectRange,
+  trustedAbsUrl,
+  yearValidationError,
+} from '../../../packages/core/src/domain';
 import {
   loadAvailability,
   loadSeries,
@@ -29,7 +34,11 @@ import {
   technicalDimensions,
   type DatasetItem,
 } from './dataset-results';
+import { downloadCsv } from './csv-download';
+import { PeriodPicker } from './PeriodPicker';
 import { colours as c, focusRing } from './tokens';
+
+type LoadedSeries = { url: string; key: string; retrievedAt: string; series: LiveSeries };
 
 export const liveDataflows = dataflows as unknown as DataflowEntry[];
 
@@ -131,9 +140,7 @@ export function DatasetView({
   const [structure, setStructure] = useState<LiveStructure | null>(null);
   const [selection, setSelection] = useState<Record<string, string>>({});
   const [options, setOptions] = useState<Record<string, string[]>>({});
-  const [series, setSeries] = useState<{ url: string; key: string; series: LiveSeries } | null>(
-    null,
-  );
+  const [series, setSeries] = useState<LoadedSeries | null>(null);
   const [load, setLoad] = useState<Load>({ status: 'idle' });
   const [showTable, setShowTable] = useState(false);
   const [showMore, setShowMore] = useState(false);
@@ -166,7 +173,8 @@ export function DatasetView({
         (code) => code.id,
       );
       const code = headlineCode(dimension, codes, preferred[dimension.id]);
-      if (!code) throw new Error('ABS has no monthly or quarterly data for this combination');
+      if (!code)
+        throw new Error('ABS has no monthly, quarterly or annual data for this combination');
       nextOptions[dimension.id] = codes;
       picked[dimension.id] = code;
     }
@@ -177,7 +185,7 @@ export function DatasetView({
     const key = seriesKey(nextStructure, picked);
     const loaded = await loadSeries(flow, key, fetcher);
     if (id !== request.current) return;
-    setSeries({ ...loaded, key });
+    setSeries({ ...loaded, key, retrievedAt: new Date().toISOString() });
     setLoad({ status: 'idle' });
   }
 
@@ -284,7 +292,7 @@ export function DatasetView({
     ({ id }) => (options[id]?.length ?? 0) > 1 && technicalDimensions.has(id),
   );
   const candidate =
-    series && load.status !== 'error'
+    series && load.status === 'idle'
       ? compareLine(series.key, selection, series.url, series.series)
       : null;
   const blocker = candidate ? compareBlocker(compare, candidate) : null;
@@ -406,6 +414,7 @@ export function DatasetView({
             />
           )}
           <LiveSeriesView
+            key={series.url}
             flow={flow}
             loaded={series}
             showTable={showTable}
@@ -447,12 +456,12 @@ export function DatasetView({
 
 function LiveSeriesView({
   flow,
-  loaded: { url, series },
+  loaded: { url, key, retrievedAt, series },
   showTable,
   toggleTable,
 }: {
   flow: DataflowEntry;
-  loaded: { url: string; series: LiveSeries };
+  loaded: LoadedSeries;
   showTable: boolean;
   toggleTable: () => void;
 }) {
@@ -463,6 +472,39 @@ function LiveSeriesView({
   const first = series.observations[0].period;
   const last = series.observations.at(-1)!.period;
   const safeUrl = trustedAbsUrl(url);
+  const [from, setFrom] = useState(first);
+  const [to, setTo] = useState(last);
+  const [range, setRange] = useState([first, last]);
+  const annual = series.frequency === 'annual';
+  const observations = annual
+    ? selectRange(series.observations, range[0], range[1])
+    : series.observations;
+  const validYears =
+    !yearValidationError(from, first, last) && !yearValidationError(to, first, last);
+  const yearPicker = (label: 'From' | 'To', yearText: string, change: (value: string) => void) => (
+    <PeriodPicker
+      label={label}
+      value={yearText}
+      yearText={yearText}
+      showYearErrors={false}
+      first={first}
+      last={last}
+      frequency="annual"
+      onYearTextChange={change}
+      onChange={change}
+      onPeriodChange={change}
+    />
+  );
+  const dataflow = `ABS:${flow[0]}(${flow[1]})`;
+  function exportCsv() {
+    const csv = observationsCsv(
+      { requestUrl: url, dataflow, seriesKey: key, retrievedAt, observations: series.observations },
+      observations,
+      unit,
+      'Live ABS data; not reviewed. Coverage before the first returned period is unknown and ABS data may be revised.',
+    );
+    downloadCsv(csv, `${flow[0]}-${key}-observations.csv`);
+  }
   return (
     <View style={styles.result}>
       <Text style={styles.kicker}>LIVE ABS DATA · NOT REVIEWED</Text>
@@ -474,13 +516,48 @@ function LiveSeriesView({
         Latest {latest?.period} · {series.frequency} · {series.observations.length} observations
         from {first} to {last}
       </Text>
-      <Chart
-        observations={series.observations}
-        frequency={series.frequency}
-        unit={unit}
-        mode="line"
-        decimals={decimals}
-      />
+      {annual && first !== last && (
+        <View style={styles.group}>
+          <View style={styles.pager}>
+            {yearPicker('From', from, setFrom)}
+            {yearPicker('To', to, setTo)}
+          </View>
+          {validYears && from > to && (
+            <Text accessibilityLiveRegion="polite" style={styles.error}>
+              From year must not be after To year.
+            </Text>
+          )}
+          <View style={styles.pager}>
+            <SmallButton
+              text="Apply year range"
+              disabled={!validYears || from > to}
+              onPress={() => setRange([from, to])}
+            />
+            <SmallButton
+              text="Reset year range"
+              onPress={() => {
+                setFrom(first);
+                setTo(last);
+                setRange([first, last]);
+              }}
+            />
+          </View>
+          <Text accessibilityLiveRegion="polite" style={styles.muted}>
+            Showing {range[0]} to {range[1]}.
+          </Text>
+        </View>
+      )}
+      {observations.length === 0 ? (
+        <Text style={styles.muted}>No observations in this range.</Text>
+      ) : (
+        <Chart
+          observations={observations}
+          frequency={series.frequency}
+          unit={unit}
+          mode="line"
+          decimals={decimals}
+        />
+      )}
       <Text style={styles.muted}>
         Source: Australian Bureau of Statistics, dataflow ABS:{flow[0]}({flow[1]}), loaded live just
         now. Values may be revised; this series has not been reviewed for this app.
@@ -490,6 +567,9 @@ function LiveSeriesView({
           text={showTable ? 'Hide data table' : 'Show data table'}
           onPress={toggleTable}
         />
+        {Platform.OS === 'web' && observations.length > 0 && (
+          <SmallButton text="Download live series CSV" onPress={exportCsv} />
+        )}
         {safeUrl && (
           <SmallButton
             text="View source API request ↗"
@@ -498,7 +578,7 @@ function LiveSeriesView({
         )}
       </View>
       {showTable &&
-        [...series.observations].reverse().map((item) => (
+        [...observations].reverse().map((item) => (
           <View
             key={item.period}
             style={styles.tableRow}

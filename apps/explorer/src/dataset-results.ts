@@ -301,16 +301,19 @@ export function decodeFilters(text: string | null): Record<string, string> {
   return Object.fromEntries(filters);
 }
 
+/** ABS `FREQ` codes the app charts, most frequent first. */
+export const chartedFrequencies = ['M', 'Q', 'A'];
+
 /** Codes of a dimension that ABS reports as available, in codelist order. */
 export function dimensionChoices(
   dimension: Pick<LiveDimension, 'id' | 'codes'>,
   available: readonly string[] | undefined,
 ) {
   if (!available) return [];
-  // The app charts only monthly and quarterly data.
+  // The app charts monthly, quarterly and annual data.
   const codes =
     dimension.id === 'FREQ'
-      ? dimension.codes.filter(({ id }) => id === 'M' || id === 'Q')
+      ? dimension.codes.filter(({ id }) => chartedFrequencies.includes(id))
       : dimension.codes;
   return codes.filter(({ id }) => available.includes(id));
 }
@@ -329,7 +332,7 @@ const headlinePatterns = [
 
 /**
  * The value to show first for a dimension: the preferred (previous or featured) value if still
- * available, monthly before quarterly, otherwise a headline label such as Australia, Persons,
+ * available, monthly before quarterly before annual, otherwise a headline label such as Australia, Persons,
  * Seasonally adjusted or Total, otherwise the first available value in codelist order.
  */
 export function headlineCode(
@@ -342,7 +345,7 @@ export function headlineCode(
   const chosen = preferred ? choices.find(({ id }) => id === preferred) : undefined;
   if (chosen) return chosen.id;
   if (dimension.id === 'FREQ')
-    return ['M', 'Q'].find((frequency) => choices.some(({ id }) => id === frequency));
+    return chartedFrequencies.find((frequency) => choices.some(({ id }) => id === frequency));
   for (const pattern of headlinePatterns) {
     const hit = choices.find(({ name }) => pattern.test(name));
     if (hit) return hit.id;
