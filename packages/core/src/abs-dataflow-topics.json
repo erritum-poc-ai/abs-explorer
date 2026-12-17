@@ -1,7 +1,715 @@
 {
+ "ABORIGINAL_ID_POP_PROJ": [
+  "People",
+  "Aboriginal and Torres Strait Islander Peoples"
+ ],
+ "ABORIGINAL_ID_POP_PROJ_REMOTE": [
+  "People",
+  "Aboriginal and Torres Strait Islander Peoples"
+ ],
+ "ABORIGINAL_POP_PROJ": [
+  "People",
+  "Aboriginal and Torres Strait Islander Peoples"
+ ],
+ "ABORIGINAL_POP_PROJ_REMOTE": [
+  "People",
+  "Aboriginal and Torres Strait Islander Peoples"
+ ],
+ "ABS_ABORIGINAL_POPPROJ_INDREGION": [
+  "People",
+  "Aboriginal and Torres Strait Islander Peoples"
+ ],
+ "ABS_ANNUAL_ERP_ASGS": [
+  "People",
+  "Population"
+ ],
+ "ABS_ANNUAL_ERP_ASGS2016": [
+  "People",
+  "Population"
+ ],
+ "ABS_ANNUAL_ERP_ASGS2021": [
+  "People",
+  "Population"
+ ],
+ "ABS_ANNUAL_ERP_LGA2016": [
+  "People",
+  "Population"
+ ],
+ "ABS_ANNUAL_ERP_LGA2017": [
+  "People",
+  "Population"
+ ],
+ "ABS_ANNUAL_ERP_LGA2018": [
+  "People",
+  "Population"
+ ],
+ "ABS_ANNUAL_ERP_LGA2019": [
+  "People",
+  "Population"
+ ],
+ "ABS_ANNUAL_ERP_LGA2020": [
+  "People",
+  "Population"
+ ],
+ "ABS_ANNUAL_ERP_LGA2021": [
+  "People",
+  "Population"
+ ],
+ "ABS_ANNUAL_ERP_LGA2022": [
+  "People",
+  "Population"
+ ],
+ "ABS_ANNUAL_ERP_LGA2023": [
+  "People",
+  "Population"
+ ],
+ "ABS_ANNUAL_ERP_LGA2024": [
+  "People",
+  "Population"
+ ],
+ "ABS_ANNUAL_ERP_LGA2025": [
+  "People",
+  "Population"
+ ],
+ "ABS_C16_T01_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T01_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T02_LGA": [
+  "Census 2016",
+  "General Profiles for LGAs"
+ ],
+ "ABS_C16_T02_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T02_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T03_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T03_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T04_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T04_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T08_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T08_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T11_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T11_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T12_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T12_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T14_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T14_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T15_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T15_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T16_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T16_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T17_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T17_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T18_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T18_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T20_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T20_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T22_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T22_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T23_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T23_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T24_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T24_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T25_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T25_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T26_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T26_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T27_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T27_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T28_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T28_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T29_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T29_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T31_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T31_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T32_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T32_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T33_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T33_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T34_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T34_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_C16_T35_TS_LGA": [
+  "Census 2016",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_C16_T35_TS_SA": [
+  "Census 2016",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T01": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T01_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T02": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T02_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T03": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T03_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T04": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T04_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T05": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T05_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T06": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T06_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T07": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T07_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T08": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T08_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T09": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T09_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T10": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T10_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T11": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T11_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T12": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T12_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T13": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T13_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T14": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T14_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T15": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T15_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T16": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T16_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T17": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T17_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T18": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T18_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T19": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T19_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T20": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T20_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T21": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T22": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T22_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T23": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T23_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T24": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T24_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T25": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T25_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T26": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T26_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T27": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T27_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T28": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T28_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T29": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T29_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T30": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T30_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T31": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T31_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T32": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T32_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T33": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T33_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
+ "ABS_CENSUS2011_T34": [
+  "Census 2011",
+  "Time Series Profiles for SA2 and above"
+ ],
+ "ABS_CENSUS2011_T34_LGA": [
+  "Census 2011",
+  "Time Series Profiles for LGAs"
+ ],
  "ABS_DEM_QIM": [
   "People",
   "Population"
+ ],
+ "ABS_ERP_ASGS": [
+  "People",
+  "Population"
+ ],
+ "ABS_ERP_COB_STATE": [
+  "People",
+  "Population"
+ ],
+ "ABS_ERP_COMP_LGA2018": [
+  "People",
+  "Population"
+ ],
+ "ABS_ERP_LGA2016": [
+  "People",
+  "Population"
+ ],
+ "ABS_ERP_LGA2017": [
+  "People",
+  "Population"
+ ],
+ "ABS_ERP_LGA2018": [
+  "People",
+  "Population"
+ ],
+ "ABS_FAMILY_PROJ": [
+  "People",
+  "Population"
+ ],
+ "ABS_HH_PROV": [
+  "People",
+  "Population"
+ ],
+ "ABS_INTERNET_ACCESS": [
+  "Industries",
+  "Technology and innovation"
+ ],
+ "ABS_IT_BARRIER": [
+  "Industries",
+  "Technology and innovation"
+ ],
+ "ABS_IT_BUS_STRUC": [
+  "Industries",
+  "Technology and innovation"
+ ],
+ "ABS_IT_FINANCE": [
+  "Industries",
+  "Technology and innovation"
+ ],
+ "ABS_IT_MKTCOMP": [
+  "Industries",
+  "Technology and innovation"
+ ],
+ "ABS_IT_SKILLS": [
+  "Industries",
+  "Technology and innovation"
+ ],
+ "ABS_LABOUR_ACCT": [
+  "Labour",
+  "Employment and unemployment"
+ ],
+ "ABS_LABOUR_ACCT_UNBAL": [
+  "Labour",
+  "Employment and unemployment"
+ ],
+ "ABS_NOM_VISA_CY": [
+  "People",
+  "Population"
+ ],
+ "ABS_NOM_VISA_FY": [
+  "People",
+  "Population"
+ ],
+ "ABS_PERSONS_PROJ": [
+  "People",
+  "Population"
+ ],
+ "ABS_REGIONAL_ASGS2016": [
+  "Data by region",
+  "Main Structure and Greater Capital City Statistical Areas"
+ ],
+ "ABS_REGIONAL_ASGS2021": [
+  "Data by region",
+  "Main Structure and Greater Capital City Statistical Areas"
+ ],
+ "ABS_REGIONAL_INDIGENOUS": [
+  "Data by region",
+  "Indigenous Structure"
+ ],
+ "ABS_REGIONAL_INDIGENOUS_2021": [
+  "Data by region",
+  "Indigenous Structure"
+ ],
+ "ABS_REGIONAL_LGA2017": [
+  "Data by region",
+  "Local Government Areas"
+ ],
+ "ABS_REGIONAL_LGA2018": [
+  "Data by region",
+  "Local Government Areas"
+ ],
+ "ABS_REGIONAL_LGA2019": [
+  "Data by region",
+  "Local Government Areas"
+ ],
+ "ABS_REGIONAL_LGA2020": [
+  "Data by region",
+  "Local Government Areas"
+ ],
+ "ABS_REGIONAL_LGA2021": [
+  "Data by region",
+  "Local Government Areas"
+ ],
+ "ABS_REGIONAL_MIGRATION": [
+  "People",
+  "Population"
+ ],
+ "ABS_REGIONAL_REMOTENESS": [
+  "Data by region",
+  "Remoteness Structure"
+ ],
+ "ABS_REGIONAL_REMOTENESS_ASGS2021": [
+  "Data by region",
+  "Remoteness Structure"
+ ],
+ "ABS_SU_TABLE_2018": [
+  "Economy",
+  "National accounts"
+ ],
+ "ABS_SU_TABLE_2020": [
+  "Economy",
+  "National accounts"
+ ],
+ "ABS_SU_TABLE_2021": [
+  "Economy",
+  "National accounts"
+ ],
+ "ABS_SU_TABLE_2022": [
+  "Economy",
+  "National accounts"
+ ],
+ "ABS_SU_TABLE_2023": [
+  "Economy",
+  "National accounts"
+ ],
+ "ABS_SU_TABLE_2024": [
+  "Economy",
+  "National accounts"
+ ],
+ "ABS_SU_TABLE_2025": [
+  "Economy",
+  "National accounts"
+ ],
+ "ALC": [
+  "Health",
+  "Health conditions and risks"
  ],
  "ANA_AGG": [
   "Economy",
@@ -22,6 +730,18 @@
  "ANA_SFD": [
   "Economy",
   "National accounts"
+ ],
+ "ATSI_BIRTHS_SUMM": [
+  "People",
+  "Population"
+ ],
+ "ATSI_FERTILITY": [
+  "People",
+  "Population"
+ ],
+ "AUSTRALIAN_INDUSTRY": [
+  "Industries",
+  "Industry overview"
  ],
  "BA_GCCSA": [
   "Industries",
@@ -75,6 +795,26 @@
   "Industries",
   "Building and construction"
  ],
+ "BIRTHS_AGE_FATHER": [
+  "People",
+  "Population"
+ ],
+ "BIRTHS_AGE_MOTHER": [
+  "People",
+  "Population"
+ ],
+ "BIRTHS_MON_OCC_AGE_MOTHER": [
+  "People",
+  "Population"
+ ],
+ "BIRTHS_MONTH_OCCURRENCE": [
+  "People",
+  "Population"
+ ],
+ "BIRTHS_SUMMARY": [
+  "People",
+  "Population"
+ ],
  "BOP": [
   "Economy",
   "International trade"
@@ -103,9 +843,297 @@
   "Industries",
   "Building and construction"
  ],
+ "C21_T01_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T01_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T02_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T02_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T03_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T03_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T04_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T04_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T05_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T05_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T06_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T06_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T07_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T07_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T08_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T08_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T09_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T09_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T10_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T10_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T11_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T11_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T12_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T12_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T13_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T13_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T14_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T14_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T15_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T15_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T16_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T16_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T17_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T17_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T18_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T18_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T19_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T19_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T20_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T20_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T21_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T21_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T22_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T22_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T23_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T23_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T24_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T24_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T25_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T25_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T26_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T26_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T27_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T27_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T28_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T28_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T29_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T29_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T30_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T30_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T31_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T31_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T32_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T32_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T33_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T33_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T34_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T34_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
+ "C21_T35_LGA": [
+  "Census 2021",
+  "Local Government Areas (LGA 2021)"
+ ],
+ "C21_T35_SA2": [
+  "Census 2021",
+  "Statistical Areas (ASGS 2021)"
+ ],
  "CAPEX": [
   "Economy",
   "Business indicators"
+ ],
+ "CAPEX_EST": [
+  "Economy",
+  "Business indicators"
+ ],
+ "CONFINEMENTS_NUPTIALITY": [
+  "People",
+  "Population"
  ],
  "COVID_HI": [
   "Snapshots",
@@ -143,7 +1171,123 @@
   "Industries",
   "Building and construction"
  ],
+ "DEATHS_AGESPECIFIC_OCCURENCEYEAR": [
+  "People",
+  "Population"
+ ],
+ "DEATHS_AGESPECIFIC_REGISTRATIONYEAR": [
+  "People",
+  "Population"
+ ],
+ "DEATHS_AGESPECIFIC_REGISTRATIONYEAR_1": [
+  "People",
+  "Population"
+ ],
+ "DEATHS_INDIGENOUS": [
+  "People",
+  "Population"
+ ],
+ "DEATHS_INDIGENOUS_SUMMARY": [
+  "People",
+  "Population"
+ ],
+ "DEATHS_MARITAL_STATUS": [
+  "People",
+  "Population"
+ ],
+ "DEATHS_MONTHOCCURENCE": [
+  "People",
+  "Population"
+ ],
+ "DEATHS_SUMMARY": [
+  "People",
+  "Population"
+ ],
+ "ERP_ASGS2016": [
+  "People",
+  "Population"
+ ],
+ "ERP_ASGS2021": [
+  "People",
+  "Population"
+ ],
+ "ERP_ATSI": [
+  "People",
+  "Aboriginal and Torres Strait Islander Peoples"
+ ],
+ "ERP_ATSI_REMOTE": [
+  "People",
+  "Aboriginal and Torres Strait Islander Peoples"
+ ],
+ "ERP_COB": [
+  "People",
+  "Population"
+ ],
+ "ERP_COMP_LGA2019": [
+  "People",
+  "Population"
+ ],
+ "ERP_COMP_LGA2020": [
+  "People",
+  "Population"
+ ],
+ "ERP_COMP_LGA2021": [
+  "People",
+  "Population"
+ ],
+ "ERP_COMP_LGA2022": [
+  "People",
+  "Population"
+ ],
+ "ERP_COMP_LGA2023": [
+  "People",
+  "Population"
+ ],
+ "ERP_COMP_LGA2024": [
+  "People",
+  "Population"
+ ],
+ "ERP_COMP_LGA2025": [
+  "People",
+  "Population"
+ ],
  "ERP_COMP_Q": [
+  "People",
+  "Population"
+ ],
+ "ERP_COMP_SA": [
+  "People",
+  "Population"
+ ],
+ "ERP_COMP_SA_ASGS2021": [
+  "People",
+  "Population"
+ ],
+ "ERP_LGA2019": [
+  "People",
+  "Population"
+ ],
+ "ERP_LGA2020": [
+  "People",
+  "Population"
+ ],
+ "ERP_LGA2021": [
+  "People",
+  "Population"
+ ],
+ "ERP_LGA2022": [
+  "People",
+  "Population"
+ ],
+ "ERP_LGA2023": [
+  "People",
+  "Population"
+ ],
+ "ERP_LGA2024": [
+  "People",
+  "Population"
+ ],
+ "ERP_LGA2025": [
   "People",
   "Population"
  ],
@@ -154,6 +1298,10 @@
  "EWD": [
   "Industries",
   "Building and construction"
+ ],
+ "FERTILITY_AGE_STATE": [
+  "People",
+  "Population"
  ],
  "HSI_M": [
   "Economy",
@@ -170,6 +1318,14 @@
  "IIP": [
   "Economy",
   "International trade"
+ ],
+ "INFANTDEATHS_REGISTRATIONYEAR": [
+  "People",
+  "Population"
+ ],
+ "INFANTDEATHS_YEAROCCURENCE": [
+  "People",
+  "Population"
  ],
  "ITGS": [
   "Economy",
@@ -190,6 +1346,26 @@
  "LABOUR_ACCT_Q": [
   "Labour",
   "Employment and unemployment"
+ ],
+ "LC_CM_15": [
+  "Environment",
+  "Environmental management"
+ ],
+ "LC_CM_YR": [
+  "Environment",
+  "Environmental management"
+ ],
+ "LC_PA_15": [
+  "Environment",
+  "Environmental management"
+ ],
+ "LC_PA_YR": [
+  "Environment",
+  "Environmental management"
+ ],
+ "LC_TS": [
+  "Environment",
+  "Environmental management"
  ],
  "LCI": [
   "Economy",
@@ -247,6 +1423,14 @@
   "Industries",
   "Agriculture"
  ],
+ "LT_CM_16": [
+  "Environment",
+  "Environmental management"
+ ],
+ "LT_PA_16": [
+  "Environment",
+  "Environmental management"
+ ],
  "MERCH_EXP": [
   "Economy",
   "International trade"
@@ -263,6 +1447,22 @@
   "Economy",
   "National accounts"
  ],
+ "NIM_CY": [
+  "People",
+  "Population"
+ ],
+ "NIM_FY": [
+  "People",
+  "Population"
+ ],
+ "NOM_CY": [
+  "People",
+  "Population"
+ ],
+ "NOM_FY": [
+  "People",
+  "Population"
+ ],
  "OAD_COUNTRY": [
   "Industries",
   "Tourism and transport"
@@ -275,9 +1475,29 @@
   "People",
   "Population"
  ],
+ "PATERNITY_AGE_STATE": [
+  "People",
+  "Population"
+ ],
  "PET_EXP": [
   "Industries",
   "Mining"
+ ],
+ "POP_PROJ": [
+  "People",
+  "Population"
+ ],
+ "POP_PROJ_2011": [
+  "People",
+  "Population"
+ ],
+ "POP_PROJ_REGION": [
+  "People",
+  "Population"
+ ],
+ "POP_PROJ_REGION_2012_2061": [
+  "People",
+  "Population"
  ],
  "POPULATION_CLOCK": [
   "People",
@@ -291,6 +1511,22 @@
   "Economy",
   "Price indexes and inflation"
  ],
+ "PROV_MORTALITY": [
+  "People",
+  "Population"
+ ],
+ "PROV_MORTALITY_CAUSE": [
+  "People",
+  "Population"
+ ],
+ "PROV_MORTALITY_CAUSE_WK": [
+  "People",
+  "Population"
+ ],
+ "PROV_MORTALITY_WK": [
+  "People",
+  "Population"
+ ],
  "QBIS": [
   "Economy",
   "Business indicators"
@@ -303,6 +1539,34 @@
   "Economy",
   "Price indexes and inflation"
  ],
+ "RIM_SA4_GCCSA_STE_H": [
+  "People",
+  "Population"
+ ],
+ "RIME_LGA2011": [
+  "People",
+  "Population"
+ ],
+ "RIME_REGION": [
+  "People",
+  "Population"
+ ],
+ "RIME_ROME": [
+  "People",
+  "Population"
+ ],
+ "RIME_SA4_GCCSA_STE": [
+  "People",
+  "Population"
+ ],
+ "RIME_SA4_GCCSA_STE_ASGS2021": [
+  "People",
+  "Population"
+ ],
+ "RIN_SA34_GCCSA_STE": [
+  "People",
+  "Population"
+ ],
  "RPPI": [
   "Economy",
   "Price indexes and inflation"
@@ -314,6 +1578,14 @@
  "SECURITISERS": [
   "Economy",
   "Finance"
+ ],
+ "TRADE_SERV_STATE_CY": [
+  "Economy",
+  "International trade"
+ ],
+ "TRADE_SERV_STATE_FY": [
+  "Economy",
+  "International trade"
  ],
  "WPI": [
   "Economy",
