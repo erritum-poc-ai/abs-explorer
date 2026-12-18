@@ -23,6 +23,7 @@
     "format:fix": "prettier --write .",
     "security:secrets": "node tools/security-secrets.mjs",
     "security:audit": "node tools/security-audit.mjs",
+    "review:defensive": "node tools/defensive-review.mjs",
     "build": "pnpm --filter explorer build"
   },
   "devDependencies": {
