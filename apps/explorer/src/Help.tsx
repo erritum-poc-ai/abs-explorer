@@ -1,11 +1,12 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import homeV1 from '../assets/guide/v0.1-home.webp';
 import chartV1 from '../assets/guide/v0.1-chart.webp';
 import homeV2 from '../assets/guide/v0.2-home.webp';
 import datasetV2 from '../assets/guide/v0.2-dataset.webp';
 import chartV2 from '../assets/guide/v0.2-live-chart.webp';
 import compareV2 from '../assets/guide/v0.2-compare.webp';
-import { colours as c } from './tokens';
+import { activeTourRelease, tourReleases, tourStops } from './tour-releases';
+import { colours as c, focusRing } from './tokens';
 
 // Keep this user-facing summary and its screenshots in sync with README.md and docs/user-guide.md.
 const sections = [
@@ -47,7 +48,14 @@ const sections = [
   },
 ];
 
-export function Help() {
+export function Help({
+  onStartTour,
+  tourActive = false,
+}: {
+  onStartTour?: () => void;
+  tourActive?: boolean;
+}) {
+  const stopTitles = new Map(tourStops.map((stop) => [stop.id, stop.areaLabel]));
   return (
     <View style={styles.guide}>
       <Text accessibilityRole="header" style={styles.title}>
@@ -60,6 +68,48 @@ export function Help() {
         screenshots illustrate each version at the time of capture; the catalogue and counts can
         change.
       </Text>
+      <View style={styles.tourBox}>
+        <Text accessibilityRole="header" style={styles.tourTitle}>
+          Whole-app guided tour
+        </Text>
+        <Text style={styles.tourBody}>
+          {activeTourRelease
+            ? `${activeTourRelease.title} (${activeTourRelease.id}): ${activeTourRelease.summary}`
+            : 'Walk through Discover, reviewed series charts, time-range filters, live datasets, comparisons, exports and Help.'}
+        </Text>
+        {activeTourRelease?.changes.length ? (
+          <View style={styles.changeList}>
+            {activeTourRelease.changes.map((change) => (
+              <View key={change.stopId} style={styles.changeRow}>
+                <Text style={styles.changeTag}>{change.badge.toUpperCase()}</Text>
+                <Text style={styles.changeText}>
+                  <Text style={styles.changeArea}>
+                    {stopTitles.get(change.stopId) ?? change.stopId}:{' '}
+                  </Text>
+                  {change.note}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+        {onStartTour ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tourActive ? 'Restart guided tour' : 'Start guided tour'}
+            onPress={onStartTour}
+            style={(state) => [
+              styles.tourButton,
+              state.pressed && { opacity: 0.78 },
+              (state as typeof state & { focused?: boolean }).focused && focusRing,
+              Platform.OS === 'web' && { alignSelf: 'flex-start' as const },
+            ]}
+          >
+            <Text style={styles.tourButtonText}>
+              {tourActive ? 'Restart guided tour' : 'Start guided tour'}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
       {sections.map(({ title, text, image, alt }) => (
         <View key={title} style={styles.section}>
           <Text accessibilityRole="header" style={styles.heading}>
@@ -75,6 +125,29 @@ export function Help() {
           />
         </View>
       ))}
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.heading}>
+          Releases
+        </Text>
+        {tourReleases.map((release) => (
+          <Text key={release.id} style={styles.body}>
+            <Text style={styles.releaseName}>
+              {release.id} ({release.title}):{' '}
+            </Text>
+            {release.summary}
+          </Text>
+        ))}
+        <Text style={styles.body}>
+          <Text style={styles.releaseName}>v0.2: </Text>
+          Topic browsing, live ABS Data API datasets, dataset version switching, multi-series
+          comparisons, breakdown tables, and WCAG 2.2 AA accessibility updates.
+        </Text>
+        <Text style={styles.body}>
+          <Text style={styles.releaseName}>v0.1: </Text>
+          Initial 12 reviewed ABS snapshots with Combined and Line charts, range filters, point
+          inspection, observation tables, and CSV downloads.
+        </Text>
+      </View>
     </View>
   );
 }
@@ -84,6 +157,44 @@ const styles = StyleSheet.create({
   title: { color: c.ink, fontSize: 32, fontWeight: '700' },
   heading: { color: c.ink, fontSize: 22, fontWeight: '700' },
   body: { color: c.muted, fontSize: 16, lineHeight: 24 },
+  tourBox: {
+    backgroundColor: c.pale,
+    borderColor: c.primary,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 16,
+    gap: 10,
+  },
+  tourTitle: { color: c.ink, fontSize: 18, fontWeight: '700' },
+  tourBody: { color: c.primaryDark, fontSize: 14, lineHeight: 21 },
+  changeList: { gap: 8 },
+  changeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  changeTag: {
+    backgroundColor: c.accent,
+    color: c.primaryDark,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    overflow: 'hidden',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+    marginTop: 2,
+  },
+  changeText: { flex: 1, color: c.primaryDark, fontSize: 13, lineHeight: 19 },
+  changeArea: { fontWeight: '700', color: c.ink },
+  tourButton: {
+    minHeight: 44,
+    backgroundColor: c.primary,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'flex-start',
+  },
+  tourButtonText: { color: '#ffffff', fontSize: 13, fontWeight: '700' },
   section: { gap: 10 },
+  releaseName: { fontWeight: '700', color: c.ink },
   screenshot: { width: '100%', aspectRatio: 1.6 },
 });

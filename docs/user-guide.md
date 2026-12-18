@@ -1,8 +1,24 @@
-# ABS Statistics Explorer — User Guide (v0.1 vs v0.2)
+# ABS Statistics Explorer — User Guide
 
-This guide covers how to use **ABS Statistics Explorer** and summarises what changed between **v0.1** and **v0.2**. The guide is hidden by default. Select **Show guide** to open it beside the explorer on wide screens or below it on smaller screens. Both panels scroll independently, and **Hide guide** gives the explorer more room without losing your place. Screenshots show the catalogue at the time of capture; see the [coverage report](abs-dataflows-excluded.md) for the current list count.
+This guide covers how to use **ABS Statistics Explorer** and summarises changes across releases (**v0.1**, **v0.2**, and **2026.12**). The guide is hidden by default. Select **Show guide** to open it beside the explorer on wide screens or below it on smaller screens. Both panels scroll independently, and **Hide guide** gives the explorer more room without losing your place. Screenshots show the catalogue at the time of capture; see the [coverage report](abs-dataflows-excluded.md) for the current list count.
 
 <!-- When updating this guide or the user-facing README overview, update apps/explorer/src/Help.tsx. For changed screenshots, refresh the matching apps/explorer/assets/guide WebP copies at 960 × 600 (quality 82) and check the web bundle budget. -->
+
+## Release history
+
+### 2026.12 — December 2026 release
+
+- **Whole-app guided tour:** First-visit **What's new** prompt on staging and production when a significant release ships, plus an interactive 7-step walkthrough across Discover, reviewed series charts, time-range filters, live datasets, comparisons, CSV/link exports, and Help. Restart anytime from **Show guide → Start guided tour**.
+- **CSV precision and negative values:** Signed negative observations (such as trade deficits in Balance on goods) now export as plain numeric CSV cells while text cells remain formula-guarded, and dwelling figures display tenth-of-a-million precision.
+- **Live dataset and comparison refinements:** Verified live ABS Data API exploration, topic browsing, boundary-year **Dataset version** switching, and up-to-5 series comparison charts and breakdown tables.
+
+### v0.2 — Live ABS catalogue & multi-series comparison
+
+Expanded from 12 static snapshots to topic-based browsing across live ABS Data API datasets, indexed series-filter search, annual (`FREQ=A`) support, boundary-year version switching, 5-series comparison charts and breakdown tables, comparison CSV export, shareable URLs, and WCAG 2.2 AA accessibility updates.
+
+### v0.1 — Curated ABS snapshots
+
+Initial release with 12 reviewed, pre-bundled ABS series, Combined and Line charts, `From` / `To` range pickers, keyboard/button point inspection, observation tables, CSV download, and shareable `?series=...` links.
 
 ## What changed between v0.1 and v0.2
 
@@ -86,3 +102,20 @@ Datasets that ABS publishes once per boundary year (such as annual LGA populatio
 2. Select **Add to comparison (0 of 5)**.
 3. Change one or more filters (keeping the same frequency and unit) and select **Add to comparison** again.
 4. Use **Show breakdown table** to inspect values side by side (newest period first), **Download comparison CSV** on web to export the aligned periods, or copy the browser URL to share the comparison.
+
+## Whole-app guided tour and release updates
+
+### For users
+
+- When a significant feature or navigation update is deployed to an environment (such as staging or production), a non-blocking **What's new** prompt appears at the top of the explorer offering **Take the guided tour** or **Skip tour**.
+- The tour walks through all seven main areas of the app (**Discover**, **Series detail**, **Time range & table**, **Live datasets**, **Comparison**, **Export & share**, and **Help & guide**) and highlights changed areas with **NEW** or **UPDATED** badges.
+- Dismissing or starting the tour remembers the current release ID independently for each deployed environment (`staging`, `production`, etc.). Visiting staging does not dismiss the tour on production, and routine ABS data refreshes or reloads do not prompt again for the same release.
+- You can restart the full walkthrough or read the current release notes anytime by opening **Show guide** and selecting **Start guided tour**.
+
+### For maintainers
+
+- Release tour definitions and the active trigger live in `apps/explorer/src/tour-releases.ts`.
+- To announce a significant update, add an entry to `tourReleases` with a new explicit `id` (for example `'2027.01'`), a concise `summary`, and per-stop `changes` (`New` or `Updated`), set `activeTourReleaseId` to that `id`, and add the matching release entry under **Release history** in `docs/user-guide.md` (and `apps/explorer/src/Help.tsx` if walkthrough sections or screenshots change).
+- Routine ABS snapshot syncs (`tools/sync-releases.ts`), automated onboarding PRs and dependency updates must leave `activeTourReleaseId` unchanged so they never trigger an update prompt.
+- Setting `activeTourReleaseId` to `null` disables automatic first-visit prompts while keeping the full tour available from **Show guide**.
+- Release verification covers desktop and narrow-width E2E checks (`tests/web.e2e.mjs`) as well as non-intrusive checks in `tools/staging-smoke.mjs` and `tools/production-smoke.mjs` without altering staging Cloudflare Access controls.

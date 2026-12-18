@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import {
   Linking,
   Platform,
@@ -45,7 +45,7 @@ import {
   type DataflowTopics,
   type SearchIndex,
 } from './dataset-results';
-import { buildLabel, commitUrl, deployedCommit } from './build-info';
+import { buildLabel, commitUrl, deployedCommit, deployedEnvironment } from './build-info';
 import { downloadCsv } from './csv-download';
 import { latestObservation, movementSummary } from './series-summary';
 import { Chart } from './Chart';
@@ -55,6 +55,9 @@ import { DatasetView, liveDataflows } from './LiveDataset';
 import { PeriodPicker } from './PeriodPicker';
 import { colours as c, focusRing } from './tokens';
 import { Help } from './Help';
+import { TourPrompt, TourStepper, tourStopTargetView } from './Tour';
+import { activeTourRelease, buildTourSteps } from './tour-releases';
+import { markTourReleaseSeen, shouldShowTourPrompt } from './tour-storage';
 
 const snapshots: Record<string, Snapshot> = {
   '1.10001.10.50.Q': cpi,
@@ -162,6 +165,7 @@ function Button({
   disabled = false,
   selected,
   disclosure,
+  buttonRef,
 }: {
   label: string;
   onPress: () => void;
@@ -169,9 +173,11 @@ function Button({
   disabled?: boolean;
   selected?: boolean;
   disclosure?: { expanded: boolean; controls: string };
+  buttonRef?: RefObject<ComponentRef<typeof Pressable> | null>;
 }) {
   return (
     <Pressable
+      ref={buttonRef}
       accessibilityRole="button"
       // Web toggle buttons use aria-pressed; aria-selected is not allowed on role="button".
       accessibilityState={
@@ -239,11 +245,30 @@ function Link({ label, url }: { label: string; url: string }) {
 }
 
 const guidePanelId = 'user-guide';
+const tourSteps = buildTourSteps(activeTourRelease);
 
 export default function App() {
   const [initial] = useState(initialView);
   const [detail, setDetail] = useState(initial.detail);
   const [showGuide, setShowGuide] = useState(false);
+  const [showTourPrompt, setShowTourPrompt] = useState(
+    () =>
+      Platform.OS === 'web' &&
+      shouldShowTourPrompt(activeTourRelease?.id ?? null, deployedEnvironment),
+  );
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourStepIndex, setTourStepIndex] = useState(0);
+  const mainScrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const guideButtonRef = useRef<ComponentRef<typeof Pressable>>(null);
+  const preTourView = useRef<{
+    detail: boolean;
+    selectedId: string;
+    datasetId: string | null;
+    showTable: boolean;
+    showGuide: boolean;
+    start: string;
+    end: string;
+  } | null>(null);
   const [datasetId, setDatasetId] = useState<string | null>(initial.dataset);
   const [datasetFilters, setDatasetFilters] = useState<Record<string, string>>(initial.filters);
   // Compared series apply only to the dataset first opened from a shared link.
@@ -496,6 +521,110 @@ export default function App() {
     }
   }
 
+  function applyTourStep(index: number) {
+    const step = tourSteps[index];
+    if (!step) return;
+    setTourStepIndex(index);
+    const target = tourStopTargetView(step.id);
+    if (target.mode === 'discover') {
+      setDetail(false);
+      setDatasetId(null);
+      setShowTable(false);
+    } else if (target.seriesId) {
+      const points = snapshots[target.seriesId].observations;
+      const from = points[0].period;
+      const to = points.at(-1)!.period;
+      setSelectedId(target.seriesId);
+      setStart(from);
+      setEnd(to);
+      setDraftStart(from);
+      setDraftEnd(to);
+      setFromYearText(from.slice(0, 4));
+      setToYearText(to.slice(0, 4));
+      setShowYearErrors(false);
+      setRangeError('');
+      setChartMode('combined');
+      setShowTable(Boolean(target.showTable));
+      setDatasetId(null);
+      setDetail(true);
+    }
+    if (target.showGuide !== undefined) setShowGuide(target.showGuide);
+    mainScrollRef.current?.scrollTo({ y: 0, animated: false });
+  }
+
+  function startTour() {
+    markTourReleaseSeen(activeTourRelease?.id ?? null, deployedEnvironment);
+    setShowTourPrompt(false);
+    if (!tourOpen) {
+      preTourView.current = {
+        detail,
+        selectedId,
+        datasetId,
+        showTable,
+        showGuide,
+        start,
+        end,
+      };
+    }
+    setTourOpen(true);
+    applyTourStep(0);
+  }
+
+  function skipTourPrompt() {
+    markTourReleaseSeen(activeTourRelease?.id ?? null, deployedEnvironment);
+    setShowTourPrompt(false);
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.requestAnimationFrame(() => {
+        const target = !detail && !datasetId ? searchInput.current : guideButtonRef.current;
+        (target as unknown as { focus?: () => void } | null)?.focus?.();
+      });
+    }
+  }
+
+  function closeTour(restoreView: boolean) {
+    setTourOpen(false);
+    const saved = preTourView.current;
+    preTourView.current = null;
+    if (restoreView && saved) {
+      setSelectedId(saved.selectedId);
+      setStart(saved.start);
+      setEnd(saved.end);
+      setDraftStart(saved.start);
+      setDraftEnd(saved.end);
+      setFromYearText(saved.start.slice(0, 4));
+      setToYearText(saved.end.slice(0, 4));
+      setDetail(saved.detail);
+      setDatasetId(saved.datasetId);
+      setShowTable(saved.showTable);
+      setShowGuide(saved.showGuide);
+    } else {
+      setDetail(false);
+      setDatasetId(null);
+      setShowTable(false);
+      setShowGuide(false);
+    }
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.requestAnimationFrame(() => {
+        (guideButtonRef.current as unknown as { focus?: () => void } | null)?.focus?.();
+      });
+    }
+  }
+
+  const closeTourRef = useRef(closeTour);
+  closeTourRef.current = closeTour;
+
+  useEffect(() => {
+    if (!tourOpen || Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeTourRef.current(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [tourOpen]);
+
   return (
     <View style={styles.root}>
       <StatusBar style="dark" />
@@ -509,6 +638,7 @@ export default function App() {
         </View>
         {sideBySide && <Text style={styles.headerNote}>An independent project · ABS data</Text>}
         <Button
+          buttonRef={guideButtonRef}
           label={showGuide ? 'Hide guide' : 'Show guide'}
           disclosure={{ expanded: showGuide, controls: guidePanelId }}
           secondary
@@ -517,11 +647,35 @@ export default function App() {
       </View>
       <View style={[styles.layout, sideBySide && styles.layoutWide]}>
         <ScrollView
+          ref={mainScrollRef}
           role="main"
           style={styles.scroll}
           contentContainerStyle={[styles.main, compact && styles.mainCompact]}
           keyboardShouldPersistTaps="handled"
         >
+          {tourOpen ? (
+            <TourStepper
+              release={activeTourRelease}
+              steps={tourSteps}
+              stepIndex={tourStepIndex}
+              onSelectStep={applyTourStep}
+              onPrevious={() => applyTourStep(Math.max(0, tourStepIndex - 1))}
+              onNext={() => applyTourStep(Math.min(tourSteps.length - 1, tourStepIndex + 1))}
+              onClose={() => closeTour(tourStepIndex < tourSteps.length - 1)}
+              onTryLiveDataset={() => {
+                setTourOpen(false);
+                preTourView.current = null;
+                showDataset('CPI');
+              }}
+            />
+          ) : showTourPrompt && activeTourRelease ? (
+            <TourPrompt
+              release={activeTourRelease}
+              environment={deployedEnvironment}
+              onStart={startTour}
+              onSkip={skipTourPrompt}
+            />
+          ) : null}
           <View style={styles.breadcrumb}>
             <Text style={styles.breadcrumbText}>
               EXPLORER / {openDataset ? 'DATASET' : detail ? 'SERIES DETAIL' : 'DISCOVER'}
@@ -1108,7 +1262,7 @@ export default function App() {
           ]}
           contentContainerStyle={styles.guideContent}
         >
-          {showGuide && <Help />}
+          {showGuide && <Help onStartTour={startTour} tourActive={tourOpen} />}
         </ScrollView>
       </View>
     </View>
