@@ -1,3 +1,4 @@
+import { TourTarget, TourTargetContext } from './TourTarget';
 import { useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import {
   Linking,
@@ -55,8 +56,8 @@ import { DatasetView, liveDataflows } from './LiveDataset';
 import { PeriodPicker } from './PeriodPicker';
 import { colours as c, focusRing } from './tokens';
 import { Help } from './Help';
-import { TourPrompt, TourStepper, tourStopTargetView } from './Tour';
-import { activeTourRelease, buildTourSteps } from './tour-releases';
+import { TourPrompt, TourStepper } from './Tour';
+import { activeTourRelease, buildTourSteps, tourStopTargetView } from './tour-releases';
 import { markTourReleaseSeen, shouldShowTourPrompt } from './tour-storage';
 
 const snapshots: Record<string, Snapshot> = {
@@ -264,6 +265,7 @@ export default function App() {
     detail: boolean;
     selectedId: string;
     datasetId: string | null;
+    chartMode: 'line' | 'combined';
     showTable: boolean;
     showGuide: boolean;
     start: string;
@@ -427,7 +429,7 @@ export default function App() {
   }
 
   function replaceUrl(params: Record<string, string>) {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    if (tourOpen || Platform.OS !== 'web' || typeof window === 'undefined') return;
     const url = new URL(window.location.href);
     url.search = '';
     for (const [name, value] of Object.entries(params))
@@ -526,7 +528,10 @@ export default function App() {
     if (!step) return;
     setTourStepIndex(index);
     const target = tourStopTargetView(step.id);
-    if (target.mode === 'discover') {
+    if (target.mode === 'dataset' && target.datasetId) {
+      setDatasetId(target.datasetId);
+      setDetail(false);
+    } else if (target.mode === 'discover') {
       setDetail(false);
       setDatasetId(null);
       setShowTable(false);
@@ -560,6 +565,7 @@ export default function App() {
         detail,
         selectedId,
         datasetId,
+        chartMode,
         showTable,
         showGuide,
         start,
@@ -595,6 +601,7 @@ export default function App() {
       setToYearText(saved.end.slice(0, 4));
       setDetail(saved.detail);
       setDatasetId(saved.datasetId);
+      setChartMode(saved.chartMode);
       setShowTable(saved.showTable);
       setShowGuide(saved.showGuide);
     } else {
@@ -625,7 +632,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [tourOpen]);
 
-  return (
+  const explorer = (
     <View style={styles.root}>
       <StatusBar style="dark" />
       <View style={styles.header}>
@@ -645,6 +652,22 @@ export default function App() {
           onPress={() => setShowGuide((visible) => !visible)}
         />
       </View>
+      {tourOpen && (
+        <ScrollView
+          style={[styles.tourPanel, compact && styles.tourPanelCompact]}
+          contentContainerStyle={styles.tourPanelContent}
+        >
+          <TourStepper
+            release={activeTourRelease}
+            steps={tourSteps}
+            stepIndex={tourStepIndex}
+            onSelectStep={applyTourStep}
+            onPrevious={() => applyTourStep(Math.max(0, tourStepIndex - 1))}
+            onNext={() => applyTourStep(Math.min(tourSteps.length - 1, tourStepIndex + 1))}
+            onClose={() => closeTour(tourStepIndex < tourSteps.length - 1)}
+          />
+        </ScrollView>
+      )}
       <View style={[styles.layout, sideBySide && styles.layoutWide]}>
         <ScrollView
           ref={mainScrollRef}
@@ -653,22 +676,7 @@ export default function App() {
           contentContainerStyle={[styles.main, compact && styles.mainCompact]}
           keyboardShouldPersistTaps="handled"
         >
-          {tourOpen ? (
-            <TourStepper
-              release={activeTourRelease}
-              steps={tourSteps}
-              stepIndex={tourStepIndex}
-              onSelectStep={applyTourStep}
-              onPrevious={() => applyTourStep(Math.max(0, tourStepIndex - 1))}
-              onNext={() => applyTourStep(Math.min(tourSteps.length - 1, tourStepIndex + 1))}
-              onClose={() => closeTour(tourStepIndex < tourSteps.length - 1)}
-              onTryLiveDataset={() => {
-                setTourOpen(false);
-                preTourView.current = null;
-                showDataset('CPI');
-              }}
-            />
-          ) : showTourPrompt && activeTourRelease ? (
+          {!tourOpen && showTourPrompt && activeTourRelease ? (
             <TourPrompt
               release={activeTourRelease}
               environment={deployedEnvironment}
@@ -701,11 +709,11 @@ export default function App() {
                 <Text style={styles.backText}>← Back to discover</Text>
               </Pressable>
               <DatasetView
-                key={`${openDataset.flow[0]}|${encodeFilters(datasetFilters)}`}
+                key={`${tourOpen}|${openDataset.flow[0]}|${encodeFilters(datasetFilters)}`}
                 item={openDataset}
                 initialFlowId={datasetId}
-                initialFilters={datasetFilters}
-                initialCompare={datasetCompare}
+                initialFilters={tourOpen ? undefined : datasetFilters}
+                initialCompare={tourOpen ? undefined : datasetCompare}
                 onOpenFeatured={openSeries}
                 onChange={(flowId, selection, compare) =>
                   replaceUrl({
@@ -726,35 +734,37 @@ export default function App() {
                 Explore Australian Bureau of Statistics data, understand what it measures, and see
                 how it changes over time.
               </Text>
-              <View style={styles.searchBox}>
-                <Text style={styles.searchIcon}>⌕</Text>
-                <TextInput
-                  ref={searchInput}
-                  accessibilityLabel="Search statistics"
-                  placeholder="Search datasets, e.g. CPI, retail or building"
-                  placeholderTextColor={c.placeholder}
-                  value={query}
-                  onChangeText={changeQuery}
-                  style={styles.searchInput}
-                />
-                {query.length > 0 && (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Clear search"
-                    onPress={() => {
-                      changeQuery('');
-                      searchInput.current?.focus();
-                    }}
-                    style={(state) => [
-                      styles.clearSearch,
-                      state.pressed && { opacity: 0.75 },
-                      (state as typeof state & { focused?: boolean }).focused && focusRing,
-                    ]}
-                  >
-                    <Text style={styles.clearSearchIcon}>×</Text>
-                  </Pressable>
-                )}
-              </View>
+              <TourTarget id="discover">
+                <View style={styles.searchBox}>
+                  <Text style={styles.searchIcon}>⌕</Text>
+                  <TextInput
+                    ref={searchInput}
+                    accessibilityLabel="Search statistics"
+                    placeholder="Search datasets, e.g. CPI, retail or building"
+                    placeholderTextColor={c.placeholder}
+                    value={query}
+                    onChangeText={changeQuery}
+                    style={styles.searchInput}
+                  />
+                  {query.length > 0 && (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Clear search"
+                      onPress={() => {
+                        changeQuery('');
+                        searchInput.current?.focus();
+                      }}
+                      style={(state) => [
+                        styles.clearSearch,
+                        state.pressed && { opacity: 0.75 },
+                        (state as typeof state & { focused?: boolean }).focused && focusRing,
+                      ]}
+                    >
+                      <Text style={styles.clearSearchIcon}>×</Text>
+                    </Pressable>
+                  )}
+                </View>
+              </TourTarget>
               {searching ? (
                 <View style={styles.sectionHeader}>
                   <View>
@@ -1038,67 +1048,69 @@ export default function App() {
                   </View>
                   <Text style={styles.chartBadge}>ABS</Text>
                 </View>
-                <View style={styles.rangeHeader}>
-                  <Text style={styles.rangeTitle}>Choose a time range</Text>
-                  <Button
-                    label="Full returned range"
-                    secondary
-                    onPress={() => applyRange(first, last)}
-                  />
-                </View>
-                <Text style={styles.rangeHelp}>
-                  Type or select a year, then choose a{' '}
-                  {definition.frequency === 'monthly' ? 'month' : 'quarter'} for each end of the
-                  range. Available: {first} to {last}.
-                </Text>
-                {/* Keep year suggestions above the chart so they receive pointer events. */}
-                <View style={styles.rangeRow}>
-                  <PeriodPicker
-                    label="From"
-                    value={draftStart}
-                    yearText={fromYearText}
-                    showYearErrors={showYearErrors}
-                    first={first}
-                    last={last}
-                    frequency={definition.frequency}
-                    onYearTextChange={(value) => {
-                      setFromYearText(value);
-                      setRangeError('');
-                    }}
-                    onChange={(value) => {
-                      setDraftStart(value);
-                      setFromYearText(value.slice(0, 4));
-                      setRangeError('');
-                    }}
-                    onPeriodChange={(value) => {
-                      setDraftStart(value);
-                      setRangeError('');
-                    }}
-                  />
-                  <PeriodPicker
-                    label="To"
-                    value={draftEnd}
-                    yearText={toYearText}
-                    showYearErrors={showYearErrors}
-                    first={first}
-                    last={last}
-                    frequency={definition.frequency}
-                    onYearTextChange={(value) => {
-                      setToYearText(value);
-                      setRangeError('');
-                    }}
-                    onChange={(value) => {
-                      setDraftEnd(value);
-                      setToYearText(value.slice(0, 4));
-                      setRangeError('');
-                    }}
-                    onPeriodChange={(value) => {
-                      setDraftEnd(value);
-                      setRangeError('');
-                    }}
-                  />
-                  <Button label="Apply range" onPress={applyDraft} />
-                </View>
+                <TourTarget id="filters">
+                  <View style={styles.rangeHeader}>
+                    <Text style={styles.rangeTitle}>Choose a time range</Text>
+                    <Button
+                      label="Full returned range"
+                      secondary
+                      onPress={() => applyRange(first, last)}
+                    />
+                  </View>
+                  <Text style={styles.rangeHelp}>
+                    Type or select a year, then choose a{' '}
+                    {definition.frequency === 'monthly' ? 'month' : 'quarter'} for each end of the
+                    range. Available: {first} to {last}.
+                  </Text>
+                  {/* Keep year suggestions above the chart so they receive pointer events. */}
+                  <View style={styles.rangeRow}>
+                    <PeriodPicker
+                      label="From"
+                      value={draftStart}
+                      yearText={fromYearText}
+                      showYearErrors={showYearErrors}
+                      first={first}
+                      last={last}
+                      frequency={definition.frequency}
+                      onYearTextChange={(value) => {
+                        setFromYearText(value);
+                        setRangeError('');
+                      }}
+                      onChange={(value) => {
+                        setDraftStart(value);
+                        setFromYearText(value.slice(0, 4));
+                        setRangeError('');
+                      }}
+                      onPeriodChange={(value) => {
+                        setDraftStart(value);
+                        setRangeError('');
+                      }}
+                    />
+                    <PeriodPicker
+                      label="To"
+                      value={draftEnd}
+                      yearText={toYearText}
+                      showYearErrors={showYearErrors}
+                      first={first}
+                      last={last}
+                      frequency={definition.frequency}
+                      onYearTextChange={(value) => {
+                        setToYearText(value);
+                        setRangeError('');
+                      }}
+                      onChange={(value) => {
+                        setDraftEnd(value);
+                        setToYearText(value.slice(0, 4));
+                        setRangeError('');
+                      }}
+                      onPeriodChange={(value) => {
+                        setDraftEnd(value);
+                        setRangeError('');
+                      }}
+                    />
+                    <Button label="Apply range" onPress={applyDraft} />
+                  </View>
+                </TourTarget>
                 {rangeError ? (
                   <Text
                     accessibilityRole="alert"
@@ -1111,20 +1123,22 @@ export default function App() {
                 <Text accessibilityLiveRegion="polite" style={styles.rangeHelp}>
                   Showing: {start} to {end}
                 </Text>
-                <View accessibilityLabel="Chart display mode" style={styles.cataloguePager}>
-                  <Button
-                    label="Combined chart"
-                    secondary={chartMode !== 'combined'}
-                    selected={chartMode === 'combined'}
-                    onPress={() => setChartMode('combined')}
-                  />
-                  <Button
-                    label="Line chart"
-                    secondary={chartMode !== 'line'}
-                    selected={chartMode === 'line'}
-                    onPress={() => setChartMode('line')}
-                  />
-                </View>
+                <TourTarget id="series">
+                  <View accessibilityLabel="Chart display mode" style={styles.cataloguePager}>
+                    <Button
+                      label="Combined chart"
+                      secondary={chartMode !== 'combined'}
+                      selected={chartMode === 'combined'}
+                      onPress={() => setChartMode('combined')}
+                    />
+                    <Button
+                      label="Line chart"
+                      secondary={chartMode !== 'line'}
+                      selected={chartMode === 'line'}
+                      onPress={() => setChartMode('line')}
+                    />
+                  </View>
+                </TourTarget>
                 <Chart
                   observations={filtered}
                   frequency={definition.frequency}
@@ -1138,25 +1152,27 @@ export default function App() {
                   Displayed values are rounded to {definition.decimals} decimal{' '}
                   {definition.decimals === 1 ? 'place' : 'places'}; CSV retains source precision.
                 </Text>
-                <View style={styles.actions}>
-                  <Button
-                    label={showTable ? 'Hide data table' : 'Show data table'}
-                    secondary
-                    onPress={() => setShowTable(!showTable)}
-                  />
-                  {Platform.OS === 'web' && (
-                    <>
-                      <Button label="Download CSV" secondary onPress={download} />
-                      <Button
-                        label="Copy chart link"
-                        secondary
-                        onPress={() => {
-                          void copyLink();
-                        }}
-                      />
-                    </>
-                  )}
-                </View>
+                <TourTarget id="export">
+                  <View style={styles.actions}>
+                    <Button
+                      label={showTable ? 'Hide data table' : 'Show data table'}
+                      secondary
+                      onPress={() => setShowTable(!showTable)}
+                    />
+                    {Platform.OS === 'web' && (
+                      <>
+                        <Button label="Download CSV" secondary onPress={download} />
+                        <Button
+                          label="Copy chart link"
+                          secondary
+                          onPress={() => {
+                            void copyLink();
+                          }}
+                        />
+                      </>
+                    )}
+                  </View>
+                </TourTarget>
                 {showTable && (
                   <View style={styles.table}>
                     <Text accessibilityRole="header" style={styles.tableTitle}>
@@ -1262,10 +1278,19 @@ export default function App() {
           ]}
           contentContainerStyle={styles.guideContent}
         >
-          {showGuide && <Help onStartTour={startTour} tourActive={tourOpen} />}
+          {showGuide && (
+            <TourTarget id="help">
+              <Help onStartTour={startTour} tourActive={tourOpen} />
+            </TourTarget>
+          )}
         </ScrollView>
       </View>
     </View>
+  );
+  return (
+    <TourTargetContext.Provider value={tourOpen ? tourSteps[tourStepIndex].id : null}>
+      {explorer}
+    </TourTargetContext.Provider>
   );
 }
 
@@ -1293,6 +1318,16 @@ const styles = StyleSheet.create({
   brand: { color: c.ink, fontSize: 12, fontWeight: '800', letterSpacing: 1.3 },
   brandSub: { color: c.muted, fontSize: 12, marginTop: 2 },
   headerNote: { color: c.muted, fontSize: 12 },
+  tourPanel: {
+    flexGrow: 0,
+    maxHeight: '40%',
+    paddingHorizontal: 28,
+    borderBottomWidth: 1,
+    borderBottomColor: c.border,
+    backgroundColor: c.background,
+  },
+  tourPanelCompact: { paddingHorizontal: 18 },
+  tourPanelContent: { paddingVertical: 12 },
   layout: { flex: 1, minHeight: 0 },
   layoutWide: { flexDirection: 'row' },
   scroll: { flex: 1, minWidth: 0, minHeight: 0 },

@@ -565,11 +565,29 @@ for (const width of [1280, 390]) {
 
   for (let step = 1; step <= 7; step++) {
     await page.getByText(`GUIDED TOUR · STEP ${step} OF 7`, { exact: true }).waitFor();
+    const targetId = ['discover', 'series', 'filters', 'live-dataset', 'compare', 'export', 'help'][
+      step - 1
+    ];
+    const target = page.locator(`#tour-target-${targetId}`);
+    await expect(target).toBeInViewport();
+    if (step === 4) await expect(target.getByLabel('Measure', { exact: true })).toBeEnabled();
+    if (step === 5) {
+      await target.getByRole('button', { name: /Add to comparison/ }).click();
+      await page.getByRole('heading', { name: 'Comparing 1 of 5 series' }).waitFor();
+    }
     if (step === 2) await page.getByRole('heading', { name: /Consumer Price Index/i }).waitFor();
-    if (step === 3) await page.getByText('Observations in selected range').waitFor();
-    if (step === 5) await page.getByText('NEW IN THIS RELEASE', { exact: true }).waitFor();
-    if (step === 7)
+    if (step === 3) {
+      await page.getByText('Observations in selected range').waitFor();
+      axeFindings.push(...(await axeViolations(`guided tour target filters ${width}px`)));
+    }
+    if (step === 5) {
+      await page.getByText('NEW IN THIS RELEASE', { exact: true }).waitFor();
+      axeFindings.push(...(await axeViolations(`guided tour target compare ${width}px`)));
+    }
+    if (step === 7) {
       await expect(guide.getByRole('heading', { name: 'Help and user guide' })).toBeInViewport();
+      axeFindings.push(...(await axeViolations(`guided tour target help ${width}px`)));
+    }
     if (step < 7) await page.getByRole('button', { name: 'Next tour step', exact: true }).click();
   }
   await page.getByRole('button', { name: 'Previous tour step', exact: true }).click();
@@ -606,6 +624,28 @@ for (const width of [1280, 390]) {
   if (await skipTour.isVisible().catch(() => false))
     throw new Error(`Tour prompt reappeared after skipping at ${width}px`);
 }
+
+// Verify guided tour still progresses smoothly and shows fallback target when ABS API is unavailable.
+let failAbsDuringTour = false;
+await page.route('https://data.api.abs.gov.au/**', async (route) => {
+  if (failAbsDuringTour) return route.abort('failed');
+  return route.fallback();
+});
+failAbsDuringTour = true;
+await page.setViewportSize({ width: 1280, height: 900 });
+await showGuide.click();
+await guide.getByRole('button', { name: 'Start guided tour', exact: true }).click();
+await page.getByRole('button', { name: /4\. Live datasets/ }).click();
+await page.getByText('GUIDED TOUR · STEP 4 OF 7', { exact: true }).waitFor();
+await page.locator('#tour-target-live-dataset').getByRole('alert').waitFor();
+await page.getByRole('button', { name: 'Next tour step', exact: true }).click();
+await page.getByText('GUIDED TOUR · STEP 5 OF 7', { exact: true }).waitFor();
+await page.locator('#tour-target-compare').getByRole('alert').waitFor();
+await page.getByRole('button', { name: 'Next tour step', exact: true }).click();
+await page.getByText('GUIDED TOUR · STEP 6 OF 7', { exact: true }).waitFor();
+await page.getByRole('button', { name: 'Close tour', exact: true }).click();
+failAbsDuringTour = false;
+await hideGuide.click();
 if (axeFindings.length) throw new Error(`Accessibility violations:\n${axeFindings.join('\n')}`);
 if (verifyStyleCsp) expect(styleViolations).toEqual([]);
 console.log(

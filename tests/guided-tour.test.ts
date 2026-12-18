@@ -6,6 +6,7 @@ import {
   getTourRelease,
   tourReleases,
   tourStops,
+  tourStopTargetView,
 } from '../apps/explorer/src/tour-releases';
 import {
   hasSeenTourRelease,
@@ -70,6 +71,27 @@ describe('guided tour release manifest', () => {
         expect(change.note.trim().length).toBeGreaterThan(0);
       }
     }
+  });
+
+  it('maps live-dataset and compare stops to the Retail Trade example dataset', () => {
+    expect(tourStopTargetView('discover')).toEqual({ mode: 'discover', showGuide: false });
+    expect(tourStopTargetView('series')).toMatchObject({ mode: 'series', showTable: false });
+    expect(tourStopTargetView('filters')).toMatchObject({ mode: 'series', showTable: true });
+    expect(tourStopTargetView('live-dataset')).toEqual({
+      mode: 'dataset',
+      datasetId: 'RT',
+      showGuide: false,
+    });
+    expect(tourStopTargetView('compare')).toEqual({
+      mode: 'dataset',
+      datasetId: 'RT',
+      showGuide: false,
+    });
+    expect(tourStopTargetView('export')).toMatchObject({
+      mode: 'series',
+      seriesId: 'balance-on-goods',
+    });
+    expect(tourStopTargetView('help')).toEqual({ mode: 'discover', showGuide: true });
   });
 });
 
