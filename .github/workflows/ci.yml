@@ -373,7 +373,7 @@ jobs:
       name: ${{ github.event_name == 'workflow_dispatch' && inputs.use_candidate_deploy_token && 'staging-deploy-rotation' || 'staging' }}
       url: https://abs-explorer-staging.ckwyil.workers.dev/
     env:
-      wranglerVersion: '4.175.0'
+      wranglerVersion: '4.176.0'
     steps:
       - name: Checkout deploy configuration
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
