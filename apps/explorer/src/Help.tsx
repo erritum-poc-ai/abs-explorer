@@ -5,7 +5,7 @@ import homeV2 from '../assets/guide/v0.2-home.webp';
 import datasetV2 from '../assets/guide/v0.2-dataset.webp';
 import chartV2 from '../assets/guide/v0.2-live-chart.webp';
 import compareV2 from '../assets/guide/v0.2-compare.webp';
-import { activeTourRelease, tourStops } from './tour-releases';
+import { activeTourRelease, tourReleases, tourStops } from './tour-releases';
 import { colours as c, focusRing } from './tokens';
 
 // Keep this user-facing summary and its screenshots in sync with README.md and docs/user-guide.md.
@@ -74,7 +74,7 @@ export function Help({
         </Text>
         <Text style={styles.tourBody}>
           {activeTourRelease
-            ? `${activeTourRelease.title}: ${activeTourRelease.summary}`
+            ? `${activeTourRelease.title} (${activeTourRelease.id}): ${activeTourRelease.summary}`
             : 'Walk through Discover, reviewed series charts, time-range filters, live datasets, comparisons, exports and Help.'}
         </Text>
         {activeTourRelease?.changes.length ? (
@@ -125,6 +125,29 @@ export function Help({
           />
         </View>
       ))}
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.heading}>
+          Releases
+        </Text>
+        {tourReleases.map((release) => (
+          <Text key={release.id} style={styles.body}>
+            <Text style={styles.releaseName}>
+              {release.id} ({release.title}):{' '}
+            </Text>
+            {release.summary}
+          </Text>
+        ))}
+        <Text style={styles.body}>
+          <Text style={styles.releaseName}>v0.2: </Text>
+          Topic browsing, live ABS Data API datasets, dataset version switching, multi-series
+          comparisons, breakdown tables, and WCAG 2.2 AA accessibility updates.
+        </Text>
+        <Text style={styles.body}>
+          <Text style={styles.releaseName}>v0.1: </Text>
+          Initial 12 reviewed ABS snapshots with Combined and Line charts, range filters, point
+          inspection, observation tables, and CSV downloads.
+        </Text>
+      </View>
     </View>
   );
 }
@@ -172,5 +195,6 @@ const styles = StyleSheet.create({
   },
   tourButtonText: { color: '#ffffff', fontSize: 13, fontWeight: '700' },
   section: { gap: 10 },
+  releaseName: { fontWeight: '700', color: c.ink },
   screenshot: { width: '100%', aspectRatio: 1.6 },
 });
