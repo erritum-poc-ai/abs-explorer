@@ -1,4 +1,4 @@
-import { TourTarget, TourTargetContext } from './TourTarget';
+import { TourTarget, TourTargetProvider } from './TourTarget';
 import { useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import {
   Linking,
@@ -644,30 +644,16 @@ export default function App() {
           <Text style={styles.brandSub}>A clearer view of Australian data</Text>
         </View>
         {sideBySide && <Text style={styles.headerNote}>An independent project · ABS data</Text>}
-        <Button
-          buttonRef={guideButtonRef}
-          label={showGuide ? 'Hide guide' : 'Show guide'}
-          disclosure={{ expanded: showGuide, controls: guidePanelId }}
-          secondary
-          onPress={() => setShowGuide((visible) => !visible)}
-        />
-      </View>
-      {tourOpen && (
-        <ScrollView
-          style={[styles.tourPanel, compact && styles.tourPanelCompact]}
-          contentContainerStyle={styles.tourPanelContent}
-        >
-          <TourStepper
-            release={activeTourRelease}
-            steps={tourSteps}
-            stepIndex={tourStepIndex}
-            onSelectStep={applyTourStep}
-            onPrevious={() => applyTourStep(Math.max(0, tourStepIndex - 1))}
-            onNext={() => applyTourStep(Math.min(tourSteps.length - 1, tourStepIndex + 1))}
-            onClose={() => closeTour(tourStepIndex < tourSteps.length - 1)}
+        <TourTarget id="help" style={styles.headerTourTarget}>
+          <Button
+            buttonRef={guideButtonRef}
+            label={showGuide ? 'Hide guide' : 'Show guide'}
+            disclosure={{ expanded: showGuide, controls: guidePanelId }}
+            secondary
+            onPress={() => setShowGuide((visible) => !visible)}
           />
-        </ScrollView>
-      )}
+        </TourTarget>
+      </View>
       <View style={[styles.layout, sideBySide && styles.layoutWide]}>
         <ScrollView
           ref={mainScrollRef}
@@ -734,37 +720,39 @@ export default function App() {
                 Explore Australian Bureau of Statistics data, understand what it measures, and see
                 how it changes over time.
               </Text>
-              <TourTarget id="discover">
-                <View style={styles.searchBox}>
-                  <Text style={styles.searchIcon}>⌕</Text>
-                  <TextInput
-                    ref={searchInput}
-                    accessibilityLabel="Search statistics"
-                    placeholder="Search datasets, e.g. CPI, retail or building"
-                    placeholderTextColor={c.placeholder}
-                    value={query}
-                    onChangeText={changeQuery}
-                    style={styles.searchInput}
-                  />
-                  {query.length > 0 && (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel="Clear search"
-                      onPress={() => {
-                        changeQuery('');
-                        searchInput.current?.focus();
-                      }}
-                      style={(state) => [
-                        styles.clearSearch,
-                        state.pressed && { opacity: 0.75 },
-                        (state as typeof state & { focused?: boolean }).focused && focusRing,
-                      ]}
-                    >
-                      <Text style={styles.clearSearchIcon}>×</Text>
-                    </Pressable>
-                  )}
-                </View>
-              </TourTarget>
+              <View style={styles.searchSlot}>
+                <TourTarget id="discover">
+                  <View style={styles.searchBox}>
+                    <Text style={styles.searchIcon}>⌕</Text>
+                    <TextInput
+                      ref={searchInput}
+                      accessibilityLabel="Search statistics"
+                      placeholder="Search datasets, e.g. CPI, retail or building"
+                      placeholderTextColor={c.placeholder}
+                      value={query}
+                      onChangeText={changeQuery}
+                      style={styles.searchInput}
+                    />
+                    {query.length > 0 && (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Clear search"
+                        onPress={() => {
+                          changeQuery('');
+                          searchInput.current?.focus();
+                        }}
+                        style={(state) => [
+                          styles.clearSearch,
+                          state.pressed && { opacity: 0.75 },
+                          (state as typeof state & { focused?: boolean }).focused && focusRing,
+                        ]}
+                      >
+                        <Text style={styles.clearSearchIcon}>×</Text>
+                      </Pressable>
+                    )}
+                  </View>
+                </TourTarget>
+              </View>
               {searching ? (
                 <View style={styles.sectionHeader}>
                   <View>
@@ -1123,7 +1111,7 @@ export default function App() {
                 <Text accessibilityLiveRegion="polite" style={styles.rangeHelp}>
                   Showing: {start} to {end}
                 </Text>
-                <TourTarget id="series">
+                <TourTarget id="series" preferPlacement="top" style={styles.fitTarget}>
                   <View accessibilityLabel="Chart display mode" style={styles.cataloguePager}>
                     <Button
                       label="Combined chart"
@@ -1152,27 +1140,29 @@ export default function App() {
                   Displayed values are rounded to {definition.decimals} decimal{' '}
                   {definition.decimals === 1 ? 'place' : 'places'}; CSV retains source precision.
                 </Text>
-                <TourTarget id="export">
-                  <View style={styles.actions}>
-                    <Button
-                      label={showTable ? 'Hide data table' : 'Show data table'}
-                      secondary
-                      onPress={() => setShowTable(!showTable)}
-                    />
-                    {Platform.OS === 'web' && (
-                      <>
-                        <Button label="Download CSV" secondary onPress={download} />
-                        <Button
-                          label="Copy chart link"
-                          secondary
-                          onPress={() => {
-                            void copyLink();
-                          }}
-                        />
-                      </>
-                    )}
-                  </View>
-                </TourTarget>
+                <View style={styles.actionsSlot}>
+                  <TourTarget id="export" style={styles.fitTarget}>
+                    <View style={styles.actions}>
+                      <Button
+                        label={showTable ? 'Hide data table' : 'Show data table'}
+                        secondary
+                        onPress={() => setShowTable(!showTable)}
+                      />
+                      {Platform.OS === 'web' && (
+                        <>
+                          <Button label="Download CSV" secondary onPress={download} />
+                          <Button
+                            label="Copy chart link"
+                            secondary
+                            onPress={() => {
+                              void copyLink();
+                            }}
+                          />
+                        </>
+                      )}
+                    </View>
+                  </TourTarget>
+                </View>
                 {showTable && (
                   <View style={styles.table}>
                     <Text accessibilityRole="header" style={styles.tableTitle}>
@@ -1278,19 +1268,26 @@ export default function App() {
           ]}
           contentContainerStyle={styles.guideContent}
         >
-          {showGuide && (
-            <TourTarget id="help">
-              <Help onStartTour={startTour} tourActive={tourOpen} />
-            </TourTarget>
-          )}
+          {showGuide && <Help onStartTour={startTour} tourActive={tourOpen} />}
         </ScrollView>
       </View>
+      {tourOpen && (
+        <TourStepper
+          release={activeTourRelease}
+          steps={tourSteps}
+          stepIndex={tourStepIndex}
+          onSelectStep={applyTourStep}
+          onPrevious={() => applyTourStep(Math.max(0, tourStepIndex - 1))}
+          onNext={() => applyTourStep(Math.min(tourSteps.length - 1, tourStepIndex + 1))}
+          onClose={() => closeTour(tourStepIndex < tourSteps.length - 1)}
+        />
+      )}
     </View>
   );
   return (
-    <TourTargetContext.Provider value={tourOpen ? tourSteps[tourStepIndex].id : null}>
+    <TourTargetProvider activeId={tourOpen ? tourSteps[tourStepIndex].id : null}>
       {explorer}
-    </TourTargetContext.Provider>
+    </TourTargetProvider>
   );
 }
 
@@ -1318,16 +1315,7 @@ const styles = StyleSheet.create({
   brand: { color: c.ink, fontSize: 12, fontWeight: '800', letterSpacing: 1.3 },
   brandSub: { color: c.muted, fontSize: 12, marginTop: 2 },
   headerNote: { color: c.muted, fontSize: 12 },
-  tourPanel: {
-    flexGrow: 0,
-    maxHeight: '40%',
-    paddingHorizontal: 28,
-    borderBottomWidth: 1,
-    borderBottomColor: c.border,
-    backgroundColor: c.background,
-  },
-  tourPanelCompact: { paddingHorizontal: 18 },
-  tourPanelContent: { paddingVertical: 12 },
+  headerTourTarget: { padding: 3, margin: -6 },
   layout: { flex: 1, minHeight: 0 },
   layoutWide: { flexDirection: 'row' },
   scroll: { flex: 1, minWidth: 0, minHeight: 0 },
@@ -1370,6 +1358,11 @@ const styles = StyleSheet.create({
     marginTop: 14,
     marginBottom: 28,
   },
+  searchSlot: {
+    maxWidth: 720,
+    width: '100%',
+    marginBottom: 42,
+  },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1378,9 +1371,7 @@ const styles = StyleSheet.create({
     borderColor: c.control,
     borderWidth: 1,
     minHeight: 60,
-    maxWidth: 720,
     paddingHorizontal: 18,
-    marginBottom: 42,
   },
   searchIcon: { fontSize: 28, color: c.primary, marginRight: 12 },
   searchInput: { flex: 1, minWidth: 0, color: c.ink, fontSize: 16, minHeight: 48 },
@@ -1607,7 +1598,9 @@ const styles = StyleSheet.create({
   buttonSecondaryText: { color: c.primaryDark },
   buttonDisabledText: { color: c.muted },
   chartCaption: { color: c.muted, fontSize: 12, lineHeight: 19, marginTop: 8 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 20 },
+  actionsSlot: { marginTop: 20 },
+  fitTarget: { alignSelf: 'flex-start' },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   table: { marginTop: 28 },
   tableTitle: { color: c.ink, fontWeight: '700', fontSize: 18, marginBottom: 6 },
   tableRow: {

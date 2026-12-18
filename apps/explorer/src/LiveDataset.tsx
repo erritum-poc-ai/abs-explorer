@@ -374,7 +374,11 @@ export function DatasetView({
         Series load live from the ABS Data API and have not been reviewed for this app; check the
         ABS source before relying on them.
       </Text>
-      {filters.length > 0 && <TourTarget id="live-dataset">{filters.map(picker)}</TourTarget>}
+      {filters.length > 0 && (
+        <TourTarget id="live-dataset" style={styles.filterTarget}>
+          {filters.map(picker)}
+        </TourTarget>
+      )}
       {fixedDimensions.length > 0 && (
         <Text style={styles.muted}>
           {fixedDimensions
@@ -437,7 +441,7 @@ export function DatasetView({
         </>
       )}
       {candidate && (
-        <TourTarget id="compare">
+        <TourTarget id="compare" style={styles.compareTarget}>
           <View style={styles.group}>
             <SmallButton
               text={`Add to comparison (${compare.length} of ${compareLimit})`}
@@ -623,6 +627,8 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   group: { gap: 8 },
+  filterTarget: { maxWidth: 538, width: '100%' },
+  compareTarget: { alignSelf: 'flex-start' },
   kicker: { color: c.amber, fontSize: 10, fontWeight: '800', letterSpacing: 1.4 },
   title: { color: c.ink, fontSize: 26, fontWeight: '700', lineHeight: 34 },
   muted: { color: c.muted, fontSize: 14, lineHeight: 22 },

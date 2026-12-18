@@ -545,8 +545,65 @@ for (const width of [1280, 390]) {
   axeFindings.push(...(await axeViolations(`live dataset and comparison ${width}px`)));
 }
 
-// Whole-app guided tour: first-visit prompt, full 7-step traversal, Escape/Close dismissal,
-// reload persistence, keyboard focus, reopening from Help, and WCAG checks on desktop and narrow.
+// Whole-app guided tour: first-visit prompt, anchored callout and pointer alignment across all 7
+// stops on desktop and narrow screens, scroll/resize updates, delayed/failed ABS requests,
+// keyboard/focus/Escape, reload persistence, reopening from Help, and WCAG checks.
+async function assertAnchoredCallout(targetId, contextLabel) {
+  await expect
+    .poll(
+      async () =>
+        page.evaluate((id) => {
+          const target = document.querySelector(`#tour-target-${id}`);
+          const tour = document.querySelector('[role="region"][aria-label*="Guided tour: step"]');
+          const pointer = document.querySelector('#tour-pointer');
+          if (!target || !tour || !pointer) return { ready: false, reason: 'missing element' };
+          const tr = target.getBoundingClientRect();
+          const pr = tour.getBoundingClientRect();
+          const ar = pointer.getBoundingClientRect();
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const inViewport =
+            pr.left >= 0 && pr.top >= 0 && pr.right <= vw + 1 && pr.bottom <= vh + 1;
+          const targetInViewport = tr.bottom > 0 && tr.top < vh && tr.right > 0 && tr.left < vw;
+          const overlap = !(
+            pr.right <= tr.left ||
+            pr.left >= tr.right ||
+            pr.bottom <= tr.top ||
+            pr.top >= tr.bottom
+          );
+          const acx = ar.left + ar.width / 2;
+          const acy = ar.top + ar.height / 2;
+          const tcx = tr.left + tr.width / 2;
+          const tcy = tr.top + tr.height / 2;
+          // Pointer sits on the popover edge facing the target and aligns with the target.
+          let pointsTowardTarget = false;
+          if (pr.right <= tr.left + 2) {
+            pointsTowardTarget = Math.abs(acx - pr.right) <= 4 && acy >= pr.top && acy <= pr.bottom;
+          } else if (pr.left >= tr.right - 2) {
+            pointsTowardTarget = Math.abs(acx - pr.left) <= 4 && acy >= pr.top && acy <= pr.bottom;
+          } else if (pr.bottom <= tr.top + 2) {
+            pointsTowardTarget =
+              Math.abs(acy - pr.bottom) <= 4 && acx >= pr.left && acx <= pr.right;
+          } else if (pr.top >= tr.bottom - 2) {
+            pointsTowardTarget = Math.abs(acy - pr.top) <= 4 && acx >= pr.left && acx <= pr.right;
+          }
+          return {
+            ready: inViewport && targetInViewport && !overlap && pointsTowardTarget,
+            inViewport,
+            targetInViewport,
+            overlap,
+            pointsTowardTarget,
+            tr: { top: tr.top, left: tr.left, right: tr.right, bottom: tr.bottom },
+            pr: { top: pr.top, left: pr.left, right: pr.right, bottom: pr.bottom },
+            ar: { cx: acx, cy: acy },
+            targetCenter: { x: tcx, y: tcy },
+          };
+        }, targetId),
+      { message: `Anchored callout check failed for ${targetId} (${contextLabel})` },
+    )
+    .toMatchObject({ ready: true });
+}
+
 for (const width of [1280, 390]) {
   await page.setViewportSize({ width, height: 900 });
   await page.evaluate(() => window.localStorage.clear());
@@ -571,16 +628,26 @@ for (const width of [1280, 390]) {
     const target = page.locator(`#tour-target-${targetId}`);
     await expect(target).toBeInViewport();
     if (step === 4) await expect(target.getByLabel('Measure', { exact: true })).toBeEnabled();
-    if (step === 5) {
-      await target.getByRole('button', { name: /Add to comparison/ }).click();
-      await page.getByRole('heading', { name: 'Comparing 1 of 5 series' }).waitFor();
+    await assertAnchoredCallout(targetId, `${width}px step ${step}`);
+    if (step === 1) {
+      await target.getByLabel('Search statistics').fill('retail');
+      await page.getByRole('heading', { name: 'Datasets and series' }).waitFor();
+      await target.getByRole('button', { name: 'Clear search', exact: true }).click();
+      await browseHeading.waitFor();
+      await assertAnchoredCallout('discover', `${width}px after interactive search`);
     }
-    if (step === 2) await page.getByRole('heading', { name: /Consumer Price Index/i }).waitFor();
+    if (step === 2) {
+      await page.getByRole('heading', { name: /Consumer Price Index/i }).waitFor();
+      await target.getByRole('button', { name: 'Line chart', exact: true }).click();
+      await target.getByRole('button', { name: 'Combined chart', exact: true }).click();
+    }
     if (step === 3) {
       await page.getByText('Observations in selected range').waitFor();
       axeFindings.push(...(await axeViolations(`guided tour target filters ${width}px`)));
     }
     if (step === 5) {
+      await target.getByRole('button', { name: /Add to comparison/ }).click();
+      await page.getByRole('heading', { name: 'Comparing 1 of 5 series' }).waitFor();
       await page.getByText('NEW IN THIS RELEASE', { exact: true }).waitFor();
       axeFindings.push(...(await axeViolations(`guided tour target compare ${width}px`)));
     }
@@ -592,6 +659,7 @@ for (const width of [1280, 390]) {
   }
   await page.getByRole('button', { name: 'Previous tour step', exact: true }).click();
   await page.getByText('GUIDED TOUR · STEP 6 OF 7', { exact: true }).waitFor();
+  await assertAnchoredCallout('export', `${width}px back to step 6`);
   await page.getByRole('button', { name: 'Next tour step', exact: true }).click();
   await page.getByRole('button', { name: 'Finish tour', exact: true }).click();
   await browseHeading.waitFor();
@@ -625,26 +693,66 @@ for (const width of [1280, 390]) {
     throw new Error(`Tour prompt reappeared after skipping at ${width}px`);
 }
 
-// Verify guided tour still progresses smoothly and shows fallback target when ABS API is unavailable.
-let failAbsDuringTour = false;
+// Verify pointer re-anchors across resize and scroll, delayed ABS requests, and failed ABS requests.
+let absMode = 'normal';
 await page.route('https://data.api.abs.gov.au/**', async (route) => {
-  if (failAbsDuringTour) return route.abort('failed');
+  if (absMode === 'fail') return route.abort('failed');
+  if (absMode === 'delay') {
+    await new Promise((resolve) => setTimeout(resolve, 350));
+  }
   return route.fallback();
 });
-failAbsDuringTour = true;
 await page.setViewportSize({ width: 1280, height: 900 });
 await showGuide.click();
+await guide.getByRole('button', { name: 'Start guided tour', exact: true }).click();
+await page.getByText('GUIDED TOUR · STEP 1 OF 7', { exact: true }).waitFor();
+await assertAnchoredCallout('discover', 'resize before 1280px');
+await page.setViewportSize({ width: 390, height: 900 });
+await assertAnchoredCallout('discover', 'resize to 390px');
+await page.setViewportSize({ width: 1280, height: 900 });
+await assertAnchoredCallout('discover', 'resize back to 1280px');
+await page.getByRole('button', { name: 'Next tour step', exact: true }).click();
+await page.getByText('GUIDED TOUR · STEP 2 OF 7', { exact: true }).waitFor();
+await assertAnchoredCallout('series', 'before scroll 1280px');
+await page.evaluate(() => {
+  const target = document.querySelector('#tour-target-series');
+  let el = target?.parentElement;
+  while (el) {
+    const oy = window.getComputedStyle(el).overflowY;
+    if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight) {
+      el.scrollTop += 60;
+      break;
+    }
+    el = el.parentElement;
+  }
+});
+await assertAnchoredCallout('series', 'after scroll 1280px');
+
+absMode = 'delay';
+await page.getByRole('button', { name: /4\. Live datasets/ }).click();
+await page.getByText('GUIDED TOUR · STEP 4 OF 7', { exact: true }).waitFor();
+await page.locator('#tour-target-live-dataset').waitFor();
+await assertAnchoredCallout('live-dataset', 'delayed ABS loading');
+await expect(
+  page.locator('#tour-target-live-dataset').getByLabel('Measure', { exact: true }),
+).toBeEnabled();
+await assertAnchoredCallout('live-dataset', 'delayed ABS resolved');
+await page.getByRole('button', { name: 'Close tour', exact: true }).click();
+
+absMode = 'fail';
 await guide.getByRole('button', { name: 'Start guided tour', exact: true }).click();
 await page.getByRole('button', { name: /4\. Live datasets/ }).click();
 await page.getByText('GUIDED TOUR · STEP 4 OF 7', { exact: true }).waitFor();
 await page.locator('#tour-target-live-dataset').getByRole('alert').waitFor();
+await assertAnchoredCallout('live-dataset', 'failed ABS fallback');
 await page.getByRole('button', { name: 'Next tour step', exact: true }).click();
 await page.getByText('GUIDED TOUR · STEP 5 OF 7', { exact: true }).waitFor();
 await page.locator('#tour-target-compare').getByRole('alert').waitFor();
+await assertAnchoredCallout('compare', 'failed ABS compare fallback');
 await page.getByRole('button', { name: 'Next tour step', exact: true }).click();
 await page.getByText('GUIDED TOUR · STEP 6 OF 7', { exact: true }).waitFor();
 await page.getByRole('button', { name: 'Close tour', exact: true }).click();
-failAbsDuringTour = false;
+absMode = 'normal';
 await hideGuide.click();
 if (axeFindings.length) throw new Error(`Accessibility violations:\n${axeFindings.join('\n')}`);
 if (verifyStyleCsp) expect(styleViolations).toEqual([]);
