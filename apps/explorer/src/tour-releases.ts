@@ -158,3 +158,29 @@ export function buildTourSteps(release: TourRelease | null): TourStep[] {
     };
   });
 }
+
+/** Which view should be displayed behind each tour stop. */
+export function tourStopTargetView(stopId: TourStopId): {
+  mode: 'discover' | 'series' | 'dataset';
+  seriesId?: string;
+  datasetId?: string;
+  showTable?: boolean;
+  showGuide?: boolean;
+} {
+  switch (stopId) {
+    case 'discover':
+      return { mode: 'discover', showGuide: false };
+    case 'series':
+      return { mode: 'series', seriesId: '1.10001.10.50.Q', showTable: false, showGuide: false };
+    case 'filters':
+      return { mode: 'series', seriesId: '1.10001.10.50.Q', showTable: true, showGuide: false };
+    case 'live-dataset':
+      return { mode: 'dataset', datasetId: 'RT', showGuide: false };
+    case 'compare':
+      return { mode: 'dataset', datasetId: 'RT', showGuide: false };
+    case 'export':
+      return { mode: 'series', seriesId: 'balance-on-goods', showTable: false, showGuide: false };
+    case 'help':
+      return { mode: 'discover', showGuide: true };
+  }
+}

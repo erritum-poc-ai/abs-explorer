@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ComponentRef } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import type { TourRelease, TourStep, TourStopId } from './tour-releases';
+import type { TourRelease, TourStep } from './tour-releases';
 import { colours as c, focusRing } from './tokens';
 
 export function TourPrompt({
@@ -74,7 +74,6 @@ export function TourStepper({
   onPrevious,
   onNext,
   onClose,
-  onTryLiveDataset,
 }: {
   release: TourRelease | null;
   steps: readonly TourStep[];
@@ -83,7 +82,6 @@ export function TourStepper({
   onPrevious: () => void;
   onNext: () => void;
   onClose: () => void;
-  onTryLiveDataset?: () => void;
 }) {
   const step = steps[stepIndex];
   const isFirst = stepIndex === 0;
@@ -168,6 +166,12 @@ export function TourStepper({
         {step.stepNumber}. {step.title}
       </Text>
       <Text style={styles.stepBody}>{step.description}</Text>
+      {(step.id === 'live-dataset' || step.id === 'compare') && (
+        <Text style={styles.whereToFind}>
+          This example uses Retail Trade from ABS. If the controls are still loading or ABS is
+          unavailable, you can continue to the next step.
+        </Text>
+      )}
       <Text style={styles.whereToFind}>
         <Text style={styles.whereLabel}>Where to find it: </Text>
         {step.whereToFind}
@@ -213,49 +217,10 @@ export function TourStepper({
           >
             <Text style={styles.primaryButtonText}>{isLast ? 'Finish tour' : 'Next'}</Text>
           </Pressable>
-          {step.id === 'live-dataset' && onTryLiveDataset ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Explore live CPI dataset"
-              onPress={onTryLiveDataset}
-              style={(state) => [
-                styles.secondaryButton,
-                state.pressed && styles.pressed,
-                (state as typeof state & { focused?: boolean }).focused && focusRing,
-              ]}
-            >
-              <Text style={styles.secondaryButtonText}>Explore live CPI dataset →</Text>
-            </Pressable>
-          ) : null}
         </View>
       </View>
     </View>
   );
-}
-
-/** Which bundled view should be displayed behind each tour stop without hitting external APIs. */
-export function tourStopTargetView(stopId: TourStopId): {
-  mode: 'discover' | 'series';
-  seriesId?: string;
-  showTable?: boolean;
-  showGuide?: boolean;
-} {
-  switch (stopId) {
-    case 'discover':
-      return { mode: 'discover', showGuide: false };
-    case 'series':
-      return { mode: 'series', seriesId: '1.10001.10.50.Q', showTable: false, showGuide: false };
-    case 'filters':
-      return { mode: 'series', seriesId: '1.10001.10.50.Q', showTable: true, showGuide: false };
-    case 'live-dataset':
-      return { mode: 'discover', showGuide: false };
-    case 'compare':
-      return { mode: 'discover', showGuide: false };
-    case 'export':
-      return { mode: 'series', seriesId: 'balance-on-goods', showTable: false, showGuide: false };
-    case 'help':
-      return { mode: 'discover', showGuide: true };
-  }
 }
 
 const styles = StyleSheet.create({
@@ -300,9 +265,8 @@ const styles = StyleSheet.create({
     borderColor: c.primary,
     borderWidth: 2,
     borderRadius: 16,
-    padding: 20,
-    marginBottom: 24,
-    gap: 12,
+    padding: 16,
+    gap: 10,
     maxWidth: 900,
   },
   stepperTop: {
