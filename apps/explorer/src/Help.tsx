@@ -77,21 +77,6 @@ export function Help({
             ? `${activeTourRelease.title} (${activeTourRelease.id}): ${activeTourRelease.summary}`
             : 'Walk through Discover, reviewed series charts, time-range filters, live datasets, comparisons, exports and Help.'}
         </Text>
-        {activeTourRelease?.changes.length ? (
-          <View style={styles.changeList}>
-            {activeTourRelease.changes.map((change) => (
-              <View key={change.stopId} style={styles.changeRow}>
-                <Text style={styles.changeTag}>{change.badge.toUpperCase()}</Text>
-                <Text style={styles.changeText}>
-                  <Text style={styles.changeArea}>
-                    {stopTitles.get(change.stopId) ?? change.stopId}:{' '}
-                  </Text>
-                  {change.note}
-                </Text>
-              </View>
-            ))}
-          </View>
-        ) : null}
         {onStartTour ? (
           <Pressable
             accessibilityRole="button"
@@ -108,6 +93,21 @@ export function Help({
               {tourActive ? 'Restart guided tour' : 'Start guided tour'}
             </Text>
           </Pressable>
+        ) : null}
+        {activeTourRelease?.changes.length ? (
+          <View style={styles.changeList}>
+            {activeTourRelease.changes.map((change) => (
+              <View key={change.stopId} style={styles.changeRow}>
+                <Text style={styles.changeTag}>{change.badge.toUpperCase()}</Text>
+                <Text style={styles.changeText}>
+                  <Text style={styles.changeArea}>
+                    {stopTitles.get(change.stopId) ?? change.stopId}:{' '}
+                  </Text>
+                  {change.note}
+                </Text>
+              </View>
+            ))}
+          </View>
         ) : null}
       </View>
       {sections.map(({ title, text, image, alt }) => (
