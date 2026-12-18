@@ -44,8 +44,18 @@ type LoadedSeries = { url: string; key: string; retrievedAt: string; series: Liv
 export const liveDataflows = dataflows as unknown as DataflowEntry[];
 
 // Requests go only to the ABS Data API URLs built in live-abs.ts; no cookies or referrer.
-const fetcher: LiveFetch = (url, init) =>
-  fetch(url, { ...init, credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' });
+const fetcher: LiveFetch = (url, init) => {
+  const parsed = new URL(url);
+  if (parsed.origin !== 'https://data.api.abs.gov.au' || !parsed.pathname.startsWith('/rest/')) {
+    throw new Error('Blocked untrusted ABS API URL');
+  }
+  return fetch(parsed.href, {
+    ...init,
+    credentials: 'omit',
+    redirect: 'error',
+    referrerPolicy: 'no-referrer',
+  });
+};
 
 const label = (value: string) => value.split(': ').slice(1).join(': ') || value;
 const decimalsOf = (series: Pick<LiveSeries, 'observations'>) =>
