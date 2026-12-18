@@ -544,10 +544,72 @@ for (const width of [1280, 390]) {
   await page.getByRole('button', { name: 'Show breakdown table' }).click();
   axeFindings.push(...(await axeViolations(`live dataset and comparison ${width}px`)));
 }
+
+// Whole-app guided tour: first-visit prompt, full 7-step traversal, Escape/Close dismissal,
+// reload persistence, keyboard focus, reopening from Help, and WCAG checks on desktop and narrow.
+for (const width of [1280, 390]) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.evaluate(() => window.localStorage.clear());
+  await page.goto(baseUrl, { waitUntil: 'networkidle' });
+  const takeTour = page.getByRole('button', { name: 'Take the guided tour', exact: true });
+  await takeTour.waitFor();
+  axeFindings.push(...(await axeViolations(`guided tour prompt ${width}px`)));
+  await takeTour.click();
+  const tourRegion = page.getByRole('region', { name: /Guided tour: step 1 of 7/ });
+  await tourRegion.waitFor();
+  if (!(await tourRegion.evaluate((el) => el === document.activeElement)))
+    throw new Error(
+      `Launching the guided tour did not move focus to the tour region at ${width}px`,
+    );
+  axeFindings.push(...(await axeViolations(`guided tour stepper ${width}px`)));
+
+  for (let step = 1; step <= 7; step++) {
+    await page.getByText(`GUIDED TOUR · STEP ${step} OF 7`, { exact: true }).waitFor();
+    if (step === 2) await page.getByRole('heading', { name: /Consumer Price Index/i }).waitFor();
+    if (step === 3) await page.getByText('Observations in selected range').waitFor();
+    if (step === 5) await page.getByText('NEW IN THIS RELEASE', { exact: true }).waitFor();
+    if (step === 7)
+      await expect(guide.getByRole('heading', { name: 'Help and user guide' })).toBeInViewport();
+    if (step < 7) await page.getByRole('button', { name: 'Next tour step', exact: true }).click();
+  }
+  await page.getByRole('button', { name: 'Previous tour step', exact: true }).click();
+  await page.getByText('GUIDED TOUR · STEP 6 OF 7', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Next tour step', exact: true }).click();
+  await page.getByRole('button', { name: 'Finish tour', exact: true }).click();
+  await browseHeading.waitFor();
+  await expect(showGuide).toBeFocused();
+
+  await page.reload({ waitUntil: 'networkidle' });
+  await browseHeading.waitFor();
+  if (await takeTour.isVisible().catch(() => false))
+    throw new Error(`Tour prompt reappeared after reload at ${width}px`);
+
+  await showGuide.click();
+  const startFromHelp = guide.getByRole('button', { name: 'Start guided tour', exact: true });
+  await startFromHelp.waitFor();
+  await startFromHelp.click();
+  await page.getByText('GUIDED TOUR · STEP 1 OF 7', { exact: true }).waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByRole('region', { name: /Guided tour:/ }).waitFor({ state: 'hidden' });
+  await expect(hideGuide).toBeFocused();
+  await hideGuide.click();
+
+  // Skipping the first-visit prompt also persists dismissal across reload and keeps focus.
+  await page.evaluate(() => window.localStorage.clear());
+  await page.goto(baseUrl, { waitUntil: 'networkidle' });
+  const skipTour = page.getByRole('button', { name: 'Skip tour', exact: true });
+  await skipTour.waitFor();
+  await skipTour.click();
+  await skipTour.waitFor({ state: 'hidden' });
+  await page.reload({ waitUntil: 'networkidle' });
+  await browseHeading.waitFor();
+  if (await skipTour.isVisible().catch(() => false))
+    throw new Error(`Tour prompt reappeared after skipping at ${width}px`);
+}
 if (axeFindings.length) throw new Error(`Accessibility violations:\n${axeFindings.join('\n')}`);
 if (verifyStyleCsp) expect(styleViolations).toEqual([]);
 console.log(
-  'Web smoke passed: topic tiles, dataset catalogue, series search, dataset versions, CPI, monthly unemployment, GDP, trade balance, live dataset filters and comparison (mocked ABS), ranges, tables, CSV content, URL reload and axe WCAG 2.2 AA checks',
+  'Web smoke passed: topic tiles, dataset catalogue, series search, dataset versions, CPI, monthly unemployment, GDP, trade balance, live dataset filters and comparison (mocked ABS), guided tour (desktop/narrow), ranges, tables, CSV content, URL reload and axe WCAG 2.2 AA checks',
 );
 await browser.close();
 
