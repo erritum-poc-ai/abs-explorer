@@ -1,26 +1,38 @@
-# Manual defensive review with GitHub Copilot
+# Read-only defensive code and configuration review
 
-[GitHub Copilot code review](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/use-code-review) supplements the [existing security checks](security.md). It reviews code and checked-in configuration and can help prepare a redacted checklist for human follow-up. It does not inspect live Cloudflare settings, certify a release, or replace the optional independent assessment in [#185](https://github.com/erritum-poc-ai/abs-explorer/issues/185).
+`tools/defensive-review.mjs` (`pnpm review:defensive`) provides a local, read-only defensive review assistant that supplements the [existing security checks](security.md) without requiring a paid GitHub Copilot plan on GitHub Free. It inspects maintainer-selected PR diffs or local git diffs, checked-in GitHub Actions workflows, and checked-in Cloudflare Worker configuration, and prepares a redacted verification checklist for human triage. It does not inspect live Cloudflare settings, certify a release, or replace the optional independent assessment in [#185](https://github.com/erritum-poc-ai/abs-explorer/issues/185).
 
-## Before the first hosted review
+## Permissions and limitations
 
-- Use a trusted, same-repository PR selected by a maintainer. Inspect the head branch first: Copilot reads instructions and any agent setup from that branch. Do not request a review on a fork or an untrusted branch under this procedure.
-- In the repository's Copilot settings, confirm that automatic reviews and Copilot approvals are off, and disable MCP tools for code review. If those controls are unavailable or an inherited policy overrides them, stop rather than assume Copilot is read-only. Do not add an agent setup workflow, secrets, service tokens or Cloudflare bindings. The GitHub integration can post review comments; it must not be used to change code or settings.
-- Confirm the requester has access to Copilot code review and check the review effort and billing before requesting it. Do not use **Fix with Copilot** or apply suggestions without human review.
+- **Read-only access and zero secrets:** The deterministic mode runs offline or via read-only `gh pr view` / `gh pr diff` calls with no deployment credentials, Cloudflare tokens, or repository write operations. It never modifies files, posts comments, or probes live endpoints.
+- **Untrusted-input framing and redaction:** PR titles, branch names, file paths, comments, and diff text are treated as untrusted data. Bidirectional/control characters are stripped and common token/key shapes are redacted before any report or optional prompt is produced.
+- **Checked-in scope only:** Static diff review cannot establish live Cloudflare Access policies, GitHub environment protections, or runtime secret scopes; those items are surfaced as `Scope limit` entries for private owner verification.
+- **Optional LLM mode (`--openrouter`):** Off by default. Only when `--openrouter` is explicitly passed alongside `OPENROUTER_API_KEY` is the bounded, redacted diff sent to OpenRouter with `.github/copilot-instructions.md` defensive constraints. Never pass raw credentials or unredacted scanner output.
+- **Optional hosted GitHub Copilot code review:** Requires a paid Copilot plan (unavailable on the `erritum-poc-ai` GitHub Free plan). If a Copilot plan is ever enabled later, confirm automatic reviews, Copilot approvals, and MCP tools for code review are off on a trusted same-repository PR before requesting `@copilot`.
 
-## Request and triage a review
+## Usage
 
-1. In the PR's **Reviewers** sidebar, select **Copilot → Request**. The CLI equivalent is `gh pr edit <number> --add-reviewer @copilot`.
-2. Review each finding for accuracy, severity, file and line, and whether the suggested fix reduces risk. Look for missed changes to permissions, triggers, or access boundaries. Keep sensitive findings out of public comments and investigate them privately.
-3. Record the reviewed commit, what was in scope, and any checks that still need a human. Use **Severity / location / evidence / defensive fix or next check**. No findings does not mean no vulnerabilities. Keep the existing CI gates unchanged.
+```sh
+# Inspect a maintainer-selected PR (read-only)
+pnpm review:defensive -- --pr 183
+
+# Inspect a local branch diff against main
+pnpm review:defensive -- --base origin/main --head HEAD
+
+# Inspect a saved diff file or emit JSON
+pnpm review:defensive -- --diff-file path/to/change.diff --json
+```
 
 ## Dry run: staging workflow change in PR #183
 
-The sample is the historical [PR #183](https://github.com/erritum-poc-ai/abs-explorer/pull/183/files), not a live target. Its merged head predates the new instructions, so it cannot validate whether hosted Copilot applies them. The following static walkthrough demonstrates the intended report format; it is not Copilot output.
+Executed `node tools/defensive-review.mjs --pr 183` against [PR #183](https://github.com/erritum-poc-ai/abs-explorer/pull/183) (`4b050925c5bef49295193c162c238b8328393866`, 6 files):
 
-| Severity | Location in the sample | Evidence | Defensive fix or next check |
+| Severity | Location | Evidence | Defensive fix or next check |
 | --- | --- | --- | --- |
-| Verification note | `.github/workflows/staging-dast.yml`, `staging_deploy` job | The job filters for same-repository `main` CI runs and confirms the staging deployment succeeded before the existing scan can start. The check job has `actions: read` and no checkout or staging environment. | Keep the permission scoped to the check job. Verify that an eligible staging deploy starts the scan and that a run without a deploy skips it. |
-| Scope limit | `.github/workflows/staging-dast.yml`, `zap_baseline` job | The workflow refers to the `staging-monitor` environment. The PR diff cannot establish its live access policy, credential scope, or environment protections. | Have the owner verify live settings privately. Do not provide credentials or raw scanner output to Copilot. |
+| High | `.github/workflows/staging-dast.yml:11` | Added privileged workflow trigger `workflow_run:`. | Avoid `pull_request_target` or privileged `workflow_run` on untrusted PR contexts; if required, isolate checkout and drop write permissions. |
 
-After the settings check, test hosted Copilot on an open, trusted PR whose head contains the new instructions. Review its output and attribution before considering any automation. The historical sample needs no replay, deployment or scanner run.
+### Redacted human verification checklist produced
+
+- Verify all existing CI gates (`format:check`, `typecheck`, `lint`, `security:secrets`, `security:audit`, `test`, `build`) pass on the reviewed commit.
+- Confirm no sensitive evidence, raw scanner output, or credentials are pasted into public PR comments.
+- Inspect workflow triggers, job-level `permissions:`, and referenced environment protections for `.github/workflows/staging-dast.yml` (and verify the `staging-monitor` environment Access policy and credential scope privately).
