@@ -141,6 +141,16 @@ export function csvCell(value: string): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
+/** Unlike text, a validated signed decimal should remain numeric in a spreadsheet. */
+function observationValueCell({ value, valueText }: Observation): string {
+  // The decimal separator makes the optional fraction disjoint from the integer part.
+  // eslint-disable-next-line security/detect-unsafe-regex
+  const literal = /^-?\d+(?:\.\d+)?$/.exec(valueText);
+  return literal?.[0] === valueText && Number.isFinite(value) && Number(valueText) === value
+    ? `"${valueText}"`
+    : csvCell(valueText);
+}
+
 export function observationsCsv(
   snapshot: Pick<
     Snapshot,
@@ -164,13 +174,15 @@ export function observationsCsv(
     ],
     ['Note', note],
     ['Period', unit, 'Status', 'Comment', 'Source attributes (JSON)'],
-    ...observations.map((item) => [
-      item.period,
-      item.valueText,
-      item.status,
-      item.comment,
-      JSON.stringify(item.attributes),
-    ]),
   ];
-  return rows.map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  const values = observations.map((item) =>
+    [
+      csvCell(item.period),
+      observationValueCell(item),
+      csvCell(item.status),
+      csvCell(item.comment),
+      csvCell(JSON.stringify(item.attributes)),
+    ].join(','),
+  );
+  return [...rows.map((row) => row.map(csvCell).join(',')), ...values].join('\r\n') + '\r\n';
 }
