@@ -120,7 +120,7 @@ The `Staging DAST` workflow runs the pinned OWASP ZAP image (digest-pinned 2.17.
 
 | Rule | Risk | Triage |
 | --- | --- | --- |
-| 10055-6 CSP: `style-src 'unsafe-inline'` | Medium | Removed from the web export in #234; confirm against the next completed staging scan before closing the follow-up. |
+| 10055-6 CSP: `style-src 'unsafe-inline'` | Medium | Removed from the web export in #234 and confirmed absent in [run 50200792889](https://github.com/erritum-poc-ai/abs-explorer/actions/runs/50200792889) (0 Medium findings). |
 | 90004-2 Cross-Origin-Embedder-Policy missing | Low | Not adopted: COEP `require-corp` brings no benefit to a page without cross-origin isolation needs and could block future embeds. COOP and CORP are sent. |
 | 10096 Timestamp Disclosure (Unix) | Low | Expected false positive: numeric values in the bundled statistics and JS bundle. |
 | 10110 Dangerous JS Functions | Low | Matches inside the bundled third-party libraries; the app source has no `eval` or `innerHTML` use. Recheck if it starts pointing at app code. |
@@ -159,6 +159,8 @@ The repository maintainer is the proposed reviewer until a security owner is nam
 | 10049-3 | Informational | 2 | Cacheable content notice; revisit if the app starts serving private or user-specific data. |
 | 10109 | Informational | 1 | Expected single-page application notice; not a vulnerability. |
 
+**Follow-up [#242](https://github.com/erritum-poc-ai/abs-explorer/issues/242):** reviewed [run 50200792889](https://github.com/erritum-poc-ai/abs-explorer/actions/runs/50200792889) (and earlier Dec 18 runs `50190369829`, `50191675021`, `50194495088`, `50197298100`). Gate passed with **0 High, 0 Medium, 3 Low, 4 Informational**. Medium `10055-6` is resolved and no longer appears; Low (`10096` x5, `10110` x1, `90004-2` x1) and Informational (`10015` x1, `10049-2` x4, `10049-3` x2, `10109` x1) match the documented baseline with no new remediation required.
+
 ### DAST evaluation: PR preview and active scans
 
 These are recommendations only. Neither is implemented. Each needs owner sign-off, a named security owner and written scope before any work starts.
@@ -192,6 +194,7 @@ The first successful run (16 December 2026, `main` at `18c94c0`) scored 5.6 out 
 - **First `security-extended` alerts (16 December 2026):**
   - `js/file-system-race` in `tools/check-bundle-budget.mjs` was fixed by reading each file once.
   - `js/file-access-to-http` (`tools/refresh-action-pins.mjs`) and `js/http-to-file-access` (`tools/refresh-toolchain-pins.mjs`) were dismissed as "won't fix" with a reason. They are the intended behaviour of the manual pin-refresh tools. Action names are regex-validated and sent only to `api.github.com`, and only exact versions, 40-character SHAs and SHA-256 digests are written back to files.
+  - `js/file-access-to-http` (#13 in `apps/explorer/src/LiveDataset.tsx`) and `js/http-to-file-access` (#10 in `tools/check-abs-dataflows.ts`) were triaged on 18 December 2026: `LiveDataset.tsx` reads bundled static `abs-dataflows.json` catalog metadata and validates `https://data.api.abs.gov.au/rest/` URLs, while `check-abs-dataflows.ts` is the manual CLI catalog-verification script writing curated JSON/Markdown outputs. Both were dismissed as "won't fix" with documented rationale, and `LiveDataset.tsx` enforces an origin/path guard in `fetcher`.
 - **Moderate advisories (for example `css-what`):** proposed SLA is triage within 30 days and a fix or a documented time-limited acceptance within 90 days. These are reported by `security:audit` and OSV but not gated.
 - **Required checks:** the owner approved making CodeQL and OSV-Scanner required on 16 December 2026, after both had run on PR #177. Confirm fork PR behaviour when the next fork PR arrives.
 
