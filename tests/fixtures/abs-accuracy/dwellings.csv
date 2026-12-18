@@ -1,0 +1,4 @@
+DATAFLOW,MEASURE,REGION,FREQ,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE,UNIT_MULT,OBS_STATUS,OBS_COMMENT
+ABS:RES_DWELL_ST(1.0.0),1: Value of dwelling stock: Owned by all sectors,AUS: Australia,Q: Quarterly,2026-Q1,12791287.8,AUD: Australian Dollars,6: Millions,r: revised,
+ABS:RES_DWELL_ST(1.0.0),1: Value of dwelling stock: Owned by all sectors,AUS: Australia,Q: Quarterly,2026-Q2,12552493.7,AUD: Australian Dollars,6: Millions,r: revised,
+ABS:RES_DWELL_ST(1.0.0),1: Value of dwelling stock: Owned by all sectors,AUS: Australia,Q: Quarterly,2026-Q3,12155538.6,AUD: Australian Dollars,6: Millions,p: preliminary figure or series subject to revision,

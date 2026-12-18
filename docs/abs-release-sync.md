@@ -18,4 +18,6 @@ This is the period the data covers, not an ABS publication date or the time the 
 
 ## Verification and recovery
 
+Use the [read-only ABS accuracy benchmark](abs-accuracy-benchmark.md) to compare bundled snapshots with live SDMX-CSV and reviewed publication samples without refreshing the data.
+
 Use `pnpm test tests/release-sync.test.ts tests/ingest-security.test.ts` for refresh and ingestion regression tests. For a manual run, start from a clean branch, run `pnpm sync:releases`, inspect changes and counts, then run the normal checks in [README](../README.md#checks-and-build). The command writes snapshot files; it is not a dry run. On failure, leave last-good snapshots intact, review the workflow summary, and retry after correcting the cause. Workflows and schedules can fail or be delayed; notification delivery and the first hosted scheduled run need independent verification.

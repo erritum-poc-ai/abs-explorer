@@ -1,0 +1,434 @@
+{
+  "balance-on-goods": {
+    "snapshotChecksum": "710e255821a27a3e66a6a28b4fd9617588ab14e0b65155fea4b64dfed7e83a4f",
+    "release": "https://www.abs.gov.au/statistics/economy/international-trade/international-trade-goods/oct-2026",
+    "releasedAt": "2026-12-03T00:30:00Z",
+    "workbook": "https://www.abs.gov.au/statistics/economy/international-trade/international-trade-goods/oct-2026/536801.xlsx",
+    "workbookSha256": "b791b337b61260973efc56e57564fbf33d932b6170396d127cddc8c39382c324",
+    "column": "B",
+    "title": "Balance on goods",
+    "publishedDecimals": 0,
+    "samples": [
+      {
+        "period": "1971-07",
+        "cell": "B11",
+        "value": "83"
+      },
+      {
+        "period": "2026-09",
+        "cell": "B673",
+        "value": "2775",
+        "previousRelease": {
+          "workbook": "https://www.abs.gov.au/statistics/economy/international-trade/international-trade-goods/sep-2026/536801.xlsx",
+          "sha256": "4a55f3d60a43e3e976f4eb339137755bdc02e3ca4283db81762f1be1ec0760b4",
+          "cell": "B673",
+          "value": "2826"
+        }
+      },
+      {
+        "period": "2026-10",
+        "cell": "B674",
+        "value": "1538"
+      }
+    ],
+    "merge": {
+      "commit": "6e5aa7f952ae8d93b49c1c451b1bc6e3d0f94ae3",
+      "mergedAt": "2026-12-11T08:25:46.000Z",
+      "releaseSync": true
+    }
+  },
+  "cpi": {
+    "snapshotChecksum": "a9cb0ee44e7714fe91df367fc4bb02ecbca3839fd21691cce29d3e528e4a3374",
+    "release": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia/sep-2026",
+    "releasedAt": "2026-10-28T00:30:00Z",
+    "workbook": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia/sep-2026/6401017.xlsx",
+    "workbookSha256": "59c89bf477cec8075dfa80f1c29f97654f16f148b11427bed35fbad869eb7d47",
+    "column": "J",
+    "title": "Index Numbers ;  All groups CPI ;  Australia",
+    "publishedDecimals": 2,
+    "samples": [
+      {
+        "period": "1948-Q3",
+        "cell": "J11",
+        "value": "2.59"
+      },
+      {
+        "period": "2026-Q2",
+        "cell": "J322",
+        "value": "102.31"
+      },
+      {
+        "period": "2026-Q3",
+        "cell": "J323",
+        "value": "103.64"
+      }
+    ],
+    "merge": {
+      "commit": "67f86578ea1f8b6fe057c8866e34ddf314e9f622",
+      "mergedAt": "2026-12-10T06:15:34.000Z",
+      "releaseSync": false
+    }
+  },
+  "employee-living-cost-index": {
+    "snapshotChecksum": "688908132cd1b4abed205232fe2dbae1ba8d16e848914b2813b5acf2992596b3",
+    "release": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/selected-living-cost-indexes-australia/sep-2026",
+    "releasedAt": "2026-11-04T00:30:00Z",
+    "workbook": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/selected-living-cost-indexes-australia/sep-2026/646701.xlsx",
+    "workbookSha256": "9bb9c9dd56d1c91ea8f1cb96f3660897c6d0722f1a4e565635154949eb99be65",
+    "column": "C",
+    "title": "Index Numbers ;  Employee households ;  All groups",
+    "publishedDecimals": 2,
+    "samples": [
+      {
+        "period": "1998-Q2",
+        "cell": "C11",
+        "value": "46.51"
+      },
+      {
+        "period": "2026-Q2",
+        "cell": "C123",
+        "value": "103.05"
+      },
+      {
+        "period": "2026-Q3",
+        "cell": "C124",
+        "value": "105.05"
+      }
+    ],
+    "merge": {
+      "commit": "e6d37ce2aee9bc079db10f4c1bf2d43ad6fa91ec",
+      "mergedAt": "2026-12-13T09:04:12.000Z",
+      "releaseSync": false
+    }
+  },
+  "employment-population-ratio": {
+    "snapshotChecksum": "cd4c701d3715ff504da5351f4249e99eb8377709be730ffc70f79dc2f55aa4a6",
+    "release": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/nov-2026",
+    "releasedAt": "2026-12-17T00:30:00Z",
+    "workbook": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/nov-2026/62020001.xlsx",
+    "workbookSha256": "f0885587b20e6193cec778e6193ba46d343fcc34c9176a7649d7ddd273e3098c",
+    "column": "AD",
+    "title": "Employment to population ratio ;  Persons",
+    "publishedDecimals": 7,
+    "samples": [
+      {
+        "period": "1978-02",
+        "cell": "AD11",
+        "value": "57.174515300000003"
+      },
+      {
+        "period": "2026-10",
+        "cell": "AD595",
+        "value": "63.310507999999999",
+        "previousRelease": {
+          "workbook": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/oct-2026/62020001.xlsx",
+          "sha256": "452189c344f08466c58c8d61280dffb5375f5a3f469471794580dd4a4112402f",
+          "cell": "AD595",
+          "value": "63.3461152"
+        }
+      },
+      {
+        "period": "2026-11",
+        "cell": "AD596",
+        "value": "63.316126400000002"
+      }
+    ],
+    "merge": {
+      "commit": "182dc9c214d4daec8bd2b95e3ea0fcf8f95c8035",
+      "mergedAt": "2026-12-17T06:11:08.000Z",
+      "releaseSync": true
+    }
+  },
+  "gross-domestic-product": {
+    "snapshotChecksum": "42f97f740989c28b8c5a81e379cb1d1274639c0ec0bc8f37a66bffc3acacd110",
+    "release": "https://www.abs.gov.au/statistics/economy/national-accounts/australian-national-accounts-national-income-expenditure-and-product/sep-2026",
+    "releasedAt": "2026-12-02T00:30:00Z",
+    "workbook": "https://www.abs.gov.au/statistics/economy/national-accounts/australian-national-accounts-national-income-expenditure-and-product/sep-2026/5206001_Key_Aggregates.xlsx",
+    "workbookSha256": "347a023465a907cb2eeba50d45642cdd0254297ffe34c0a1f6138fea6029971d",
+    "column": "BK",
+    "title": "Gross domestic product: Chain volume measures",
+    "publishedDecimals": 0,
+    "samples": [
+      {
+        "period": "1959-Q3",
+        "cell": "BK11",
+        "value": "83388"
+      },
+      {
+        "period": "2026-Q2",
+        "cell": "BK278",
+        "value": "718443",
+        "previousRelease": {
+          "workbook": "https://www.abs.gov.au/statistics/economy/national-accounts/australian-national-accounts-national-income-expenditure-and-product/jun-2026/5206001_Key_Aggregates.xlsx",
+          "sha256": "d84e0247621ed23e72889a7ae15d9f64c078adff79d3a30031a5ce8ccd18bd2d",
+          "cell": "BK278",
+          "value": "699461"
+        }
+      },
+      {
+        "period": "2026-Q3",
+        "cell": "BK279",
+        "value": "720867"
+      }
+    ],
+    "merge": {
+      "commit": "67f86578ea1f8b6fe057c8866e34ddf314e9f622",
+      "mergedAt": "2026-12-10T06:15:34.000Z",
+      "releaseSync": false
+    }
+  },
+  "monthly-household-spending": {
+    "snapshotChecksum": "56675794d67048375004d07d622a2d658b1ef2d7ecfff142fecd7a94ab18209f",
+    "release": "https://www.abs.gov.au/statistics/economy/finance/monthly-household-spending-indicator/oct-2026",
+    "releasedAt": "2026-11-30T00:30:00Z",
+    "workbook": "https://www.abs.gov.au/statistics/economy/finance/monthly-household-spending-indicator/oct-2026/5682001.xlsx",
+    "workbookSha256": "1f77fbb4c55c54882ce271eaf84c9f8200c64577444c3090bc11eb8ab4ca4f49",
+    "column": "Q",
+    "title": "Household spending ;  Total (Household Spending Categories) ;  Australia ;  Current Price",
+    "publishedDecimals": 1,
+    "samples": [
+      {
+        "period": "2012-07",
+        "cell": "Q11",
+        "value": "44202.2"
+      },
+      {
+        "period": "2026-09",
+        "cell": "Q181",
+        "value": "84265.3",
+        "previousRelease": {
+          "workbook": "https://www.abs.gov.au/statistics/economy/finance/monthly-household-spending-indicator/sep-2026/5682001.xlsx",
+          "sha256": "fe060a72b7acb72b888a70b3afedf42cfbf52e6b169ab46163433ffb19600750",
+          "cell": "Q181",
+          "value": "82610.8"
+        }
+      },
+      {
+        "period": "2026-10",
+        "cell": "Q182",
+        "value": "84324.6"
+      }
+    ],
+    "merge": {
+      "commit": "ac71e2ba4df74ea247fc70f15089075a2dddaef3",
+      "mergedAt": "2026-12-11T09:07:19.000Z",
+      "releaseSync": true
+    }
+  },
+  "participation-rate": {
+    "snapshotChecksum": "ff9c17bff83d6e294d1f4ca2e189d7dcd3eb2128a1c3be2dc6a94a5c69835066",
+    "release": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/nov-2026",
+    "releasedAt": "2026-12-17T00:30:00Z",
+    "workbook": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/nov-2026/62020001.xlsx",
+    "workbookSha256": "f0885587b20e6193cec778e6193ba46d343fcc34c9176a7649d7ddd273e3098c",
+    "column": "CX",
+    "title": "Participation rate ;  Persons",
+    "publishedDecimals": 7,
+    "samples": [
+      {
+        "period": "1978-02",
+        "cell": "CX11",
+        "value": "61.243985500000001"
+      },
+      {
+        "period": "2026-10",
+        "cell": "CX595",
+        "value": "66.546127100000007",
+        "previousRelease": {
+          "workbook": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/oct-2026/62020001.xlsx",
+          "sha256": "452189c344f08466c58c8d61280dffb5375f5a3f469471794580dd4a4112402f",
+          "cell": "CX595",
+          "value": "66.585382600000003"
+        }
+      },
+      {
+        "period": "2026-11",
+        "cell": "CX596",
+        "value": "66.530082899999996"
+      }
+    ],
+    "merge": {
+      "commit": "182dc9c214d4daec8bd2b95e3ea0fcf8f95c8035",
+      "mergedAt": "2026-12-17T06:11:08.000Z",
+      "releaseSync": true
+    }
+  },
+  "producer-price-index-final-demand": {
+    "snapshotChecksum": "ca3ed17e93da37f080d084d4039dd0d739e58cf175ba9b9ce802c1c38cf5b575",
+    "release": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/producer-price-indexes-australia/sep-2026",
+    "releasedAt": "2026-10-30T00:30:00Z",
+    "workbook": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/producer-price-indexes-australia/sep-2026/642701.xlsx",
+    "workbookSha256": "924bccd988aea440b99430e754c9bb2de1d889efd168b542991eb6d056655f2a",
+    "column": "B",
+    "title": "Index Numbers ;  Final ;  Total (Source)",
+    "publishedDecimals": 1,
+    "samples": [
+      {
+        "period": "1998-Q3",
+        "cell": "B11",
+        "value": "71.3"
+      },
+      {
+        "period": "2026-Q2",
+        "cell": "B122",
+        "value": "140"
+      },
+      {
+        "period": "2026-Q3",
+        "cell": "B123",
+        "value": "141.5"
+      }
+    ],
+    "merge": {
+      "commit": "e6d37ce2aee9bc079db10f4c1bf2d43ad6fa91ec",
+      "mergedAt": "2026-12-13T09:04:12.000Z",
+      "releaseSync": false
+    }
+  },
+  "total-value-of-dwellings": {
+    "snapshotChecksum": "9b57651fa354dfee93a699d87bdc5c7ebd3d399dd5f9cbef6975d0b737e2f045",
+    "release": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/total-value-dwellings/sep-quarter-2026",
+    "releasedAt": "2026-12-01T00:30:00Z",
+    "workbook": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/total-value-dwellings/sep-quarter-2026/643201.xlsx",
+    "workbookSha256": "b25b96525957a9e1082479754b7a78f1826ab703f9df54a2c1f2b408f4e80a87",
+    "column": "AB",
+    "title": "Value of dwelling stock; Owned by All Sectors ;  Australia",
+    "publishedDecimals": 1,
+    "samples": [
+      {
+        "period": "2011-Q3",
+        "cell": "AB11",
+        "value": "4418854"
+      },
+      {
+        "period": "2026-Q2",
+        "cell": "AB70",
+        "value": "12552493.699999999",
+        "previousRelease": {
+          "workbook": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/total-value-dwellings/jun-quarter-2026/643201.xlsx",
+          "sha256": "fe196528fd4828b62c555ea2e855f5d2ac73b50fa236bcf0a6226895389fbb16",
+          "cell": "AB70",
+          "value": "12688856.800000001"
+        }
+      },
+      {
+        "period": "2026-Q3",
+        "cell": "AB71",
+        "value": "12155538.6"
+      }
+    ],
+    "merge": {
+      "commit": "e6d37ce2aee9bc079db10f4c1bf2d43ad6fa91ec",
+      "mergedAt": "2026-12-13T09:04:12.000Z",
+      "releaseSync": false
+    }
+  },
+  "unemployment-rate": {
+    "snapshotChecksum": "f17f058c469f743415b194536baeede13517a160eaebb500d0d83cac9bbe5a52",
+    "release": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/nov-2026",
+    "releasedAt": "2026-12-17T00:30:00Z",
+    "workbook": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/nov-2026/62020001.xlsx",
+    "workbookSha256": "f0885587b20e6193cec778e6193ba46d343fcc34c9176a7649d7ddd273e3098c",
+    "column": "BN",
+    "title": "Unemployment rate ;  Persons",
+    "publishedDecimals": 7,
+    "samples": [
+      {
+        "period": "1978-02",
+        "cell": "BN11",
+        "value": "6.6446854999999996"
+      },
+      {
+        "period": "2026-10",
+        "cell": "BN595",
+        "value": "4.8622199999999998",
+        "previousRelease": {
+          "workbook": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/oct-2026/62020001.xlsx",
+          "sha256": "452189c344f08466c58c8d61280dffb5375f5a3f469471794580dd4a4112402f",
+          "cell": "BN595",
+          "value": "4.8648325999999997"
+        }
+      },
+      {
+        "period": "2026-11",
+        "cell": "BN596",
+        "value": "4.8308318999999997"
+      }
+    ],
+    "merge": {
+      "commit": "182dc9c214d4daec8bd2b95e3ea0fcf8f95c8035",
+      "mergedAt": "2026-12-17T06:11:08.000Z",
+      "releaseSync": true
+    }
+  },
+  "unemployment-rate-looking-for-full-time-work": {
+    "snapshotChecksum": "4c39a133bc2d44de1009471b258bba7627a5531791d569bf9b0d8d810dd34db7",
+    "release": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/nov-2026",
+    "releasedAt": "2026-12-17T00:30:00Z",
+    "workbook": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/nov-2026/62020001.xlsx",
+    "workbookSha256": "f0885587b20e6193cec778e6193ba46d343fcc34c9176a7649d7ddd273e3098c",
+    "column": "BW",
+    "title": "> Unemployment rate looked for full-time work ;  Persons",
+    "publishedDecimals": 7,
+    "samples": [
+      {
+        "period": "1978-02",
+        "cell": "BW11",
+        "value": "6.5287021999999997"
+      },
+      {
+        "period": "2026-10",
+        "cell": "BW595",
+        "value": "4.8278505999999997",
+        "previousRelease": {
+          "workbook": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/oct-2026/62020001.xlsx",
+          "sha256": "452189c344f08466c58c8d61280dffb5375f5a3f469471794580dd4a4112402f",
+          "cell": "BW595",
+          "value": "4.8257101000000002"
+        }
+      },
+      {
+        "period": "2026-11",
+        "cell": "BW596",
+        "value": "4.8295374000000004"
+      }
+    ],
+    "merge": {
+      "commit": "182dc9c214d4daec8bd2b95e3ea0fcf8f95c8035",
+      "mergedAt": "2026-12-17T06:11:08.000Z",
+      "releaseSync": true
+    }
+  },
+  "wage-price-index": {
+    "snapshotChecksum": "7c3a8987b56e5911f46d18c9b1fe1261a75ad69e50385f17ee142b9e87160828",
+    "release": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/wage-price-index-australia/sep-2026",
+    "releasedAt": "2026-11-18T00:30:00Z",
+    "workbook": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/wage-price-index-australia/sep-2026/634501.xlsx",
+    "workbookSha256": "4b52b3686838ddfdaeeb0c78becd63d0ddd385579f50cd298282772755afd6f2",
+    "column": "G",
+    "title": "Quarterly Index ;  Total hourly rates of pay excluding bonuses ;  Australia ;  Private and Public ;  All industries",
+    "publishedDecimals": 1,
+    "samples": [
+      {
+        "period": "1997-Q3",
+        "cell": "G11",
+        "value": "66.599999999999994"
+      },
+      {
+        "period": "2026-Q2",
+        "cell": "G126",
+        "value": "161.69999999999999"
+      },
+      {
+        "period": "2026-Q3",
+        "cell": "G127",
+        "value": "163.4"
+      }
+    ],
+    "merge": {
+      "commit": "ac71e2ba4df74ea247fc70f15089075a2dddaef3",
+      "mergedAt": "2026-12-11T09:07:19.000Z",
+      "releaseSync": true
+    }
+  }
+}

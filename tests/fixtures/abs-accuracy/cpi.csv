@@ -1,0 +1,3 @@
+DATAFLOW,MEASURE,INDEX,TSEST,REGION,FREQ,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE,OBS_STATUS,DECIMALS,OBS_COMMENT,BASE_PERIOD
+ABS:CPI(2.0.0),1: Index numbers,10001: All groups CPI,10: Original,50: Australia,Q: Quarterly,1948-Q3,2.59,IN: Index Numbers,,,,25: Sep 2025 = 100.0
+ABS:CPI(2.0.0),1: Index numbers,10001: All groups CPI,10: Original,50: Australia,Q: Quarterly,1948-Q4,2.63,IN: Index Numbers,,,,25: Sep 2025 = 100.0

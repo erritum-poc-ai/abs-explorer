@@ -1,0 +1,3 @@
+DATAFLOW,MEASURE,CATEGORY,PRICE_ADJUSTMENT,TSEST,STATE,FREQ,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE,UNIT_MULT,OBS_STATUS,OBS_COMMENT
+ABS:HSI_M(1.6.0),7: Household spending,TOT: Total,CUR: Current Price,20: Seasonally Adjusted,AUS: Australia,M: Monthly,2018-12,56719.4,AUD: Australian Dollars,6: Millions,,Estimates up to and including December 2018 are derived using a different methodology - see the Methodology page for more information.
+ABS:HSI_M(1.6.0),7: Household spending,TOT: Total,CUR: Current Price,20: Seasonally Adjusted,AUS: Australia,M: Monthly,2019-01,56602.8,AUD: Australian Dollars,6: Millions,,
