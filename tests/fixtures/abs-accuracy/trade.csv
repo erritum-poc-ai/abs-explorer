@@ -1,0 +1,5 @@
+DATAFLOW,MEASURE,DATA_ITEM,TSEST,REGION,FREQ,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE,UNIT_MULT,OBS_STATUS,OBS_COMMENT
+ABS:ITGS(1.2.0),M1: Current Prices,170: Balance on goods,20: Seasonally Adjusted,AUS: Australia,M: Monthly,1974-02,95,AUD: Australian Dollars,6: Millions,,
+ABS:ITGS(1.2.0),M1: Current Prices,170: Balance on goods,20: Seasonally Adjusted,AUS: Australia,M: Monthly,1974-03,-18,AUD: Australian Dollars,6: Millions,,
+ABS:ITGS(1.2.0),M1: Current Prices,170: Balance on goods,20: Seasonally Adjusted,AUS: Australia,M: Monthly,1974-04,-32,AUD: Australian Dollars,6: Millions,,
+ABS:ITGS(1.2.0),M1: Current Prices,170: Balance on goods,20: Seasonally Adjusted,AUS: Australia,M: Monthly,1974-05,9,AUD: Australian Dollars,6: Millions,,

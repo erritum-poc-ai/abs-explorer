@@ -173,7 +173,7 @@
     "subtitle": "All sectors · Australia · Original",
     "topic": "ECONOMY",
     "unit": "million Australian dollars",
-    "decimals": 0,
+    "decimals": 1,
     "keywords": "housing dwellings residential property value real estate wealth",
     "explanation": "Estimates the total market value of Australian residential dwelling stock owned by all sectors (households and non-households). Recent quarters may be marked preliminary or revised.",
     "sourcePage": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/total-value-dwellings"

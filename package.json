@@ -12,6 +12,7 @@
     "ios": "pnpm --filter explorer ios",
     "ingest": "tsx tools/ingest.ts",
     "sync:releases": "tsx tools/sync-releases.ts",
+    "benchmark:abs": "tsx tools/benchmark-abs.ts",
     "discover:abs": "tsx tools/discover-abs.ts",
     "onboard:abs": "tsx tools/onboard-abs.ts",
     "test": "vitest run",

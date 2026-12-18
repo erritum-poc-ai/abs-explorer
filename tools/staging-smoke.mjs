@@ -127,6 +127,28 @@ try {
   if (new URL(page.url()).searchParams.get('series') !== 'balance-on-goods') {
     throw new Error('Trade balance was not selected.');
   }
+
+  checkpoint = 'guided tour';
+  await page.goto(stagingUrl, { waitUntil: 'domcontentloaded', timeout: 20_000 });
+  const tourPrompt = page.getByRole('button', { name: 'Take the guided tour', exact: true });
+  const hasTourPrompt = await tourPrompt.isVisible().catch(() => false);
+  if (hasTourPrompt) {
+    await tourPrompt.click();
+    await page.getByText('GUIDED TOUR · STEP 1 OF 7').waitFor();
+    await page.getByRole('button', { name: 'Next tour step', exact: true }).click();
+    await page.getByText('GUIDED TOUR · STEP 2 OF 7').waitFor();
+    await page.getByRole('button', { name: 'Close tour', exact: true }).click();
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 20_000 });
+    if (await tourPrompt.isVisible().catch(() => false)) {
+      throw new Error('Guided tour prompt reappeared after dismissal on reload.');
+    }
+    await page.getByRole('button', { name: 'Show guide', exact: true }).click();
+    const restartTour = page.getByRole('button', { name: 'Start guided tour', exact: true });
+    await restartTour.waitFor();
+    await restartTour.click();
+    await page.getByText('GUIDED TOUR · STEP 1 OF 7').waitFor();
+    await page.getByRole('button', { name: 'Close tour', exact: true }).click();
+  }
   if (browserErrors > 0) throw new Error('Uncaught browser error.');
 
   checkpoint = 'record results';
