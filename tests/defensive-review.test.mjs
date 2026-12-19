@@ -1,7 +1,11 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   analyzeDiff,
-  buildRedactedLlmPrompt,
   formatReviewMarkdown,
   parseCliArgs,
   parseUnifiedDiff,
@@ -22,7 +26,52 @@ describe('defensive-review CLI helpers', () => {
     const parsed = parseCliArgs(['--', '--pr', '183', '--json']);
     expect(parsed.pr).toBe(183);
     expect(parsed.json).toBe(true);
-    expect(parsed.openrouter).toBe(false);
+  });
+
+  it.each(['--openrouter', '--model'])('rejects the retired %s flag', (flag) => {
+    expect(() => parseCliArgs([flag])).toThrow('Reviews are analyzed locally.');
+  });
+
+  it('rejects the retired file output flag', () => {
+    expect(() => parseCliArgs(['--out', 'report.md'])).toThrow('printed to stdout');
+  });
+
+  it('analyzes a saved diff and prints redacted Markdown and JSON without writing a file', () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'defensive-review-'));
+    try {
+      const fakeToken = 'ghp_' + 'example1234567890';
+      const filename = `.github/workflows/${fakeToken}.yml`;
+      writeFileSync(
+        join(cwd, 'change.diff'),
+        [
+          `diff --git a/${filename} b/${filename}`,
+          '--- /dev/null',
+          `+++ b/${filename}`,
+          '@@ -0,0 +1,2 @@',
+          '+on:',
+          '+  pull_request_target:',
+          '',
+        ].join('\n'),
+      );
+      const script = fileURLToPath(new URL('../tools/defensive-review.mjs', import.meta.url));
+      const run = (...args) =>
+        execFileSync(process.execPath, [script, '--diff-file', 'change.diff', ...args], {
+          cwd,
+          encoding: 'utf8',
+        });
+
+      const markdown = run();
+      expect(markdown).toContain('Added privileged workflow trigger');
+      expect(markdown).not.toContain(fakeToken);
+      const json = run('--json');
+      const report = JSON.parse(json);
+      expect(report.findings[0].evidence).toContain('Added privileged workflow trigger');
+      expect(report.filesReviewed).toEqual(['.github/workflows/[REDACTED-GITHUB-TOKEN].yml']);
+      expect(json).not.toContain(fakeToken);
+      expect(readdirSync(cwd)).toEqual(['change.diff']);
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
   });
 
   it('redacts credential shapes and strips bidi/control characters from untrusted text', () => {
@@ -118,7 +167,6 @@ describe('defensive-review CLI helpers', () => {
     const md = formatReviewMarkdown({
       targetLabel: 'PR #999 (Docs update)',
       commitSha: 'abcdef123456',
-      mode: 'read-only deterministic static diff analysis',
       filesReviewed: files,
       findings,
       checklist,
@@ -127,12 +175,6 @@ describe('defensive-review CLI helpers', () => {
     expect(findings).toEqual([]);
     expect(md).toContain('Absence of static findings does not mean the change is safe');
     expect(md).toContain('Redacted human verification checklist');
-
-    const prompt = buildRedactedLlmPrompt({
-      targetLabel: 'PR #999',
-      diffText: cleanDiff,
-    });
-    expect(prompt.system).toContain('untrusted data');
-    expect(prompt.user).toContain('BEGIN_UNTRUSTED_DIFF');
+    expect(md).toContain('repository/PR text treated as untrusted data');
   });
 });
