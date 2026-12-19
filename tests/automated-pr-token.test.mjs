@@ -26,7 +26,7 @@ it.each([
   expect(mintIndex).toBe(prIndex - 1);
   expect(steps[mintIndex]).toMatchObject({
     id: 'pr_app',
-    uses: `${appAction}f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc`,
+    uses: `${appAction}acaece7d8da19e4b5d04e168913c70a76932682e`,
   });
   expect(steps[mintIndex].with).toEqual({
     'client-id': '${{ vars.AUTOMATED_PR_APP_CLIENT_ID }}',
