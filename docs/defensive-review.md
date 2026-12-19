@@ -4,10 +4,10 @@
 
 ## Permissions and limitations
 
-- **Read-only access and zero secrets:** The deterministic mode runs offline or via read-only `gh pr view` / `gh pr diff` calls with no deployment credentials, Cloudflare tokens, or repository write operations. It never modifies files, posts comments, or probes live endpoints.
-- **Untrusted-input framing and redaction:** PR titles, branch names, file paths, comments, and diff text are treated as untrusted data. Bidirectional/control characters are stripped and common token/key shapes are redacted before any report or optional prompt is produced.
+- **Local analysis, read-only inputs:** Local Git and saved-diff inputs work offline. PR mode fetches only the selected PR's metadata and diff with read-only `gh pr view` / `gh pr diff` calls using your existing GitHub CLI access. The reviewer does not send diffs to a model provider, post comments, or probe live application endpoints.
+- **Untrusted input and redaction:** PR metadata, paths, comments, and diff text are untrusted. Reports strip bidirectional/control characters and redact common credential shapes. Redaction is best-effort; inspect reports before sharing them.
+- **Stdout only:** The reviewer prints Markdown or JSON and does not create or overwrite report files. The former `--openrouter`, `--model`, and `--out` options are no longer supported.
 - **Checked-in scope only:** Static diff review cannot establish live Cloudflare Access policies, GitHub environment protections, or runtime secret scopes; those items are surfaced as `Scope limit` entries for private owner verification.
-- **Optional LLM mode (`--openrouter`):** Off by default. Only when `--openrouter` is explicitly passed alongside `OPENROUTER_API_KEY` is the bounded, redacted diff sent to OpenRouter with `.github/copilot-instructions.md` defensive constraints. Never pass raw credentials or unredacted scanner output.
 - **Optional hosted GitHub Copilot code review:** Requires a paid Copilot plan (unavailable on the `erritum-poc-ai` GitHub Free plan). If a Copilot plan is ever enabled later, confirm automatic reviews, Copilot approvals, and MCP tools for code review are off on a trusted same-repository PR before requesting `@copilot`.
 
 ## Usage
