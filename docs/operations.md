@@ -6,6 +6,25 @@
 
 The Expo app uses five committed ABS snapshots. The manual `pnpm ingest` command fetches pinned series from the official HTTPS host without redirects, bounds streamed responses and validates observations; each successful series is replaced separately, and failed validation or removal of a previously ingested period leaves that series' previous snapshot intact. A refresh requires a new build. GitHub Actions runs frozen install, typecheck, lint, tests and web export; the branch-name check runs on PRs. See [testing and operations design](design/05-testing-ops.md) and [README](../README.md). The [security baseline](security.md) adds selected security lint, working-tree secret scanning, dependency advisory gates and configured CodeQL workflows; hosted CodeQL results and required-check settings must be verified after deployment. The web app has been deployed to private staging and the [manual authenticated monitor](staging.md#authenticated-staging-monitoring) passed. Scheduled monitoring and alert delivery remain unverified. Production hosting, an API, database and scheduled ingestion are **not implemented**. No owner, SLO, backup or restore has been verified.
 
+## GitHub Actions schedules
+
+These are configured start times, not guaranteed execution times. Times below are Adelaide local time unless noted; GitHub may delay scheduled runs. The workflows on `main` are the source of truth.
+
+| Automation | Schedule |
+| --- | --- |
+| Production and staging monitors | Every five minutes, staggered (when enabled) |
+| Staging Access policy drift | Every six hours at :43, starting at 00:43 (when enabled) |
+| ABS discovery and onboarding | Discovery every six hours at :07, starting at 01:07; onboarding follows successful discovery |
+| ABS release refresh | 00:57, then every 30 minutes from 11:17 to 12:47 |
+| ABS series verification | Daily at 01:37 |
+| Credential expiry and scheduled CI | Daily at 00:13 and 00:27, respectively |
+| Dependency updates | Daily at 02:13 |
+| CodeQL, OSV-Scanner and Scorecard | Daily at 02:37, 02:53 and 03:13, respectively |
+| Staging DAST | Daily at 03:17 when enabled, plus after staging deployments |
+| Scheduled staging alert drill | Hourly at :23 UTC; the job acts only when armed |
+
+PR checks, previews and deployments retain their event-based or manual triggers. None of these schedule changes grants deployment or merge approval.
+
 ## Responsibilities and readiness
 
 | Role | Proposed responsibility | Status |
@@ -55,7 +74,7 @@ Use the [ASD Essentials series](https://www.cyber.gov.au/essentials), **not the 
 
 Threat-model the public web/native clients, bundled ABS data, CI, artefact supply chain, repository/rulesets, deployment identities/secrets and future hosting/API/database. Consider malicious dependencies, compromised credentials, PR/workflow tampering, XSS, CSV formula injection, untrusted source data, denial of service, stale releases and data/backup exposure. Review on material changes and at least annually; record risk treatment and residual risk.
 
-**Assessment schedule:** the repository configures dependency and working-tree secret scans, selected security lint and CodeQL on PRs and weekly. A passive OWASP ZAP Baseline scan of private staging runs after each staging deployment and weekly while `STAGING_DAST_ENABLED` is `true`; see [security baseline](security.md#staging-dast) for actual coverage and limitations. Still proposed: security configuration/access review quarterly; active dynamic testing against an **authorised staging scope only** before beta and after major changes; independent penetration test before release and after major changes. Define written authorisation, targets, rate limits, timing, data handling and stop/escalation contacts before testing; never scan ABS or other third parties without permission. Triage findings by severity, assign owners and deadlines, retain restricted evidence, remediate and independently retest before closure. Active dynamic testing and penetration testing are not configured or completed.
+**Assessment schedule:** the repository configures dependency and working-tree secret scans, selected security lint and CodeQL on PRs and daily. A passive OWASP ZAP Baseline scan of private staging runs after each staging deployment and daily while `STAGING_DAST_ENABLED` is `true`; see [security baseline](security.md#staging-dast) for actual coverage and limitations. Still proposed: security configuration/access review quarterly; active dynamic testing against an **authorised staging scope only** before beta and after major changes; independent penetration test before release and after major changes. Define written authorisation, targets, rate limits, timing, data handling and stop/escalation contacts before testing; never scan ABS or other third parties without permission. Triage findings by severity, assign owners and deadlines, retain restricted evidence, remediate and independently retest before closure. Active dynamic testing and penetration testing are not configured or completed.
 
 Evaluate other guidance and legal requirements where applicable: [NIST CSF](https://www.nist.gov/cyberframework), EU [ENISA guidance](https://www.enisa.europa.eu/publications/nis2-technical-implementation-guidance) and [EU cybersecurity policies](https://digital-strategy.ec.europa.eu/en/policies/cybersecurity-policies), and Japanese [METI/IPA guidelines](https://www.meti.go.jp/policy/netsecurity/mng_guide.html). Record scope/version, differences and stronger requirements in the control mapping. Legal/security advisers must determine applicability; no jurisdictional compliance is assumed.
 

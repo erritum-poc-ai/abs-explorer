@@ -4,7 +4,8 @@ on:
   workflow_dispatch:
   schedule:
     # Opt-in: runs only when the STAGING_DAST_ENABLED repository variable is 'true'.
-    - cron: '17 4 * * 2'
+    - cron: '17 3 * * *'
+      timezone: Australia/Adelaide
   # After each successful private-staging deployment from CI on main. GitHub always runs the
   # default-branch copy of this file for workflow_run, so PR code cannot change it, and the
   # checkouts below use main, never the triggering run's code.

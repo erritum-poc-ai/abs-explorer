@@ -43,7 +43,7 @@ The written authorisation must name the targets, exclusions, window, source addr
 
 - Test only during the agreed window, from the declared source addresses, and with the issued test identity.
 - Proposed rate limit: no more than 5 requests per second on average, with at most 2 concurrent connections to staging. Active scanners need prior agreement and the same limits. The owner may lower these limits.
-- Avoid the scheduled staging jobs (the staging monitor, and `Staging DAST` on Tuesdays at 04:17 UTC) and the ABS release sync after the 11:30 Canberra-time release. The owner should pause staging deployments during the window, or record each new version that is deployed.
+- Avoid the scheduled staging jobs (the staging monitor, and `Staging DAST` daily at 03:17 Adelaide time) and the ABS release sync after the 11:30 Canberra-time release. The owner should pause staging deployments during the window, or record each new version that is deployed.
 - Never put real credentials, Access tokens or personal data into tool output, tickets or chat. Use canary values for any injection test.
 - The owner may pause or end the test at any time. The tester must stop at once if asked.
 

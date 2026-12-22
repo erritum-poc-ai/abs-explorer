@@ -2,7 +2,8 @@ name: Verify ABS series (read only)
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 4 * * *'
+    - cron: '37 1 * * *'
+      timezone: Australia/Adelaide
 permissions:
   contents: read
   actions: read

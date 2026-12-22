@@ -25,7 +25,7 @@ export function buildSummary(env, report) {
     ['OpenSSF Scorecard', 'Informational; main and weekly only'],
     [
       'Dynamic scanning (OWASP ZAP Baseline, passive)',
-      'Private staging only, in the separate Staging DAST workflow: after each successful staging deploy, weekly when STAGING_DAST_ENABLED is true, or manual; not a PR check',
+      'Private staging only, in the separate Staging DAST workflow: after each successful staging deploy, daily when STAGING_DAST_ENABLED is true, or manual; not a PR check',
     ],
     ['Penetration testing and native security testing', 'Not configured'],
     ['Checkout', status(env.CHECKOUT_STATUS)],

@@ -2,9 +2,10 @@ name: Find new ABS statistics
 on:
   workflow_dispatch:
   schedule:
-    # Daily during annual-data onboarding, after the independent ABS release sync.
-    # Once the backlog has been reviewed, restore monthly on the 1st: '47 3 1 * *'.
-    - cron: '47 3 * * *'
+    # Every six hours during annual-data onboarding. The ABS release sync is independent.
+    # Once the backlog has been reviewed, restore monthly on the 1st: '7 1 1 * *'.
+    - cron: '7 1,7,13,19 * * *'
+      timezone: Australia/Adelaide
 permissions:
   contents: read
   actions: read

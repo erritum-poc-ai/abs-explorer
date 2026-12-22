@@ -43,7 +43,9 @@ describe('automatic ABS dataflow proposals', () => {
     const discovery = parse(readFileSync('.github/workflows/abs-discovery.yml', 'utf8'));
     const proposal = parse(readFileSync('.github/workflows/abs-onboarding.yml', 'utf8'));
     expect(discovery.name).toBe('Find new ABS statistics');
-    expect(discovery.on.schedule).toEqual([{ cron: '47 3 * * *' }]);
+    expect(discovery.on.schedule).toEqual([
+      { cron: '7 1,7,13,19 * * *', timezone: 'Australia/Adelaide' },
+    ]);
     expect(proposal.name).toBe('Propose adding ABS statistics');
     expect(proposal.on.workflow_run).toEqual({
       workflows: [discovery.name],

@@ -11,7 +11,10 @@ const step = z.object({
 });
 const workflow = z.object({
   on: z
-    .object({ schedule: z.array(z.object({ cron: z.string() })), workflow_dispatch: z.unknown() })
+    .object({
+      schedule: z.array(z.object({ cron: z.string(), timezone: z.string() })),
+      workflow_dispatch: z.unknown(),
+    })
     .passthrough(),
   permissions: z.record(z.string(), z.unknown()),
   jobs: z.object({
@@ -29,7 +32,7 @@ describe('dependency update automation configuration', () => {
   );
   const job = config.jobs.propose;
   it('runs daily or by dispatch only on main in the canonical repository', () => {
-    expect(config.on.schedule).toEqual([{ cron: '23 4 * * *' }]);
+    expect(config.on.schedule).toEqual([{ cron: '13 2 * * *', timezone: 'Australia/Adelaide' }]);
     expect(Object.keys(config.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
     expect(job.if).toContain(
       "github.repository == 'erritum-poc-ai/abs-explorer' && github.ref == 'refs/heads/main'",

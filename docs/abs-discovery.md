@@ -1,8 +1,8 @@
 # Discover and propose new ABS statistics
 
-**Find new ABS statistics** runs daily at 03:47 UTC (14:17 ACDT, 13:47 ACST) while the annual backlog is being reviewed and can be dispatched on `main`. It only generates a report. A separate workflow, **Propose adding ABS statistics**, uses a successful report to open or update a single PR for all validated additions and updates. **Refresh existing ABS statistics** runs independently, even if discovery or proposal fails.
+**Find new ABS statistics** is scheduled every six hours at 01:07, 07:07, 13:07 and 19:07 Adelaide time (`Australia/Adelaide`) while the annual backlog is being reviewed and can be dispatched on `main`. It only generates a report. A separate workflow, **Propose adding ABS statistics**, uses a successful report to open or update a single PR for all validated additions and updates. **Refresh existing ABS statistics** runs independently, even if discovery or proposal fails.
 
-Once the annual backlog has been proposed and reviewed (no remaining annual proposals to review), restore `47 3 1 * *` in `.github/workflows/abs-discovery.yml` and update the schedule test: monthly on the 1st at the same time.
+Once the annual backlog has been proposed and reviewed (no remaining annual proposals to review), restore `7 1 1 * *` with `timezone: Australia/Adelaide` in `.github/workflows/abs-discovery.yml` and update the schedule test: monthly on the 1st at the same time.
 
 ## All ABS datasets (live, not reviewed)
 
@@ -57,7 +57,7 @@ Live pilot validation on 17 December 2026 inventoried 1,229 ABS dataflows and ve
 
 ## Verify individual series across the inventory
 
-**Verify ABS series (read only)** is independent of discovery, batch proposals and snapshot refresh. It runs on `main` daily at **04:17 UTC / 14:47 ACDT / 13:47 ACST**, or on manual dispatch. It does not write repository files, create proposals, or enable new frequencies or data types in the app.
+**Verify ABS series (read only)** is independent of discovery, batch proposals and snapshot refresh. It runs on `main` daily at **01:37 Adelaide time**, or on manual dispatch. It does not write repository files, create proposals, or enable new frequencies or data types in the app.
 
 Each batch reads the current official inventory and makes at most 60 structure, availability and data requests, one at a time. Each dataflow gets at most eight requests in a batch. The verifier follows the codes that ABS reports for each progressively narrower selection, rather than taking the product of codelists, then loads each exact series using the app's parser. The report records the returned dimension codes and labels (including geography and adjustment when present), unit, frequency and observation coverage. Verification confirms what the API returned; it is not editorial review of the statistics or their suitability for a saved snapshot.
 
