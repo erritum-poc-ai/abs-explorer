@@ -22,7 +22,10 @@ describe('Expo fingerprint security override', () => {
     const workspace = parse(readFileSync('pnpm-workspace.yaml', 'utf8')) as {
       overrides?: Record<string, string>;
     };
-    expect(workspace.overrides).toEqual({ '@expo/fingerprint@0.22.0>minimatch': '11.0.12' });
+    expect(workspace.overrides).toEqual({
+      '@expo/fingerprint@0.22.0>minimatch': '11.0.12',
+      'simple-plist@1.3.1>plist': '6.0.1',
+    });
   });
   it('preserves the matcher API and ignore-pattern semantics used by fingerprint', () => {
     const { isIgnoredPath } = fingerprintRequire(
@@ -36,5 +39,28 @@ describe('Expo fingerprint security override', () => {
     expect(new minimatch.Minimatch('**/*.ts', { dot: true }).match('src/.hidden/test.ts')).toBe(
       true,
     );
+  });
+});
+
+describe('simple-plist security override', () => {
+  it('uses the scoped patched plist version and preserves stringify/parse compatibility', () => {
+    const configPluginsPkg = createRequire(expoPackage).resolve(
+      '@expo/config-plugins/package.json',
+    );
+    const xcodePkg = createRequire(configPluginsPkg).resolve('xcode/package.json');
+    const simplePlistPkg = createRequire(xcodePkg).resolve('simple-plist/package.json');
+    const plistVersion = JSON.parse(
+      readFileSync(join(dirname(simplePlistPkg), '..', 'plist', 'package.json'), 'utf8'),
+    ) as { version: string };
+    expect(plistVersion.version).toBe('6.0.1');
+
+    const simplePlist = createRequire(xcodePkg)('simple-plist') as {
+      stringify: (obj: Record<string, unknown>) => string;
+      parse: (content: string) => Record<string, unknown>;
+    };
+    const sample = { CFBundleName: 'ABS Explorer', BuildNumber: 42 };
+    const xml = simplePlist.stringify(sample);
+    expect(xml).toContain('<string>ABS Explorer</string>');
+    expect(simplePlist.parse(xml)).toEqual(sample);
   });
 });
