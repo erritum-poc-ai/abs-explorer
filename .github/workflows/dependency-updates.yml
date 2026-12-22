@@ -2,7 +2,8 @@ name: Dependency updates
 
 on:
   schedule:
-    - cron: '23 4 * * *'
+    - cron: '13 2 * * *'
+      timezone: Australia/Adelaide
   workflow_dispatch:
     inputs:
       test_alert:

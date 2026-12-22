@@ -2,7 +2,8 @@ name: Production monitor
 on:
   workflow_dispatch:
   schedule:
-    - cron: '29,59 * * * *'
+    # Every five minutes; offset from the staging monitor and the top of the hour.
+    - cron: '2-57/5 * * * *'
 permissions:
   contents: read
 jobs:

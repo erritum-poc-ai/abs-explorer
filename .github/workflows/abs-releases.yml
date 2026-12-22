@@ -2,9 +2,12 @@ name: Refresh existing ABS statistics
 on:
   workflow_dispatch:
   schedule:
-    # 02:17 UTC is after ABS's usual 11:30am Canberra-time release in both AEDT (1:17pm) and AEST (12:17pm).
-    # The Data API can lag a release; the next daily run picks up anything missed.
-    - cron: '17 2 * * *'
+    # ABS usually releases at 11:30 Canberra time (11:00 Adelaide time).
+    # Retry every 30 minutes after release, plus an overnight catch-up for later API updates.
+    - cron: '17,47 11,12 * * *'
+      timezone: Australia/Adelaide
+    - cron: '57 0 * * *'
+      timezone: Australia/Adelaide
 permissions:
   contents: read
 concurrency:

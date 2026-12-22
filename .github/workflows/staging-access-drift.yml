@@ -2,7 +2,8 @@ name: Staging Access policy drift
 on:
   workflow_dispatch:
   schedule:
-    - cron: '37 2 * * *'
+    - cron: '43 0,6,12,18 * * *'
+      timezone: Australia/Adelaide
 permissions:
   contents: read
 jobs:
