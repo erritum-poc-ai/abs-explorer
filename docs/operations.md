@@ -25,6 +25,13 @@ These are configured start times, not guaranteed execution times. Times below ar
 
 PR checks, previews and deployments retain their event-based or manual triggers. None of these schedule changes grants deployment or merge approval.
 
+### Recover a missed or failed run
+
+- **No run exists:** in **Actions**, select the workflow, choose **Run workflow** on `main`, and leave the inputs at their defaults. For CI, leave `deploy_staging` off; leave alert-test and credential-rotation options off for routine recovery. This runs the task against current `main`; it does not backfill a historical execution. Check for a delayed or in-progress run first to avoid duplicate work.
+- **A run exists but failed:** open it and use **Re-run failed jobs** if you want to retry the original run with its original event, ref and commit. To use the current code on `main`, start a fresh run instead.
+- **ABS onboarding:** to recover missed discovery, manually run **Find new ABS statistics** on `main`; a successful run triggers onboarding automatically. If onboarding itself failed, rerun that onboarding job while the discovery artifact is still available so it can use the original report. Directly dispatching **Propose adding ABS statistics** is for a specific dataflow, not the full discovery batch.
+- **Scheduled staging alert drill:** only a first-attempt scheduled run counts. If its armed window was missed, have the owner clear it and [arm a new slot](private-staging-review-scope.md). A manual alert test does not substitute for the scheduled drill.
+
 ## Responsibilities and readiness
 
 | Role | Proposed responsibility | Status |
