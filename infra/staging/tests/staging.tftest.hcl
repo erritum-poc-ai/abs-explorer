@@ -8,9 +8,8 @@ variables {
   owner_tag       = "platform"
 }
 
-override_resource {
-  override_during = plan
-  target          = module.workload.azapi_resource.workload_rg[0]
+override_data {
+  target = data.azapi_resource.rg
   values = {
     id = "/subscriptions/00000000-0000-0000-0000-000000000002/resourceGroups/rg-abs-explorer-staging-aue"
   }
@@ -18,59 +17,56 @@ override_resource {
 
 override_resource {
   override_during = plan
-  target          = module.workload.azapi_resource.static_site[0]
+  target          = azapi_resource.static_site[0]
   values = {
     id = "/subscriptions/00000000-0000-0000-0000-000000000002/resourceGroups/rg-abs-explorer-staging-aue/providers/Microsoft.Web/staticSites/stapp-abs-explorer-staging"
+    output = {
+      properties = {
+        defaultHostname = "example.azurestaticapps.net"
+      }
+    }
   }
 }
 
-run "disabled_by_default_creates_nothing" {
+run "disabled_when_set_false_creates_nothing" {
   command = plan
+
+  variables {
+    enable_resources = false
+  }
 
   assert {
     condition = (
+      length(azapi_resource.static_site) == 0 &&
       output.resource_group_name == "rg-abs-explorer-staging-aue" &&
-      output.resource_group_id == null &&
       output.static_site_id == null &&
-      module.workload.worker_storage_id == null
+      output.default_hostname == null
     )
-    error_message = "Default state must manage zero resources and expose the planned resource group name."
+    error_message = "Setting enable_resources = false must manage zero resources."
   }
 }
 
-run "enabled_static_web_uses_required_tags_and_ids" {
+run "enabled_by_default_creates_free_static_site_with_all_seven_tags" {
   command = plan
-
-  variables {
-    enable_resources = true
-  }
 
   assert {
     condition = (
-      output.resource_group_name == "rg-abs-explorer-staging-aue" &&
-      output.resource_group_id == "/subscriptions/00000000-0000-0000-0000-000000000002/resourceGroups/rg-abs-explorer-staging-aue" &&
-      output.static_site_id == "/subscriptions/00000000-0000-0000-0000-000000000002/resourceGroups/rg-abs-explorer-staging-aue/providers/Microsoft.Web/staticSites/stapp-abs-explorer-staging" &&
-      module.workload.worker_storage_id == null &&
-      module.workload.common_tags["owner"] == "platform" &&
-      module.workload.common_tags["environment"] == "staging" &&
-      module.workload.common_tags["cost-centre"] == "cc-abs-explorer" &&
-      module.workload.common_tags["data-classification"] == "public" &&
-      module.workload.common_tags["org"] == "erritum-poc-ai" &&
-      module.workload.common_tags["repo"] == "abs-explorer" &&
-      module.workload.common_tags["managed-by"] == "terraform"
+      length(azapi_resource.static_site) == 1 &&
+      azapi_resource.static_site[0].name == "stapp-abs-explorer-staging" &&
+      azapi_resource.static_site[0].location == "eastasia" &&
+      azapi_resource.static_site[0].body.sku.name == "Free" &&
+      azapi_resource.static_site[0].body.sku.tier == "Free" &&
+      azapi_resource.static_site[0].tags["owner"] == "platform" &&
+      azapi_resource.static_site[0].tags["environment"] == "staging" &&
+      azapi_resource.static_site[0].tags["cost-centre"] == "cc-abs-explorer" &&
+      azapi_resource.static_site[0].tags["data-classification"] == "public" &&
+      azapi_resource.static_site[0].tags["org"] == "erritum-poc-ai" &&
+      azapi_resource.static_site[0].tags["repo"] == "abs-explorer" &&
+      azapi_resource.static_site[0].tags["managed-by"] == "terraform" &&
+      output.default_hostname == "example.azurestaticapps.net"
     )
-    error_message = "Enabled staging root must configure rg-abs-explorer-staging-aue, stapp-abs-explorer-staging, and all 7 baseline tags."
+    error_message = "Enabled staging root must create Free stapp-abs-explorer-staging in eastasia with all 7 baseline tags."
   }
-}
-
-run "reject_disallowed_primary_region" {
-  command = plan
-
-  variables {
-    location = "eastus"
-  }
-
-  expect_failures = [var.location]
 }
 
 run "reject_disallowed_static_site_region" {
@@ -81,6 +77,18 @@ run "reject_disallowed_static_site_region" {
   }
 
   expect_failures = [var.static_site_location]
+}
+
+run "reject_reserved_tag_prefix" {
+  command = plan
+
+  variables {
+    extra_tags = {
+      azure_owner = "bad"
+    }
+  }
+
+  expect_failures = [var.extra_tags]
 }
 
 run "reject_non_uuid_subscription_id" {
