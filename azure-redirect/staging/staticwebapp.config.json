@@ -1,0 +1,14 @@
+{
+  "routes": [
+    {
+      "route": "/",
+      "redirect": "https://abs-explorer-staging.ckwyil.workers.dev/",
+      "statusCode": 302
+    },
+    {
+      "route": "/*",
+      "redirect": "https://abs-explorer-staging.ckwyil.workers.dev/",
+      "statusCode": 302
+    }
+  ]
+}
