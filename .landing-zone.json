@@ -3,5 +3,5 @@
   "platform": "erritum-poc-ai/landing-zone-azure",
   "cloud": "azure",
   "workload": "abs-explorer",
-  "environments": ["staging"]
+  "environments": ["staging", "prod"]
 }
