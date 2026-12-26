@@ -137,7 +137,7 @@ resource "azapi_resource" "static_site" {
       tier = "Free"
     }
     properties = {
-      allowConfigFileUpdates   = false
+      allowConfigFileUpdates   = true
       stagingEnvironmentPolicy = "Enabled"
       publicNetworkAccess      = "Enabled"
       enterpriseGradeCdnStatus = "Disabled"
