@@ -70,9 +70,9 @@ variable "static_site_location" {
 }
 
 variable "enable_resources" {
-  description = "Set true only during approved live onboarding. Defaults false so offline validation manages nothing."
+  description = "Controls whether staging baseline resources are managed by Terraform."
   type        = bool
-  default     = false
+  default     = true
   nullable    = false
 }
 

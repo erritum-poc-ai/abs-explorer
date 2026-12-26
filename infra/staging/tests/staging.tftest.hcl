@@ -24,8 +24,12 @@ override_resource {
   }
 }
 
-run "disabled_by_default_creates_nothing" {
+run "disabled_when_set_false_creates_nothing" {
   command = plan
+
+  variables {
+    enable_resources = false
+  }
 
   assert {
     condition = (
@@ -34,16 +38,12 @@ run "disabled_by_default_creates_nothing" {
       output.static_site_id == null &&
       module.workload.worker_storage_id == null
     )
-    error_message = "Default state must manage zero resources and expose the planned resource group name."
+    error_message = "Setting enable_resources = false must manage zero resources."
   }
 }
 
-run "enabled_static_web_uses_required_tags_and_ids" {
+run "enabled_by_default_uses_required_tags_and_ids" {
   command = plan
-
-  variables {
-    enable_resources = true
-  }
 
   assert {
     condition = (
