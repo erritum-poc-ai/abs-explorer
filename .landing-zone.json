@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "platform": "erritum-poc-ai/landing-zone-azure",
+  "cloud": "azure",
+  "workload": "abs-explorer",
+  "environments": ["staging"]
+}
