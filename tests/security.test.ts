@@ -30,10 +30,14 @@ const secretScan = resolve('tools/security-secrets.mjs');
 const auditGate = resolve('tools/security-audit.mjs');
 
 // Synthetic values are assembled at runtime and are not real credentials.
-// Include a valid Base62 CRC32 checksum because Secretlint v15 validates classic GitHub tokens.
+// Use a non-repeating, non-sequential body and valid Base62 CRC32 checksum so
+// Secretlint v15.2+ validates it instead of skipping it as a dummy value.
 const BASE62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const fakeToken = () => {
-  const body = 'a'.repeat(30);
+  const body = Array.from(
+    { length: 30 },
+    (_, i) => BASE62[(i * i * 7 + i * 19 + 11) % BASE62.length],
+  ).join('');
   let crc = 0xffffffff;
   for (let i = 0; i < body.length; i += 1) {
     crc ^= body.charCodeAt(i);
