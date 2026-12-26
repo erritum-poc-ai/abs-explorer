@@ -34,20 +34,27 @@ live host for both `abs-explorer-staging` (behind Cloudflare Access) and
   Azure credentials, or deployment tokens. Supply `tenant_id`,
   `subscription_id`, and `owner_tag` only as sensitive HCP Terraform variables.
 
-## Follow-up gaps before live staging deployment
+## Staging decisions and remaining gates before live deploy
 
-1. **Staging access control:** Cloudflare staging is currently gated by a
-   single-user Cloudflare Access allowlist. Azure Static Web Apps **Free** tier
-   does not provide an equivalent allowlist out of the box. Decide whether to
-   gate staging via Entra ID sign-in (Standard tier or Container Apps Easy Auth)
-   or keep it behind Cloudflare Access before deploying assets to Azure.
-2. **Response headers (`staticwebapp.config.json`):** Azure Static Web Apps
-   does not read Cloudflare's `apps/explorer/public/_headers`. When wiring an
-   Azure deployment workflow in a follow-up PR, mirror the exact policy from
-   `apps/explorer/public/_headers` (including `style-src 'self'` and
-   `connect-src 'self' https://data.api.abs.gov.au`) in
-   `staticwebapp.config.json` without altering the Cloudflare `_headers` file.
-3. **Module settings review:** `workload-baseline` sets
+1. **Staging access control (decided):** Keep **Cloudflare Workers + Access** as
+   the live gated staging host while Azure stays offline. Do **not** deploy live
+   `abs-explorer` staging assets to an unauthenticated Azure Static Web Apps
+   **Free** tier site; if Azure needs to serve gated staging later, put
+   Microsoft Entra ID sign-in in front of it (e.g. Container Apps Easy Auth
+   consumption tier, matching `stock-compare`, or a paid auth-gated tier) rather
+   than leaving staging open.
+2. **Response headers (`staticwebapp.config.json` staged here):** Azure Static
+   Web Apps does not read Cloudflare's `apps/explorer/public/_headers`. A
+   reference copy mirroring the exact policy (including `style-src 'self'` and
+   `connect-src 'self' https://data.api.abs.gov.au`) is kept in
+   `infra/staging/staticwebapp.config.json` so Cloudflare's `apps/explorer/public/`
+   asset inventory and bundle budget remain unchanged. Copy it into the build
+   output only when wiring an Azure deployment workflow, and verify the live
+   response headers (including `Strict-Transport-Security` and CSP) before any
+   cutover.
+3. **Production stays `planned`:** Do not scaffold or provision `prod` until a
+   dedicated Azure subscription is placed under `lz-prod`.
+4. **Module settings review:** `workload-baseline` sets
    `allowConfigFileUpdates = false` and `stagingEnvironmentPolicy = "Enabled"`.
    Confirm those settings match the intended staging deployment model before
    enabling resources.
