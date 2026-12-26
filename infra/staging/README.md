@@ -15,8 +15,10 @@ live host for both `abs-explorer-staging` (behind Cloudflare Access) and
   control-plane exception under `lz-land-location` / `lz-audit-location`).
 - **HCP workspace:** `abs-explorer-staging` (`working_directory: infra/staging`,
   `auto_apply = false`, Terraform `1.17.3`).
-- **Shared module:** `terraform/workload-baseline` pinned to commit
-  `d3afbedfd3ffae45e2db1da74bfe80592db4fb37`.
+- **Pattern:** Follows the live `pucca-avatar-studio` `static-web` pattern
+  (`data "azapi_resource" "rg"` read-only lookup + `azapi_resource.static_site`
+  created directly), so the apply identity stays strictly RG-scoped with zero
+  subscription-level `resourceGroups/write` and no RG import sensitivity diff.
 - **Production:** `prod` remains `planned` only. Under the landing-zone
   contract, `prod` requires its own dedicated Azure subscription under `lz-prod`
   before scaffolding or provisioning.
@@ -25,9 +27,10 @@ live host for both `abs-explorer-staging` (behind Cloudflare Access) and
 
 - **Cost ceiling:** Free SKU (`$0/month`); Azure stops serving if the
   100 GB/month bandwidth quota is exceeded.
-- **Safety:** `enable_resources` defaults to `false` so offline validation
-  manages zero resources. Every resource created by `workload-baseline` sets
-  `prevent_destroy = true`.
+- **Safety:** `azapi_resource.static_site` sets `prevent_destroy = true` and
+  validates against reserved Azure tag prefixes (`azure`, `microsoft`,
+  `windows`). Set `enable_resources = false` to validate with zero managed
+  resources.
 - **Tags (all 7 baseline tags):** `owner`, `environment`, `cost-centre`,
   `data-classification`, `org`, `repo`, and `managed-by`.
 - **Secrets:** Never commit tenant IDs, subscription IDs, owner emails, static

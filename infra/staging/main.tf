@@ -33,6 +33,20 @@ variable "subscription_id" {
   }
 }
 
+variable "resource_group_name" {
+  description = "Pre-created resource group in australiaeast."
+  type        = string
+  default     = "rg-abs-explorer-staging-aue"
+  nullable    = false
+}
+
+variable "site_name" {
+  description = "Azure Static Web App resource name."
+  type        = string
+  default     = "stapp-abs-explorer-staging"
+  nullable    = false
+}
+
 variable "owner_tag" {
   description = "Value for the required owner tag. Supply only as a sensitive HCP Terraform variable."
   type        = string
@@ -42,18 +56,6 @@ variable "owner_tag" {
   validation {
     condition     = length(trimspace(var.owner_tag)) > 0
     error_message = "owner_tag must not be empty."
-  }
-}
-
-variable "location" {
-  description = "Primary Azure region for the resource group."
-  type        = string
-  default     = "australiaeast"
-  nullable    = false
-
-  validation {
-    condition     = var.location == "australiaeast"
-    error_message = "Primary workload location must be australiaeast."
   }
 }
 
@@ -69,8 +71,23 @@ variable "static_site_location" {
   }
 }
 
+variable "extra_tags" {
+  description = "Optional extra tags. Reserved Azure prefixes (azure, microsoft, windows) are rejected."
+  type        = map(string)
+  default     = {}
+  nullable    = false
+
+  validation {
+    condition = alltrue([
+      for k in keys(var.extra_tags) :
+      !can(regex("^(?i)(azure|microsoft|windows)", k))
+    ])
+    error_message = "Tag names must not start with reserved prefixes (azure, microsoft, windows)."
+  }
+}
+
 variable "enable_resources" {
-  description = "Controls whether staging baseline resources are managed by Terraform."
+  description = "Controls whether the staging Static Web App is managed by Terraform."
   type        = bool
   default     = true
   nullable    = false
@@ -84,33 +101,81 @@ provider "azapi" {
   skip_provider_registration = true
 }
 
-module "workload" {
-  source = "git::https://github.com/erritum-poc-ai/landing-zone-azure.git//terraform/workload-baseline?ref=d3afbedfd3ffae45e2db1da74bfe80592db4fb37"
+locals {
+  # All 7 landing-zone baseline tags (ADR-0006).
+  tags = merge(var.extra_tags, {
+    owner                 = var.owner_tag
+    environment           = "staging"
+    "cost-centre"         = "cc-abs-explorer"
+    "data-classification" = "public"
+    org                   = "erritum-poc-ai"
+    repo                  = "abs-explorer"
+    "managed-by"          = "terraform"
+  })
+}
 
-  enable_resources        = var.enable_resources
-  org                     = "erritum-poc-ai"
-  repo                    = "abs-explorer"
-  environment             = "staging"
-  archetype               = "static-web"
-  subscription_id         = var.subscription_id
-  location                = var.location
-  static_site_location    = var.static_site_location
-  owner_tag               = var.owner_tag
-  cost_centre_tag         = "cc-abs-explorer"
-  data_classification_tag = "public"
+# Read-only lookup of the pre-created resource group so the apply identity
+# stays strictly RG-scoped (no subscription-level resourceGroups/write).
+data "azapi_resource" "rg" {
+  type      = "Microsoft.Resources/resourceGroups@2025-04-01"
+  parent_id = "/subscriptions/${nonsensitive(var.subscription_id)}"
+  name      = var.resource_group_name
+}
+
+resource "azapi_resource" "static_site" {
+  count = var.enable_resources ? 1 : 0
+
+  type      = "Microsoft.Web/staticSites@2024-04-01"
+  name      = var.site_name
+  parent_id = data.azapi_resource.rg.id
+  location  = var.static_site_location
+  tags      = local.tags
+
+  body = {
+    sku = {
+      name = "Free"
+      tier = "Free"
+    }
+    properties = {
+      allowConfigFileUpdates   = false
+      stagingEnvironmentPolicy = "Enabled"
+      publicNetworkAccess      = "Enabled"
+      enterpriseGradeCdnStatus = "Disabled"
+      provider                 = "None"
+    }
+  }
+
+  response_export_values = ["properties.defaultHostname"]
+
+  lifecycle {
+    prevent_destroy = true
+
+    precondition {
+      condition = alltrue([
+        for k in keys(local.tags) :
+        !can(regex("^(?i)(azure|microsoft|windows)", k))
+      ])
+      error_message = "Tag names must not start with reserved prefixes (azure, microsoft, windows)."
+    }
+  }
 }
 
 output "resource_group_name" {
-  description = "Standardized Azure resource group name for abs-explorer staging."
-  value       = module.workload.resource_group_name
+  description = "Pre-created staging resource group name."
+  value       = var.resource_group_name
 }
 
 output "resource_group_id" {
-  description = "ARM resource ID of the staging resource group, or null when disabled."
-  value       = module.workload.resource_group_id
+  description = "ARM resource ID of the pre-created staging resource group."
+  value       = data.azapi_resource.rg.id
 }
 
 output "static_site_id" {
   description = "ARM resource ID of the staging Static Web App, or null when disabled."
-  value       = module.workload.static_site_id
+  value       = one(azapi_resource.static_site[*].id)
+}
+
+output "default_hostname" {
+  description = "Public HTTPS hostname assigned by Azure Static Web Apps, or null when disabled."
+  value       = var.enable_resources ? azapi_resource.static_site[0].output.properties.defaultHostname : null
 }
