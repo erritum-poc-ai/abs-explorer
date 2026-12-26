@@ -49,8 +49,8 @@ importers:
         specifier: 3.10.3
         version: 3.10.3
       secretlint:
-        specifier: 15.2.0
-        version: 15.2.0
+        specifier: 15.3.0
+        version: 15.3.0
       tsx:
         specifier: ^4.23.16
         version: 4.23.16
@@ -985,54 +985,54 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@noxcturnal/noxcturnal-darwin-arm64@0.2.4':
-    resolution: {integrity: sha512-6tdAytHti061YxjtDeNC3ycxMVrzQvWI40OphuJ571UbJiPYMzJswnfWBSViCJJiz1oqYOhFxOLVqBazu8wo1g==}
+  '@noxcturnal/noxcturnal-darwin-arm64@0.2.5':
+    resolution: {integrity: sha512-teywZsgVvHZkhJ8PMO6yeu/ItjnqQhavwQIe2FzQPmoy9YDjEuVxQBfVpFvpNXVlgzbVPBlQkCPiX52a3DKcAQ==}
     engines: {node: '>=18'}
     cpu: [arm64]
     os: [darwin]
 
-  '@noxcturnal/noxcturnal-darwin-x64@0.2.4':
-    resolution: {integrity: sha512-t+mqRQXaRASQEmJQxO6fNuU2LVE0J2do/XCOvE9wSpqjF5uIZ+snpB/nAuMM37uYsJO5AEJvgFgC7LevZP5RWw==}
+  '@noxcturnal/noxcturnal-darwin-x64@0.2.5':
+    resolution: {integrity: sha512-qIVUSMqj2hh4xpO0w2HErCL9D/AgnD4NBjMSEJoy/+6POKOi0TAfIvbUziN/ZhKHXhEXDFu1aELkZVm4yaKkWw==}
     engines: {node: '>=18'}
     cpu: [x64]
     os: [darwin]
 
-  '@noxcturnal/noxcturnal-linux-arm64-gnu@0.2.4':
-    resolution: {integrity: sha512-ufMYdNkd77JrUlKU0r6XaPRMFERAFMjFUMTgmu+KtnwxYa2+c+Pe5GIRySY7OzlD1fM23hbpYNCwbHtlRLS37A==}
+  '@noxcturnal/noxcturnal-linux-arm64-gnu@0.2.5':
+    resolution: {integrity: sha512-rPyAEkZPzoCg940McdS5b+bV9u8uYoxOQU3+vh0pVOGMvHfw9Zxo0ZpD1YarvWIfAKsMQWTA16CDq1uo5ZoFwA==}
     engines: {node: '>=18'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@noxcturnal/noxcturnal-linux-arm64-musl@0.2.4':
-    resolution: {integrity: sha512-LpoZnxLytSpMcIBuTOQy+WVWE2yp4IN3BM6b60yV1rO9ldEKfHf5qqcxc0n8ijoxpQtmagr5FNb+N49H2handA==}
+  '@noxcturnal/noxcturnal-linux-arm64-musl@0.2.5':
+    resolution: {integrity: sha512-/VfTOQn68GeOM+gNFYpNDc4eCPB0Z5BxX3g7hbrN7OT2C+9VAz6Bz0BX2piP1tI0p1pgmoulpww09cqnxeRSfQ==}
     engines: {node: '>=18'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@noxcturnal/noxcturnal-linux-x64-gnu@0.2.4':
-    resolution: {integrity: sha512-HGHqXS7FptMRiKPeNapYGwIW48SBL9VG2Ul4evGq33v5N18CAA48PtYWPSp7yErcYH731qRYQ+VvM0GZI8H7nA==}
+  '@noxcturnal/noxcturnal-linux-x64-gnu@0.2.5':
+    resolution: {integrity: sha512-2vRaDxNt5cWoyQ0S7tAkZWBw5+Y/Fd4OF9Cb6r2AJc8S1VeIsvbx64vUwwzM/5QbFbv6lqZmBQZgumtiDFW3qA==}
     engines: {node: '>=18'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@noxcturnal/noxcturnal-linux-x64-musl@0.2.4':
-    resolution: {integrity: sha512-7LnWx2ibxqLlR+lHwsLnq5oEDGUtYrwp1yVPXGQsgNFehUY7ilrJ8Dll6H13XJeaeX6NYKpwWrZcUeCz83EWYQ==}
+  '@noxcturnal/noxcturnal-linux-x64-musl@0.2.5':
+    resolution: {integrity: sha512-W6o4QtirA/KKxb+007j5Y3PwPAlf2VynYCfiwyD0t4kEy/4J6Al7ulXMEEDmXoN8iOk2/l0XeqwiGXKzDOZY9g==}
     engines: {node: '>=18'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@noxcturnal/noxcturnal-win32-arm64-msvc@0.2.4':
-    resolution: {integrity: sha512-0cX4D0K1yGEjuWMKMh50nk/BbHAdoG+xYaNY/MWt4A7Mnlb+inqI64PZ/EqnAbdBzgNEXxEHHHwZ3otyITsOqg==}
+  '@noxcturnal/noxcturnal-win32-arm64-msvc@0.2.5':
+    resolution: {integrity: sha512-9PBH1yB7We7S28zcegg2Ty5h5SPmrcLVCfaGIK1nXQDzGXL3dG/jfa1WBzbHYxS4DmwGT2Jj5HjKrzyaWiGVAw==}
     engines: {node: '>=18'}
     cpu: [arm64]
     os: [win32]
 
-  '@noxcturnal/noxcturnal-win32-x64-msvc@0.2.4':
-    resolution: {integrity: sha512-KUhTIWVaLFxXuwHFZmHW0y+ZFEMVDXtsRwK05X3Xe9KdlQSzCH1y1aMe1O5pezvRN/XJcSBEfBtEqME0urTp+g==}
+  '@noxcturnal/noxcturnal-win32-x64-msvc@0.2.5':
+    resolution: {integrity: sha512-hCQmFMSzNfw7TfooK96l7z6tiOdhi+TU6is4eV7zfCbD1Vyrt4GiSv3PFYLJMw0Uwfjf2um69X5R76d+sXmnNA==}
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
@@ -1373,44 +1373,44 @@ packages:
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
-  '@secretlint/config-creator@15.2.0':
-    resolution: {integrity: sha512-UnjnUxjZsJf+UUThZG894f3z6I1/CKlwFD3BO2WxdKd8oc8+FWv7GUq/emShjZN8Vz3P7UGBvF1v8YW5UEeLWw==}
+  '@secretlint/config-creator@15.3.0':
+    resolution: {integrity: sha512-luqoTNRHfTt1PF/WikUZdw90v+3WkQYqWU0UDvadxqk2rYJKLdsno4uK0/hTIHklWzuqT2zmSdAJ7LZsvxwBzg==}
     engines: {node: '>=22.18.0'}
 
-  '@secretlint/config-loader@15.2.0':
-    resolution: {integrity: sha512-CncakmMyzRrmg4l3fbIfDjd+kIgg9rbnQDtC1IsKgKvUih0q+0iABJFdWGt986Dok5SMQW/ycSDG4Hf05hzJSQ==}
+  '@secretlint/config-loader@15.3.0':
+    resolution: {integrity: sha512-0JKmbhV6qPoPmSfdxZ9tnM1gxeCMn1WVzD9h3V8smgVRrjFTMKjYjlU8QMb9WORLJP5uTfSz11UVyeOqlQUrOA==}
     engines: {node: '>=22.18.0'}
 
-  '@secretlint/core@15.2.0':
-    resolution: {integrity: sha512-2hDan3YCQjDZOfZZR/c/nmp8BFeTLRUXi7ovvxUt2HW90ACZBx69lg6nxlLm1hxP7AQFSmddzyk7w48lBrjNCA==}
+  '@secretlint/core@15.3.0':
+    resolution: {integrity: sha512-xx1atLh/h9/2O7NCx/Emoi4f8yKJFQjB94n/mP7dRCkb6PVibeMUWWcTX5cD/DOizQp68Td5KW9eQrHxOC/9dQ==}
     engines: {node: '>=22.18.0'}
 
-  '@secretlint/formatter@15.2.0':
-    resolution: {integrity: sha512-wWRlS4j5R+E/1VfS7FOyrmQ/jfRMER/2ORTZKChxCWUOVLu2sY1/rZwdpXNTjmltjVmG2fD5iUHdJqkQotHRgA==}
+  '@secretlint/formatter@15.3.0':
+    resolution: {integrity: sha512-X/Ea3rXmFlO97tZMxC4z5EIMPgh5CR7fis1JsJ4sQZOzmjj53mTVjq5kz4SzNynn12vjqecrg2qv1AvppDbiKw==}
     engines: {node: '>=22.18.0'}
 
-  '@secretlint/node@15.2.0':
-    resolution: {integrity: sha512-J/FC8CkswjwX4RowMHq1Hywhd3KeMnGXVLKinIudNTwxLPgZ0KAo/o8XN5nWTXZqq1vhB1hcGxoW+LC9MS87zQ==}
+  '@secretlint/node@15.3.0':
+    resolution: {integrity: sha512-Czkvg0oZw+GpmBtkNVaHMGYUnCumtfO1OCTtMD1J7zhjD71YVWM4Kj4MeabfuvJCOp/7vuF4w8U9HJvfGg3m+A==}
     engines: {node: '>=22.18.0'}
 
-  '@secretlint/profiler@15.2.0':
-    resolution: {integrity: sha512-cwtUQ7UAD0jWvaTjDXtfoQisjAJqzW6AZZdeP5F6ESq7Hfo8vb7HG8ZUOyfz1H/c6h+Md/YUteHlQOE5myWNwA==}
+  '@secretlint/profiler@15.3.0':
+    resolution: {integrity: sha512-rypQwaEWSmy8VVGYTV/bulz4KDnFuf4uwCPzIWBlO6oaeNqM+GPKZmbS039oCS38oftU+L9Lwup4YQuEAI4GqQ==}
     engines: {node: '>=22.18.0'}
 
-  '@secretlint/resolver@15.2.0':
-    resolution: {integrity: sha512-VxYC2AovUUoSZmBL0dxUvZh2wF6J0vjrxLtVBDP9KbMXvEcVVGVvW+IvVXE/lr1xVc3Ir2NbH/ez3HyTxwwi5A==}
+  '@secretlint/resolver@15.3.0':
+    resolution: {integrity: sha512-PGKl0elr8qo6w6y5g2X0zYUZuWEc+bcYdKtHYw0WupKJ0pKmhoSOazSRP2jXHGAWAdGgjjt5vNilDh/y4Oqi3g==}
     engines: {node: '>=22.18.0'}
 
-  '@secretlint/source-creator@15.2.0':
-    resolution: {integrity: sha512-U0WuDKcVZlQOVtgfx3ONUtvRz0iEtwnuSwNOlFDBoFddRsKlngjHaEkTVvVSL+B1qsGyPLaRHpvNxTDeWE1c2g==}
+  '@secretlint/source-creator@15.3.0':
+    resolution: {integrity: sha512-3qyECzxqFwG0ovYlXfHJ9X0MnJqE59U0MhsH9tj5FCeXes3ffJRpHcIDLtBke6XcOA7NQHrDA9I/POKOnvQyHQ==}
     engines: {node: '>=22.18.0'}
 
-  '@secretlint/types@15.2.0':
-    resolution: {integrity: sha512-CoZaZF7eq0K/vn2NUtsIz7SqpMCrEzaJKDCNYf1jStAoeH1emnCU9InYWNnMetr3zck3a6oL2K2g2pZttEMGsA==}
+  '@secretlint/types@15.3.0':
+    resolution: {integrity: sha512-TMG+4Lm1EV5OqRmxU8pSWmmhgEh+pu+RQ6p2DWSRFPfQq0WI26jo2tDKGAZhnKlGWW0TgDOgGPLjINIhWn1F4g==}
     engines: {node: '>=22.18.0'}
 
-  '@secretlint/walker@15.2.0':
-    resolution: {integrity: sha512-KEtDzZKFDUKsR57xqf6maiBkUohP7P09YnuKboyFHzRJLz+pspVmQXdBGEGjT6iRXwKzxozeP84Ahsu1QJMcOQ==}
+  '@secretlint/walker@15.3.0':
+    resolution: {integrity: sha512-WueLWrkO2+4xidvHcYix2UBZyWwK7S9dSlLW2xfFX6/1sSUj7jYO85lTWtPgIzhVWXg+BnxnDk5d5P5O8IUJZQ==}
     engines: {node: '>=22.18.0'}
 
   '@sinclair/typebox@0.27.12':
@@ -2158,8 +2158,8 @@ packages:
   exponential-backoff@3.1.3:
     resolution: {integrity: sha512-ZgEeZXj30q+I0EN+CbSSpIyPaJ5HVQD18Z1m+u1FXbAeT94mr1zw50q4q6jiiC447Nl/YTcIYSAftiGqetwXCA==}
 
-  fast-deep-equal@3.1.3:
-    resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
+  fast-deep-equal@3.1.5:
+    resolution: {integrity: sha512-FtbypQDYF6ec2oKHa0VSv9i/6OLyorn5YhL0q72e4VVu8Inec6UaCbRBhvEVluXXr6JO3Y/612ajh9VnS1N2wQ==}
 
   fast-json-stable-stringify@2.1.0:
     resolution: {integrity: sha512-lhd/wF+Lk98HZoTCtlVraHtfh5XYijIjalXck7saUtuanSDyLMxnHhSXEDJqHxD7msR8D0uCmqlkwjCV8xvwHw==}
@@ -2691,8 +2691,8 @@ packages:
     resolution: {integrity: sha512-dGyog28vhmnAFXZovYZ1g2HRZoWBXiVSkNSttBGkPU/1u33JN7ZX/iY+xsXbrDcTkkFfeG9kLrJ89IuHZvoxRg==}
     engines: {node: 20 || >=22}
 
-  minimatch@11.0.24:
-    resolution: {integrity: sha512-aOdwBWdgv/7fEfKo+GPzOyxezslYD6cZ29D0EKS/eD/l3Siy4G9xHJ6eKZL7n8gXxue0n19xhw3oi2DAT2edJQ==}
+  minimatch@11.0.27:
+    resolution: {integrity: sha512-HQaSFmoT5Cy7s1cXEk2XeYHHywac41rzs7TKboATQgUyaXmgEt+V+MEBknUdMkDTSaEdjUm4UPmOCrWUafR9/Q==}
     engines: {node: 20 || >=22}
 
   ms@2.0.0:
@@ -2746,8 +2746,8 @@ packages:
     resolution: {integrity: sha512-cStaBkGexA4a3nKGgUOEwSMTmRkRtj6KQGFAPpa/erYWTA72Hkc63mAP1pAC+TA96cdXdGbX5mKDojzdqRR1Kg==}
     engines: {node: '>=18'}
 
-  noxcturnal@0.2.4:
-    resolution: {integrity: sha512-puWx3TqYoeRnjKfp9HYKq3FIWmhEaLSHCZvpjpLzJCtCwFeXQU4wMZXfIx9BLzsr4u2uwcFazEsCC0PrNuHt0A==}
+  noxcturnal@0.2.5:
+    resolution: {integrity: sha512-68KA1IJ0Y7z9HZ+fmRfRAx66xbUw6oNycBDH7tRc62n7UO4S2Fr1fsuAAs+JL3lzETkZ2vn4ajYK/u1VwmCWmg==}
     engines: {node: '>=18'}
 
   npm-package-arg@11.0.3:
@@ -3035,8 +3035,8 @@ packages:
   scheduler@0.28.0:
     resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
 
-  secretlint@15.2.0:
-    resolution: {integrity: sha512-AV2bjgbNl+w5CX4ITLFzvJgrKBTMptovPSaKHsyGD/KKP6h8kdi2tZ25PLHTkp3TZ8rZ0zPnDvUTwjz5RJ7jGA==}
+  secretlint@15.3.0:
+    resolution: {integrity: sha512-BiFftoQi/43yIXDcucaQT+JI/FUqc9yykrjH4iGlxBDnLbiSvXl0M3GmKdfs2I537yGIVZcsqFSixr/DFK7JdQ==}
     engines: {node: '>=22.18.0'}
     hasBin: true
 
@@ -4126,7 +4126,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3
-      minimatch: 11.0.24
+      minimatch: 11.0.27
     transitivePeerDependencies:
       - supports-color
 
@@ -4376,7 +4376,7 @@ snapshots:
       flow-parser: 0.340.0
       jsc-safe-url: 0.2.4
       lightningcss: 1.33.0
-      noxcturnal: 0.2.4
+      noxcturnal: 0.2.5
       picomatch: 4.0.7
       postcss: 8.5.35
       resolve-from: 5.0.0
@@ -4600,28 +4600,28 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@noxcturnal/noxcturnal-darwin-arm64@0.2.4':
+  '@noxcturnal/noxcturnal-darwin-arm64@0.2.5':
     optional: true
 
-  '@noxcturnal/noxcturnal-darwin-x64@0.2.4':
+  '@noxcturnal/noxcturnal-darwin-x64@0.2.5':
     optional: true
 
-  '@noxcturnal/noxcturnal-linux-arm64-gnu@0.2.4':
+  '@noxcturnal/noxcturnal-linux-arm64-gnu@0.2.5':
     optional: true
 
-  '@noxcturnal/noxcturnal-linux-arm64-musl@0.2.4':
+  '@noxcturnal/noxcturnal-linux-arm64-musl@0.2.5':
     optional: true
 
-  '@noxcturnal/noxcturnal-linux-x64-gnu@0.2.4':
+  '@noxcturnal/noxcturnal-linux-x64-gnu@0.2.5':
     optional: true
 
-  '@noxcturnal/noxcturnal-linux-x64-musl@0.2.4':
+  '@noxcturnal/noxcturnal-linux-x64-musl@0.2.5':
     optional: true
 
-  '@noxcturnal/noxcturnal-win32-arm64-msvc@0.2.4':
+  '@noxcturnal/noxcturnal-win32-arm64-msvc@0.2.5':
     optional: true
 
-  '@noxcturnal/noxcturnal-win32-x64-msvc@0.2.4':
+  '@noxcturnal/noxcturnal-win32-x64-msvc@0.2.5':
     optional: true
 
   '@oxc-project/types@0.154.0': {}
@@ -4842,28 +4842,28 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
-  '@secretlint/config-creator@15.2.0':
+  '@secretlint/config-creator@15.3.0':
     dependencies:
-      '@secretlint/core': 15.2.0
-      '@secretlint/types': 15.2.0
+      '@secretlint/core': 15.3.0
+      '@secretlint/types': 15.3.0
     transitivePeerDependencies:
       - supports-color
 
-  '@secretlint/config-loader@15.2.0':
+  '@secretlint/config-loader@15.3.0':
     dependencies:
-      '@secretlint/core': 15.2.0
-      '@secretlint/profiler': 15.2.0
-      '@secretlint/resolver': 15.2.0
-      '@secretlint/types': 15.2.0
+      '@secretlint/core': 15.3.0
+      '@secretlint/profiler': 15.3.0
+      '@secretlint/resolver': 15.3.0
+      '@secretlint/types': 15.3.0
       debug: 4.4.3
       rc-config-loader: 5.0.1
     transitivePeerDependencies:
       - supports-color
 
-  '@secretlint/core@15.2.0':
+  '@secretlint/core@15.3.0':
     dependencies:
-      '@secretlint/profiler': 15.2.0
-      '@secretlint/types': 15.2.0
+      '@secretlint/profiler': 15.3.0
+      '@secretlint/types': 15.3.0
       '@textlint/regexp-string-matcher': 2.0.4
       debug: 4.4.3
       picomatch: 4.0.7
@@ -4871,39 +4871,39 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@secretlint/formatter@15.2.0':
+  '@secretlint/formatter@15.3.0':
     dependencies:
-      '@secretlint/core': 15.2.0
-      '@secretlint/resolver': 15.2.0
-      '@secretlint/types': 15.2.0
+      '@secretlint/core': 15.3.0
+      '@secretlint/resolver': 15.3.0
+      '@secretlint/types': 15.3.0
       debug: 4.4.3
       js-yaml: 5.6.1
     transitivePeerDependencies:
       - supports-color
 
-  '@secretlint/node@15.2.0':
+  '@secretlint/node@15.3.0':
     dependencies:
-      '@secretlint/config-loader': 15.2.0
-      '@secretlint/core': 15.2.0
-      '@secretlint/formatter': 15.2.0
-      '@secretlint/profiler': 15.2.0
-      '@secretlint/source-creator': 15.2.0
-      '@secretlint/types': 15.2.0
+      '@secretlint/config-loader': 15.3.0
+      '@secretlint/core': 15.3.0
+      '@secretlint/formatter': 15.3.0
+      '@secretlint/profiler': 15.3.0
+      '@secretlint/source-creator': 15.3.0
+      '@secretlint/types': 15.3.0
       debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
 
-  '@secretlint/profiler@15.2.0': {}
+  '@secretlint/profiler@15.3.0': {}
 
-  '@secretlint/resolver@15.2.0': {}
+  '@secretlint/resolver@15.3.0': {}
 
-  '@secretlint/source-creator@15.2.0':
+  '@secretlint/source-creator@15.3.0':
     dependencies:
-      '@secretlint/types': 15.2.0
+      '@secretlint/types': 15.3.0
 
-  '@secretlint/types@15.2.0': {}
+  '@secretlint/types@15.3.0': {}
 
-  '@secretlint/walker@15.2.0': {}
+  '@secretlint/walker@15.3.0': {}
 
   '@sinclair/typebox@0.27.12': {}
 
@@ -5083,7 +5083,7 @@ snapshots:
 
   ajv@6.15.1:
     dependencies:
-      fast-deep-equal: 3.1.3
+      fast-deep-equal: 3.1.5
       fast-json-stable-stringify: 2.1.0
       json-schema-traverse: 0.4.1
       uri-js: 4.4.1
@@ -5484,7 +5484,7 @@ snapshots:
       espree: 11.2.0
       esquery: 1.7.0
       esutils: 2.0.3
-      fast-deep-equal: 3.1.3
+      fast-deep-equal: 3.1.5
       file-entry-cache: 11.1.7
       find-up: 5.0.0
       glob-parent: 6.0.2
@@ -5492,7 +5492,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.24
+      minimatch: 11.0.27
       natural-compare: 1.4.0
       optionator: 0.9.4
     transitivePeerDependencies:
@@ -5647,7 +5647,7 @@ snapshots:
 
   exponential-backoff@3.1.3: {}
 
-  fast-deep-equal@3.1.3: {}
+  fast-deep-equal@3.1.5: {}
 
   fast-json-stable-stringify@2.1.0: {}
 
@@ -6342,7 +6342,7 @@ snapshots:
       '@isaacs/nonrecursive-glob-match': 1.1.13
       brace-expansion: 5.1.6
 
-  minimatch@11.0.24:
+  minimatch@11.0.27:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.13
       brace-expansion: 5.1.6
@@ -6376,19 +6376,19 @@ snapshots:
 
   node-releases@2.0.71: {}
 
-  noxcturnal@0.2.4:
+  noxcturnal@0.2.5:
     dependencies:
       '@babel/code-frame': 7.29.20
       '@oxc-project/types': 0.154.0
     optionalDependencies:
-      '@noxcturnal/noxcturnal-darwin-arm64': 0.2.4
-      '@noxcturnal/noxcturnal-darwin-x64': 0.2.4
-      '@noxcturnal/noxcturnal-linux-arm64-gnu': 0.2.4
-      '@noxcturnal/noxcturnal-linux-arm64-musl': 0.2.4
-      '@noxcturnal/noxcturnal-linux-x64-gnu': 0.2.4
-      '@noxcturnal/noxcturnal-linux-x64-musl': 0.2.4
-      '@noxcturnal/noxcturnal-win32-arm64-msvc': 0.2.4
-      '@noxcturnal/noxcturnal-win32-x64-msvc': 0.2.4
+      '@noxcturnal/noxcturnal-darwin-arm64': 0.2.5
+      '@noxcturnal/noxcturnal-darwin-x64': 0.2.5
+      '@noxcturnal/noxcturnal-linux-arm64-gnu': 0.2.5
+      '@noxcturnal/noxcturnal-linux-arm64-musl': 0.2.5
+      '@noxcturnal/noxcturnal-linux-x64-gnu': 0.2.5
+      '@noxcturnal/noxcturnal-linux-x64-musl': 0.2.5
+      '@noxcturnal/noxcturnal-win32-arm64-msvc': 0.2.5
+      '@noxcturnal/noxcturnal-win32-x64-msvc': 0.2.5
 
   npm-package-arg@11.0.3:
     dependencies:
@@ -6728,14 +6728,14 @@ snapshots:
 
   scheduler@0.28.0: {}
 
-  secretlint@15.2.0:
+  secretlint@15.3.0:
     dependencies:
-      '@secretlint/config-creator': 15.2.0
-      '@secretlint/formatter': 15.2.0
-      '@secretlint/node': 15.2.0
-      '@secretlint/profiler': 15.2.0
-      '@secretlint/resolver': 15.2.0
-      '@secretlint/walker': 15.2.0
+      '@secretlint/config-creator': 15.3.0
+      '@secretlint/formatter': 15.3.0
+      '@secretlint/node': 15.3.0
+      '@secretlint/profiler': 15.3.0
+      '@secretlint/resolver': 15.3.0
+      '@secretlint/walker': 15.3.0
       debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
