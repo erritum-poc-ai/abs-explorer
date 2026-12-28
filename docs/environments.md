@@ -12,6 +12,8 @@ The staging monitor checks the displayed short SHA against `GITHUB_SHA`.
 
 Branches under `chore/stable-upgrades-` build and validate the preview export on the runner with read-only permissions. They never receive preview credentials or create or delete a Worker.
 
+The read-only Preview export workflow verifies the head commit. For ordinary branches it saves the static site for one day. The separate publisher runs from trusted code after successful verification and checks the repository, open PR, branch and SHA before using that run’s static files. Upgrade branches are excluded from publishing and cleanup.
+
 Every other same-repository pull request deploys a throwaway Worker named
 `abs-explorer-dev-<branch>` via **Branch preview** (`.github/workflows/preview.yml`).
 Fork PRs never receive Cloudflare credentials. The Worker is deleted when the PR

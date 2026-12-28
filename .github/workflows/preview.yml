@@ -1,64 +1,54 @@
 name: Branch preview
 on:
+  workflow_run:
+    workflows: [Preview export]
+    types: [completed]
+    branches-ignore: ['chore/stable-upgrades-**']
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [closed]
 permissions:
   contents: read
 concurrency:
-  group: branch-preview-${{ github.head_ref }}
+  group: branch-preview-${{ github.event.workflow_run.head_branch || github.head_ref }}
   cancel-in-progress: false
 jobs:
-  verify_upgrade:
-    name: Validate upgrade preview locally
-    if: >-
-      github.event.action != 'closed' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      startsWith(github.head_ref, 'chore/stable-upgrades-')
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-      - name: Validate web export locally
-        env:
-          EXPO_NO_TELEMETRY: '1'
-          EXPO_PUBLIC_APP_COMMIT: ${{ github.event.pull_request.head.sha }}
-          EXPO_PUBLIC_APP_BRANCH: ${{ github.head_ref }}
-          EXPO_PUBLIC_APP_ENVIRONMENT: preview
-        run: |
-          pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
-          pnpm build
-          test -s apps/explorer/dist/index.html
-          node tools/check-bundle-budget.mjs
-
   preview:
-    # Fork PRs never receive Cloudflare credentials.
     if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      !startsWith(github.head_ref, 'chore/stable-upgrades-')
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.path == '.github/workflows/preview-export.yml' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       !startsWith(github.event.workflow_run.head_branch, 'chore/stable-upgrades-')) ||
+      (github.event_name == 'pull_request' && github.event.action == 'closed' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       !startsWith(github.head_ref, 'chore/stable-upgrades-'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: preview
     permissions:
       contents: read
-      pull-requests: write
+      actions: read
+      pull-requests: read
     steps:
+      - name: Require a current open same-repository PR
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f "head=$GITHUB_REPOSITORY_OWNER:$HEAD_REF" |
+            jq -e --arg repo "$GITHUB_REPOSITORY" --arg ref "$HEAD_REF" --arg sha "$HEAD_SHA" 'any(.[]; .head.repo.full_name == $repo and .head.ref == $ref and .head.sha == $sha)'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
           persist-credentials: false
       - name: Derive the preview Worker name
         id: worker
         env:
-          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REF: ${{ github.event.workflow_run.head_branch || github.head_ref }}
         run: |
           name=$(node -e 'const b=(process.env.HEAD_REF||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40).replace(/-+$/,""); if(!b) process.exit(1); console.log(`abs-explorer-dev-${b}`)')
           echo "name=$name" >> "$GITHUB_OUTPUT"
@@ -82,15 +72,24 @@ jobs:
         if: github.event.action != 'closed' && steps.config.outputs.configured == 'true'
         with:
           node-version-file: .nvmrc
-      - name: Build the web export
-        if: github.event.action != 'closed' && steps.config.outputs.configured == 'true'
-        env:
-          EXPO_PUBLIC_APP_COMMIT: ${{ github.event.pull_request.head.sha }}
-          EXPO_PUBLIC_APP_BRANCH: ${{ github.head_ref }}
-          EXPO_PUBLIC_APP_ENVIRONMENT: preview
+      - name: Retrieve static export from this run only
+        if: github.event_name == 'workflow_run' && steps.config.outputs.configured == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          name: preview-${{ github.event.workflow_run.head_sha }}
+          path: ${{ runner.temp }}/preview-static
+      - name: Accept only static files outside the trusted checkout
+        if: github.event_name == 'workflow_run' && steps.config.outputs.configured == 'true'
         run: |
-          pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
-          pnpm build
+          set -euo pipefail
+          dir="$RUNNER_TEMP/preview-static"
+          test -s "$dir/index.html"
+          test -z "$(find "$dir" ! -type f ! -type d -print -quit)"
+          test -z "$(find "$dir" -name '_worker.js' -o -name '_redirects' -o -name '_headers')"
+          jq --arg dir "$dir" '.assets.directory = $dir' wrangler.preview.json > "$RUNNER_TEMP/preview-config.json"
+          mv "$RUNNER_TEMP/preview-config.json" wrangler.preview.json
       - name: Deploy the branch preview
         if: github.event.action != 'closed' && steps.config.outputs.configured == 'true'
         env:

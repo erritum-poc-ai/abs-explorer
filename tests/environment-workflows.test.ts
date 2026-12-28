@@ -45,9 +45,29 @@ it('keeps upgrade previews offline through PR creation and closure', async () =>
   const { jobs } = parse(await readFile('.github/workflows/preview.yml', 'utf8'));
   const guard = "startsWith(github.head_ref, 'chore/stable-upgrades-')";
   expect(jobs.preview.if).toContain('!' + guard);
-  const validate = jobs.verify_upgrade;
-  expect(validate.if).toContain(guard);
-  expect(validate.if).toContain("github.event.action != 'closed'");
+  const workflow = parse(await readFile('.github/workflows/preview.yml', 'utf8'));
+  expect(workflow.on.pull_request.types).toEqual(['closed']);
+  expect(workflow.on.workflow_run['branches-ignore']).toContain('chore/stable-upgrades-**');
+  expect(jobs.preview.if).toContain(
+    "!startsWith(github.event.workflow_run.head_branch, 'chore/stable-upgrades-')",
+  );
+  expect(jobs.preview.if).toContain('workflow_run.head_repository.full_name == github.repository');
+  expect(jobs.preview.if).toContain("workflow_run.conclusion == 'success'");
+  expect(jobs.preview.permissions).toEqual({
+    contents: 'read',
+    actions: 'read',
+    'pull-requests': 'read',
+  });
+  const deployment = JSON.stringify(jobs.preview.steps);
+  expect(deployment).toContain('github.event.pull_request.base.sha || github.sha');
+  expect(deployment).toContain('.head.sha == $sha');
+  expect(deployment).toContain('github.event.workflow_run.id');
+  expect(deployment).not.toMatch(/pnpm build|pnpm install|github.event.pull_request.head.sha/);
+  const build = parse(await readFile('.github/workflows/preview-export.yml', 'utf8'));
+  expect(build.on.pull_request.types).toEqual(['opened', 'synchronize', 'reopened']);
+  const validate = build.jobs.validate;
+  expect(validate.steps.at(-1).if).toBe('!' + guard);
+
   expect(validate.if).toContain('head.repo.full_name == github.repository');
   expect(validate.environment).toBeUndefined();
   expect(validate.permissions).toEqual({ contents: 'read' });
