@@ -177,7 +177,7 @@ jobs:
         id: pnpm_setup
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          version: 10.34.10
+          version: 12.31.0
       - name: Set up Node
         id: node_setup
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -250,6 +250,7 @@ jobs:
         id: build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
+          EXPO_NO_TELEMETRY: '1'
           EXPO_PUBLIC_APP_COMMIT: ${{ github.sha }}
           EXPO_PUBLIC_APP_BRANCH: ${{ github.head_ref || github.ref_name }}
           EXPO_PUBLIC_APP_ENVIRONMENT: ${{ github.ref == 'refs/heads/main' && 'staging' || 'ci' }}

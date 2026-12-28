@@ -53,6 +53,9 @@ describe('Expo dependency alignment', () => {
     ].join('\n');
 
     expect(parseResolvedExpo(lockfile)).toEqual({ version: '58.1.3', integrity });
+    const multi = `---\nimporters: {}\n---\n${lockfile}`;
+    expect(parseResolvedExpo(multi)).toEqual({ version: '58.1.3', integrity });
+    expect(() => parseResolvedExpo(`${multi}\n---\n${lockfile}`)).toThrow('Ambiguous');
     expect(() => parseResolvedExpo('importers: {}')).toThrow('apps/explorer expo');
   });
 
