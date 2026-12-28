@@ -1,0 +1,119 @@
+name: Branch verification
+on:
+  push:
+    branches-ignore: [main]
+    tags: ['**']
+  pull_request:
+  merge_group:
+    types: [checks_requested]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up pnpm
+        id: pnpm_setup
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.31.0
+      - name: Set up Node
+        id: node_setup
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Frozen install
+        id: install
+        run: pnpm install --frozen-lockfile
+      # Collect independent results after install without masking failures or running after cancellation.
+      - name: Expo dependency check
+        id: expo_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        env:
+          CI: '1'
+          EXPO_NO_TELEMETRY: '1'
+        run: pnpm --filter explorer exec expo install --check
+      - name: Typecheck
+        id: typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm typecheck
+      - name: Formatting check
+        id: format
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm format:check
+      - name: Static analysis and lint
+        id: security_lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm lint
+      - name: Secret scan
+        id: security_secrets
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm security:secrets
+      - name: Dependency audit (high and critical)
+        id: security_audit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm security:audit
+      - name: Generate source dependency SBOM
+        id: security_sbom
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz \
+            --output "$RUNNER_TEMP/syft.tar.gz"
+          echo '8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8  '"$RUNNER_TEMP/syft.tar.gz" | sha256sum --check --status
+          tar -xzf "$RUNNER_TEMP/syft.tar.gz" -C "$RUNNER_TEMP" syft
+          "$RUNNER_TEMP/syft" scan 'file:pnpm-lock.yaml' -o "cyclonedx-json=$RUNNER_TEMP/abs-source-sbom.cdx.json"
+          node -e 'const s = require(process.argv[1]); if (s.bomFormat !== "CycloneDX" || !s.components?.some(c => c.name === "expo") || !s.components?.some(c => c.name === "typescript")) process.exit(1)' "$RUNNER_TEMP/abs-source-sbom.cdx.json"
+          git rev-parse HEAD > "$RUNNER_TEMP/abs-sbom-provenance.txt"
+          sha256sum pnpm-lock.yaml "$RUNNER_TEMP/abs-source-sbom.cdx.json" >> "$RUNNER_TEMP/abs-sbom-provenance.txt"
+      - name: Unit, data and security tests
+        id: tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          rm -f "$RUNNER_TEMP/vitest-summary.json"
+          pnpm test --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/vitest-summary.json"
+      - name: Web build
+        id: build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        env:
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_PUBLIC_APP_COMMIT: ${{ github.sha }}
+          EXPO_PUBLIC_APP_BRANCH: ${{ github.head_ref || github.ref_name }}
+          EXPO_PUBLIC_APP_ENVIRONMENT: ci
+        run: pnpm build
+      - name: Check web bundle budget
+        id: bundle_budget
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node tools/check-bundle-budget.mjs
+      - name: Summarise tests and security checks
+        if: always()
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CHECKOUT_STATUS: ${{ steps.checkout.outcome }}
+          PNPM_STATUS: ${{ steps.pnpm_setup.outcome }}
+          NODE_STATUS: ${{ steps.node_setup.outcome }}
+          INSTALL_STATUS: ${{ steps.install.outcome }}
+          EXPO_CHECK_STATUS: ${{ steps.expo_check.outcome }}
+          TYPE_STATUS: ${{ steps.typecheck.outcome }}
+          FORMAT_STATUS: ${{ steps.format.outcome }}
+          STATIC_STATUS: ${{ steps.security_lint.outcome }}
+          SECRET_STATUS: ${{ steps.security_secrets.outcome }}
+          AUDIT_STATUS: ${{ steps.security_audit.outcome }}
+          SBOM_STATUS: ${{ steps.security_sbom.outcome }}
+          SBOM_UPLOAD_STATUS: not-applicable
+          TEST_STATUS: ${{ steps.tests.outcome }}
+          BUILD_STATUS: ${{ steps.build.outcome }}
+          VITEST_REPORT: ${{ runner.temp }}/vitest-summary.json
+        run: |
+          if [ -f tools/ci-summary.mjs ]; then
+            node tools/ci-summary.mjs
+          else
+            echo 'Test and security summary unavailable; inspect the current run and PR Checks.' >> "$GITHUB_STEP_SUMMARY"
+          fi

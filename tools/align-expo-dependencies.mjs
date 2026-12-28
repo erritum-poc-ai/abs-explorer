@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
-import { parse } from 'yaml';
+import { parseAllDocuments } from 'yaml';
 
 const exactVersion = /^\d+\.\d+\.\d+$/;
 const sha512Integrity = /^sha512-[A-Za-z0-9+/=]+$/;
@@ -11,7 +11,16 @@ const maxUncompressedBytes = 64 * 1024 * 1024;
 const targetEntry = 'package/bundledNativeModules.json';
 
 export function parseResolvedExpo(lockfileText) {
-  const lock = parse(lockfileText);
+  // pnpm 12 puts package manager dependencies in a separate YAML document.
+  const documents = parseAllDocuments(lockfileText);
+  const matches = documents.flatMap((doc) => {
+    if (doc.errors.length) throw doc.errors[0];
+    if (doc.warnings.length) throw doc.warnings[0];
+    const data = doc.toJS();
+    return data?.importers?.['apps/explorer'] ? [data] : [];
+  });
+  if (matches.length > 1) throw new Error('Ambiguous apps/explorer lockfile entries.');
+  const [lock] = matches;
   const rawVersion = lock?.importers?.['apps/explorer']?.dependencies?.expo?.version;
   if (typeof rawVersion !== 'string') {
     throw new Error('Could not find apps/explorer expo dependency in pnpm-lock.yaml.');

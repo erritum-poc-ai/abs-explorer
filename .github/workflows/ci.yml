@@ -1,9 +1,7 @@
 name: CI
 on:
   push:
-  pull_request:
-  merge_group:
-    types: [checks_requested]
+    branches: [main]
   workflow_dispatch:
     inputs:
       deploy_staging:
@@ -177,7 +175,7 @@ jobs:
         id: pnpm_setup
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          version: 10.34.10
+          version: 12.31.0
       - name: Set up Node
         id: node_setup
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -250,6 +248,7 @@ jobs:
         id: build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
+          EXPO_NO_TELEMETRY: '1'
           EXPO_PUBLIC_APP_COMMIT: ${{ github.sha }}
           EXPO_PUBLIC_APP_BRANCH: ${{ github.head_ref || github.ref_name }}
           EXPO_PUBLIC_APP_ENVIRONMENT: ${{ github.ref == 'refs/heads/main' && 'staging' || 'ci' }}
@@ -374,12 +373,17 @@ jobs:
       name: ${{ github.event_name == 'workflow_dispatch' && inputs.use_candidate_deploy_token && 'staging-deploy-rotation' || 'staging' }}
       url: https://abs-explorer-staging.ckwyil.workers.dev/
     env:
-      wranglerVersion: '4.176.0'
+      wranglerVersion: '4.177.0'
     steps:
       - name: Checkout deploy configuration
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Use the project Node version for staging tools
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
       - name: Download this run's verified staging export
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
