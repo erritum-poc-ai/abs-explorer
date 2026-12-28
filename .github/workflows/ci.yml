@@ -1,9 +1,7 @@
 name: CI
 on:
   push:
-  pull_request:
-  merge_group:
-    types: [checks_requested]
+    branches: [main]
   workflow_dispatch:
     inputs:
       deploy_staging:

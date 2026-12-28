@@ -52,7 +52,33 @@ it('keeps upgrade previews offline through PR creation and closure', async () =>
   expect(validate.environment).toBeUndefined();
   expect(validate.permissions).toEqual({ contents: 'read' });
   const steps = JSON.stringify(validate.steps);
-  expect(steps).not.toMatch(/secrets\.|wrangler|CLOUDFLARE|DELETE/i);
+  expect(steps).not.toMatch(/\bsecrets\.|wrangler|CLOUDFLARE|DELETE/i);
   expect(steps).toContain('pnpm build');
   expect(steps).toContain('check-bundle-budget.mjs');
+});
+
+it('runs the full read-only verification suite on untrusted refs', async () => {
+  const main = parse(await readFile('.github/workflows/ci.yml', 'utf8'));
+  const branch = parse(await readFile('.github/workflows/verify.yml', 'utf8'));
+  expect(main.on.push.branches).toEqual(['main']);
+  expect(main.on).not.toHaveProperty('pull_request');
+  expect(branch.on).toHaveProperty('pull_request');
+  expect(branch.on.merge_group.types).toContain('checks_requested');
+  expect(branch.on.push['branches-ignore']).toEqual(['main']);
+  expect(branch.permissions).toEqual({ contents: 'read' });
+  expect(Object.keys(branch.jobs)).toEqual(['verify']);
+  expect(JSON.stringify(branch.jobs)).not.toMatch(
+    /\bsecrets\.|id-token|staging_package|upload-artifact|wrangler deploy/,
+  );
+  type Step = { id?: string; name?: string; run?: string };
+  const steps: Step[] = branch.jobs.verify.steps;
+  for (const step of main.jobs.verify.steps as Step[]) {
+    if (step.id === 'staging_package') break;
+    if (step.id === 'security_sbom_upload') continue;
+    const match = steps.find((other) => other.name === step.name);
+    if (step.id === 'build') expect(match?.run).toBe('pnpm build');
+    else if (step.name === 'Summarise tests and security checks')
+      expect(match?.run).toEqual(step.run);
+    else expect(match).toEqual(step);
+  }
 });
