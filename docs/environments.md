@@ -10,7 +10,9 @@ The staging monitor checks the displayed short SHA against `GITHUB_SHA`.
 
 ## Branch previews (temporary, private)
 
-Every same-repository pull request deploys a throwaway Worker named
+Branches under `chore/stable-upgrades-` build and validate the preview export on the runner with read-only permissions. They never receive preview credentials or create or delete a Worker.
+
+Every other same-repository pull request deploys a throwaway Worker named
 `abs-explorer-dev-<branch>` via **Branch preview** (`.github/workflows/preview.yml`).
 Fork PRs never receive Cloudflare credentials. The Worker is deleted when the PR
 closes (merged or not). The preview token was configured on 2026-12-13 and

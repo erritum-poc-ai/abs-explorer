@@ -8,9 +8,42 @@ concurrency:
   group: branch-preview-${{ github.head_ref }}
   cancel-in-progress: false
 jobs:
+  verify_upgrade:
+    name: Validate upgrade preview locally
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'chore/stable-upgrades-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Validate web export locally
+        env:
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_PUBLIC_APP_COMMIT: ${{ github.event.pull_request.head.sha }}
+          EXPO_PUBLIC_APP_BRANCH: ${{ github.head_ref }}
+          EXPO_PUBLIC_APP_ENVIRONMENT: preview
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
+          pnpm build
+          test -s apps/explorer/dist/index.html
+          node tools/check-bundle-budget.mjs
+
   preview:
     # Fork PRs never receive Cloudflare credentials.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !startsWith(github.head_ref, 'chore/stable-upgrades-')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: preview

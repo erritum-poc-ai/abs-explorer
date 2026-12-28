@@ -40,3 +40,19 @@ it('keeps previews same-repo only and production manual or label-expedited', asy
     }
   }
 });
+
+it('keeps upgrade previews offline through PR creation and closure', async () => {
+  const { jobs } = parse(await readFile('.github/workflows/preview.yml', 'utf8'));
+  const guard = "startsWith(github.head_ref, 'chore/stable-upgrades-')";
+  expect(jobs.preview.if).toContain('!' + guard);
+  const validate = jobs.verify_upgrade;
+  expect(validate.if).toContain(guard);
+  expect(validate.if).toContain("github.event.action != 'closed'");
+  expect(validate.if).toContain('head.repo.full_name == github.repository');
+  expect(validate.environment).toBeUndefined();
+  expect(validate.permissions).toEqual({ contents: 'read' });
+  const steps = JSON.stringify(validate.steps);
+  expect(steps).not.toMatch(/secrets\.|wrangler|CLOUDFLARE|DELETE/i);
+  expect(steps).toContain('pnpm build');
+  expect(steps).toContain('check-bundle-budget.mjs');
+});
