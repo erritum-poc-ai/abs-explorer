@@ -154,6 +154,10 @@ describe('Expo dependency alignment', () => {
     expect(steps[installIdx].run).toBe(
       'pnpm --filter abs-statistics-explorer install --frozen-lockfile --ignore-scripts --ignore-pnpmfile',
     );
+    expect(steps[updateIdx].run).toContain("'!@babel/core' --latest");
+    expect(steps[updateIdx].run).toContain(
+      'pnpm --filter explorer update @babel/core --lockfile-only',
+    );
     expect(alignIdx).toBe(updateIdx + 1);
     expect(mintIdx).toBe(alignIdx + 1);
     // Regenerate even when alignment restores the original manifest: the lockfile can still drift.
