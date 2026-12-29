@@ -1,5 +1,7 @@
 # Mobile security: OWASP MASVS mapping and native test plan
 
+> Archived evidence. The mobile builds and device checks are retired.
+
 **Status:** candidate mapping and test plan for [#176](https://github.com/erritum-poc-ai/abs-explorer/issues/176). This is **not a MASVS verification, assessment or compliance claim**. The first public release is web only (see the [private staging review scope](private-staging-review-scope.md)). Android and iOS exist only as test builds: the [Android verification APK](android-verification.md) is signed with the template debug certificate, and the [iOS simulator build](ios-verification.md) is unsigned. Before any native release, the security owner (unassigned) must confirm this mapping against the production-signed binaries, complete the manual device pass below and record redacted evidence under `docs/evidence/`.
 
 References: [OWASP MASVS](https://mas.owasp.org/MASVS/) v2.1.0 controls and [OWASP MASTG](https://mas.owasp.org/MASTG/) test IDs, taken from the MASTG repository in December 2026. Most of the current MASTG v2 tests are still marked beta, and the older v1 tests (for example MASTG-TEST-0001) are deprecated, so only v2 IDs are listed. Re-check the IDs when MASTG publishes a new release.

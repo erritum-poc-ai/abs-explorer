@@ -27,7 +27,7 @@ export function buildSummary(env, report) {
       'Dynamic scanning (OWASP ZAP Baseline, passive)',
       'Private staging only, in the separate Staging DAST workflow: after each successful staging deploy, daily when STAGING_DAST_ENABLED is true, or manual; not a PR check',
     ],
-    ['Penetration testing and native security testing', 'Not configured'],
+    ['Penetration testing', 'Not configured'],
     ['Checkout', status(env.CHECKOUT_STATUS)],
     ['pnpm setup', status(env.PNPM_STATUS)],
     ['Node setup', status(env.NODE_STATUS)],
