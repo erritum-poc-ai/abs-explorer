@@ -18,13 +18,13 @@ const version = fingerprintRequire('minimatch/package.json') as { version: strin
 
 describe('Expo fingerprint security override', () => {
   it('uses the scoped patched minimatch version', () => {
-    expect(version.version).toBe('11.0.12');
+    expect(version.version).toBe('11.0.30');
     const workspace = parse(readFileSync('pnpm-workspace.yaml', 'utf8')) as {
       overrides?: Record<string, string>;
     };
     expect(workspace.overrides).toEqual({
-      '@expo/fingerprint@0.22.0>minimatch': '11.0.12',
-      'simple-plist@1.3.1>plist': '6.0.1',
+      '@expo/fingerprint@0.22.0>minimatch': '11.0.30',
+      'simple-plist@1.3.1>plist': '6.0.2',
     });
   });
   it('preserves the matcher API and ignore-pattern semantics used by fingerprint', () => {
@@ -52,7 +52,7 @@ describe('simple-plist security override', () => {
     const plistVersion = JSON.parse(
       readFileSync(join(dirname(simplePlistPkg), '..', 'plist', 'package.json'), 'utf8'),
     ) as { version: string };
-    expect(plistVersion.version).toBe('6.0.1');
+    expect(plistVersion.version).toBe('6.0.2');
 
     const simplePlist = createRequire(xcodePkg)('simple-plist') as {
       stringify: (obj: Record<string, unknown>) => string;
