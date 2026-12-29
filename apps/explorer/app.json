@@ -2,10 +2,11 @@
   "expo": {
     "name": "ABS Statistics Explorer",
     "slug": "abs-statistics-explorer",
-    "scheme": "abs-explorer",
     "version": "0.1.0",
-    "orientation": "default",
     "userInterfaceStyle": "light",
-    "web": { "bundler": "metro" }
+    "web": {
+      "bundler": "metro"
+    },
+    "platforms": ["web"]
   }
 }

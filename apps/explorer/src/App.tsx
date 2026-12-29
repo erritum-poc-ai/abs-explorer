@@ -11,7 +11,6 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
 import { Picker } from '@react-native-picker/picker';
 import cpi from '../data/cpi.json';
 import unemployment from '../data/unemployment-rate.json';
@@ -181,11 +180,7 @@ function Button({
       ref={buttonRef}
       accessibilityRole="button"
       // Web toggle buttons use aria-pressed; aria-selected is not allowed on role="button".
-      accessibilityState={
-        Platform.OS === 'web'
-          ? { disabled }
-          : { disabled, selected, expanded: disclosure?.expanded }
-      }
+      accessibilityState={{ disabled }}
       {...(Platform.OS === 'web' && selected !== undefined ? { 'aria-pressed': selected } : {})}
       {...(Platform.OS === 'web' && disclosure
         ? { 'aria-expanded': disclosure.expanded, 'aria-controls': disclosure.controls }
@@ -634,7 +629,6 @@ export default function App() {
 
   const explorer = (
     <View style={styles.root}>
-      <StatusBar style="dark" />
       <View style={styles.header}>
         <View style={styles.brandMark}>
           <Text style={styles.brandMarkText}>▥</Text>
@@ -841,7 +835,7 @@ export default function App() {
                     <Text accessibilityLiveRegion="polite" style={styles.bodyMuted}>
                       Searching series…
                     </Text>
-                  ) : indexStatus === 'error' || (Platform.OS !== 'web' && !searchIndex) ? (
+                  ) : indexStatus === 'error' ? (
                     <Text style={styles.bodyMuted}>
                       Series search is unavailable right now; dataset names are still searched.
                     </Text>

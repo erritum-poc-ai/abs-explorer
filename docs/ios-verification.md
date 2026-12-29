@@ -1,5 +1,7 @@
 # iOS Simulator verification
 
+> Archived evidence. The mobile builds and device checks are retired.
+
 This complements the [Android verification build](android-verification.md) for [#31](https://github.com/erritum-poc-ai/abs-explorer/issues/31). The iOS JavaScript export alone does not compile the native project.
 
 Run **iOS simulator verification build** manually on `main`. It uses a GitHub-hosted macOS runner, the frozen pnpm lockfile, a pinned Expo template, and CocoaPods. The job logs its Xcode and CocoaPods versions. It generates a temporary `ExplorerVerification` Xcode project with bundle ID `dev.abs.explorer.verification` and compiles a Release configuration for the iOS Simulator with code signing disabled. There is no Apple Developer login, provisioning profile, TestFlight upload, or deployment credential in this workflow.

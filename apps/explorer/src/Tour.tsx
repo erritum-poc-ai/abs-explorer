@@ -266,24 +266,21 @@ export function TourStepper({
             }
     : null;
 
-  const floatingWrapperStyle =
-    Platform.OS === 'web'
-      ? layout
-        ? {
-            position: 'fixed' as unknown as 'absolute',
-            top: layout.top,
-            left: layout.left,
-            width: layout.width,
-            zIndex: 100,
-          }
-        : {
-            position: 'fixed' as unknown as 'absolute',
-            top: 88,
-            left: 12,
-            maxWidth: 420,
-            zIndex: 100,
-          }
-      : styles.nativeWrapper;
+  const floatingWrapperStyle = layout
+    ? {
+        position: 'fixed' as unknown as 'absolute',
+        top: layout.top,
+        left: layout.left,
+        width: layout.width,
+        zIndex: 100,
+      }
+    : {
+        position: 'fixed' as unknown as 'absolute',
+        top: 88,
+        left: 12,
+        maxWidth: 420,
+        zIndex: 100,
+      };
 
   return (
     <View style={floatingWrapperStyle}>
@@ -338,7 +335,6 @@ export function TourStepper({
                   accessibilityRole="button"
                   accessibilityLabel={label}
                   accessibilityHint={`Jump to step ${item.stepNumber} of ${item.totalSteps}`}
-                  accessibilityState={Platform.OS === 'web' ? undefined : { selected: active }}
                   {...(Platform.OS === 'web'
                     ? { 'aria-current': active ? ('step' as const) : undefined }
                     : {})}
@@ -425,10 +421,6 @@ export function TourStepper({
 }
 
 const styles = StyleSheet.create({
-  nativeWrapper: {
-    margin: 12,
-    maxWidth: 420,
-  },
   promptBanner: {
     backgroundColor: c.pale,
     borderColor: c.primary,

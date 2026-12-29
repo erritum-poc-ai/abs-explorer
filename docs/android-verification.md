@@ -1,5 +1,7 @@
 # Android standalone verification
 
+> Archived evidence. The mobile builds and device checks are retired.
+
 This is a build check for [#31](https://github.com/erritum-poc-ai/abs-explorer/issues/31), not Android distribution or production signing. It complements Android Expo Go smoke and JavaScript bundle export: a release-variant APK packages its own bundle instead of loading it from Metro.
 
 Run **Android verification build** from GitHub Actions on `main`. The job uses a frozen pnpm install, provisions pinned Android command-line tools and SDK components (accepting the SDK licenses on the CI runner), uses a pinned Expo SDK 58 prebuild template, and checks the Gradle distribution checksum. It generates native sources only on the runner, appends `(verification)` to the test app's name, and assigns the throwaway package ID `dev.abs.explorer.verification`. The app configuration in the repository is not changed.
