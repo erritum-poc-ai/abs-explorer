@@ -59,7 +59,12 @@ it('keeps upgrade previews offline through PR creation and closure', async () =>
     'pull-requests': 'read',
   });
   const deployment = JSON.stringify(jobs.preview.steps);
-  expect(deployment).toContain('github.event.pull_request.base.sha || github.sha');
+  const checkouts = jobs.preview.steps.filter((step: { uses?: string }) =>
+    step.uses?.startsWith('actions/checkout@'),
+  );
+  expect(checkouts).toHaveLength(1);
+  expect(checkouts[0].if).toBe("github.event_name == 'workflow_run'");
+  expect(checkouts[0].with).toEqual({ 'persist-credentials': false });
   expect(deployment).toContain('.head.sha == $sha');
   expect(deployment).toContain('github.event.workflow_run.id');
   expect(deployment).not.toMatch(/pnpm build|pnpm install|github.event.pull_request.head.sha/);
