@@ -58,7 +58,7 @@ describe('CI summary', () => {
       '| Dynamic scanning (OWASP ZAP Baseline, passive) | Private staging only, in the separate Staging DAST workflow: after each successful staging deploy, daily when STAGING_DAST_ENABLED is true, or manual; not a PR check |',
     );
     expect(text).not.toMatch(/active scan|full scan|preview/i);
-    expect(text).toContain('| Penetration testing and native security testing | Not configured |');
+    expect(text).toContain('| Penetration testing | Not configured |');
     expect(text).toContain('5 tests: 3 passed, 1 failed, 1 pending/unfinished');
   });
   it('does not reuse counts when the test step did not run or the report is missing/malformed', () => {

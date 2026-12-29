@@ -1,8 +1,7 @@
-import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { colours as c } from './tokens';
+import { useEffect, useRef, useState } from 'react';
+import { colours } from './tokens';
 
-export type YearFieldProps = {
+type YearFieldProps = {
   label: string;
   value: string;
   years: string[];
@@ -12,7 +11,7 @@ export type YearFieldProps = {
   onBlur: () => void;
 };
 
-/** One editable field with a searchable list on native platforms. */
+/** Editable combobox: the same field accepts a year or filters the available list. */
 export function YearField({
   label,
   value,
@@ -24,125 +23,172 @@ export function YearField({
 }: YearFieldProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [active, setActive] = useState(-1);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listId = `${label.toLowerCase().replace(/\s+/g, '-')}-choices`;
   const matches = years.filter((year) => year.includes(query.trim()));
+  const activeYear = active >= 0 ? matches[active] : undefined;
+
+  useEffect(() => {
+    if (open && activeYear)
+      document.getElementById(`${listId}-${activeYear}`)?.scrollIntoView({ block: 'nearest' });
+  }, [open, activeYear, listId]);
+
+  function selectYear(year: string) {
+    onChange(year);
+    setOpen(false);
+    setActive(-1);
+    inputRef.current?.focus();
+  }
+
   return (
-    <>
-      <View style={[styles.inputContainer, invalid && styles.invalid]}>
-        <TextInput
-          accessibilityLabel={label}
-          accessibilityHint={hint}
+    <div
+      style={{ position: 'relative' }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false);
+          setActive(-1);
+          onBlur();
+        }
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          border: `${invalid ? 2 : 1}px solid ${invalid ? colours.error : colours.control}`,
+          borderRadius: 8,
+          backgroundColor: '#fff',
+        }}
+      >
+        <input
+          ref={inputRef}
+          role="combobox"
+          aria-label={label}
           aria-invalid={invalid}
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={open && activeYear ? `${listId}-${activeYear}` : undefined}
+          title={hint}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
           value={value}
-          keyboardType="number-pad"
-          onBlur={onBlur}
-          onChangeText={onChange}
-          style={styles.input}
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Choose ${label.toLowerCase()} from list`}
-          onPress={() => {
-            setQuery('');
+          onChange={(event) => {
+            const next = event.currentTarget.value;
+            setQuery(next);
+            setActive(-1);
             setOpen(true);
+            onChange(next);
           }}
-          style={styles.toggle}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+              event.preventDefault();
+              if (!open) {
+                setQuery('');
+                setOpen(true);
+                setActive(-1);
+              } else if (matches.length)
+                setActive((current) =>
+                  event.key === 'ArrowDown'
+                    ? Math.min(current + 1, matches.length - 1)
+                    : current <= 0
+                      ? matches.length - 1
+                      : current - 1,
+                );
+            } else if (event.key === 'Enter' && open && activeYear) {
+              event.preventDefault();
+              selectYear(activeYear);
+            } else if (event.key === 'Escape' && open) {
+              event.preventDefault();
+              setOpen(false);
+              setActive(-1);
+            }
+          }}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            boxSizing: 'border-box',
+            border: 0,
+            borderRadius: 8,
+            padding: '0 12px',
+            color: '#192a2c',
+            height: 46,
+            fontSize: 15,
+            backgroundColor: 'transparent',
+          }}
+        />
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label={`Choose ${label.toLowerCase()} from list`}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            setQuery('');
+            setActive(-1);
+            setOpen(!open);
+            inputRef.current?.focus();
+          }}
+          style={{
+            border: 0,
+            background: 'transparent',
+            color: '#192a2c',
+            width: 42,
+            height: 46,
+            cursor: 'pointer',
+            fontSize: 16,
+          }}
         >
-          <Text style={styles.arrow}>▾</Text>
-        </Pressable>
-      </View>
-      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
-        <View style={styles.backdrop}>
-          <View style={styles.sheet}>
-            <Text style={styles.title}>Choose {label.toLowerCase()}</Text>
-            <TextInput
-              accessibilityLabel={`Filter ${label.toLowerCase()} list`}
-              accessibilityHint="Type to narrow the list of years."
-              value={query}
-              onChangeText={setQuery}
-              keyboardType="number-pad"
-              placeholder="Search years"
-              style={styles.search}
-            />
-            <ScrollView keyboardShouldPersistTaps="handled" style={styles.list}>
-              {matches.length ? (
-                matches.map((year) => (
-                  <Pressable
-                    key={year}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Select ${year}`}
-                    onPress={() => {
-                      onChange(year);
-                      setOpen(false);
-                    }}
-                    style={styles.option}
-                  >
-                    <Text style={styles.optionText}>{year}</Text>
-                  </Pressable>
-                ))
-              ) : (
-                <Text style={styles.noResults}>No matching years.</Text>
-              )}
-            </ScrollView>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setOpen(false)}
-              style={styles.close}
-            >
-              <Text style={styles.closeText}>Close</Text>
-            </Pressable>
-          </View>
-        </View>
-      </Modal>
-    </>
+          ▾
+        </button>
+      </div>
+      {open && (
+        <div
+          id={listId}
+          role="listbox"
+          aria-label={`${label} choices`}
+          style={{
+            position: 'absolute',
+            zIndex: 100,
+            top: '100%',
+            left: 0,
+            right: 0,
+            maxHeight: 240,
+            overflowY: 'auto',
+            backgroundColor: '#fff',
+            border: `1px solid ${colours.control}`,
+            borderRadius: 8,
+            boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+          }}
+        >
+          {matches.length ? (
+            matches.map((year, index) => (
+              <div
+                id={`${listId}-${year}`}
+                key={year}
+                role="option"
+                aria-selected={index === active}
+                onMouseDown={(event) => event.preventDefault()}
+                onMouseMove={() => setActive(index)}
+                onClick={() => selectYear(year)}
+                style={{
+                  padding: '10px 12px',
+                  minHeight: 44,
+                  boxSizing: 'border-box',
+                  cursor: 'pointer',
+                  color: '#192a2c',
+                  backgroundColor: index === active ? '#edf4ef' : '#fff',
+                }}
+              >
+                {year}
+              </div>
+            ))
+          ) : (
+            <div style={{ padding: 12, color: '#526769' }}>No matching years.</div>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
-
-const styles = StyleSheet.create({
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderColor: c.control,
-    borderWidth: 1,
-    borderRadius: 8,
-    minHeight: 48,
-  },
-  invalid: { borderColor: c.error, borderWidth: 2 },
-  input: { flex: 1, color: c.ink, fontSize: 15, paddingHorizontal: 12, minHeight: 46 },
-  toggle: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  arrow: { fontSize: 18, color: c.ink },
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
-  sheet: {
-    backgroundColor: c.surface,
-    padding: 20,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-  },
-  title: { color: c.ink, fontWeight: '700', fontSize: 16, marginBottom: 12 },
-  search: {
-    borderColor: c.control,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    minHeight: 48,
-    color: c.ink,
-  },
-  list: { maxHeight: 320 },
-  option: {
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-    borderBottomWidth: 1,
-    borderColor: c.border,
-  },
-  optionText: { color: c.ink, fontSize: 16 },
-  noResults: { color: c.muted, padding: 16 },
-  close: {
-    backgroundColor: c.primary,
-    borderRadius: 8,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 12,
-  },
-  closeText: { color: '#fff', fontWeight: '700' },
-});

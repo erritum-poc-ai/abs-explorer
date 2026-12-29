@@ -87,28 +87,16 @@ describe('chart keyboard and stepper navigation', () => {
   });
 });
 
-describe('web and native chart accessibility contracts', () => {
-  it('enforces >= 44pt native touch targets and keeps interactive controls outside hidden decorative layers', () => {
+describe('web chart accessibility contracts', () => {
+  it('keeps web touch targets at least 44 pixels wide and tall', () => {
     expect(nativeTargetSize).toBeGreaterThanOrEqual(44);
-    const nativeSource = readFileSync('apps/explorer/src/Chart.tsx', 'utf8');
-    expect(nativeSource).toContain('width: nativeTargetSize');
-    expect(nativeSource).toContain('height: nativeTargetSize');
-    expect(nativeSource).toContain('accessibilityLiveRegion="polite"');
-    expect(nativeSource).toContain('label="Previous point"');
-    expect(nativeSource).toContain('label="Next point"');
-    // Clear stays rendered (disabled when nothing is selected) so controls do not shift.
-    expect(nativeSource).toContain('label="Clear selected point"');
-    expect(nativeSource).toContain('disabled={activeIndex === null}');
-    expect(nativeSource).not.toContain('opacity: 0.45');
-    // Interactive Pressable point targets must appear after the decorative hidden layer closes.
-    const hiddenStart = nativeSource.indexOf('importantForAccessibility="no-hide-descendants"');
-    const firstPressable = nativeSource.indexOf('<Pressable');
-    expect(hiddenStart).toBeGreaterThan(-1);
-    expect(firstPressable).toBeGreaterThan(hiddenStart);
+    const source = readFileSync('apps/explorer/src/Chart.tsx', 'utf8');
+    expect(source).toContain('minHeight: nativeTargetSize');
+    expect(source).toContain('minWidth: nativeTargetSize');
   });
 
   it('renders web selected-point summary outside SVG with keyboard navigation and exposes mode selection state', () => {
-    const webSource = readFileSync('apps/explorer/src/Chart.web.tsx', 'utf8');
+    const webSource = readFileSync('apps/explorer/src/Chart.tsx', 'utf8');
     expect(webSource).toContain('aria-hidden="true"');
     expect(webSource).toContain('tabIndex={0}');
     expect(webSource).toContain('onKeyDown={handleKeyDown}');
@@ -134,14 +122,7 @@ describe('web and native chart accessibility contracts', () => {
   });
 
   it('keeps hard-coded low-contrast control colours out of the explorer source', () => {
-    for (const file of [
-      'App.tsx',
-      'Chart.tsx',
-      'Chart.web.tsx',
-      'PeriodPicker.tsx',
-      'YearField.tsx',
-      'YearField.web.tsx',
-    ]) {
+    for (const file of ['App.tsx', 'Chart.tsx', 'PeriodPicker.tsx', 'YearField.tsx']) {
       const source = readFileSync(`apps/explorer/src/${file}`, 'utf8').toLowerCase();
       for (const retired of ['#a7bbb2', '#b9cbc4', '#687d7a', '#d9b380']) {
         expect(source, `${file} uses ${retired}`).not.toContain(retired);

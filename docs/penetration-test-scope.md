@@ -2,7 +2,7 @@
 
 > **DRAFT — awaiting owner authorisation.** This document does **not** authorise anyone to test anything. Testing may start only after every placeholder in [Authorisation](#authorisation) is filled in, the written authorisation is signed and stored privately, and the repository owner confirms the start in a private channel. Until the test and its retest are done, the independent penetration test remains a release blocker (see [security baseline](security.md#triage-exceptions-and-release-blockers)).
 
-This covers section 2 of [#176](https://github.com/erritum-poc-ai/abs-explorer/issues/176) and follows the testing requirements in the [operations plan](operations.md#cybersecurity-posture-and-framework-alignment). It is separate from the owner-run [private staging review](private-staging-review-scope.md), which is not an independent test. Native app security testing is covered by the [mobile security plan](mobile-security.md); it can be added to this engagement only if the authorisation says so.
+This covers section 2 of [#176](https://github.com/erritum-poc-ai/abs-explorer/issues/176) and follows the testing requirements in the [operations plan](operations.md#cybersecurity-posture-and-framework-alignment). It is separate from the owner-run [private staging review](private-staging-review-scope.md), which is not an independent test.
 
 ## Authorisation
 
@@ -104,4 +104,4 @@ Do not put contact details in this file. Exchange them in the signed authorisati
 - [ ] Choose and fund an independent tester, and sign the written authorisation.
 - [ ] Confirm the targets, rate limits, window and data retention period.
 - [ ] Decide whether to enable private vulnerability reporting, or keep advisories owner-created.
-- [ ] Decide whether native test builds or branch previews are added to the scope.
+- [ ] Decide whether branch previews are added to the scope.

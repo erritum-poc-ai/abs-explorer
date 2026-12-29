@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import {
   periodChoices,
@@ -23,7 +23,6 @@ function Choice({
   options: Option[];
   onChange: (value: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
   const picker = (
     <Picker
       accessibilityLabel={label}
@@ -39,42 +38,7 @@ function Choice({
   return (
     <View style={styles.choice}>
       <Text style={styles.label}>{label}</Text>
-      {Platform.OS === 'ios' ? (
-        <>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${label}: ${options.find((option) => option.value === value)?.label ?? value}`}
-            onPress={() => setOpen(true)}
-            style={styles.iosButton}
-          >
-            <Text style={styles.iosButtonText}>
-              {options.find((option) => option.value === value)?.label} ▾
-            </Text>
-          </Pressable>
-          <Modal
-            visible={open}
-            transparent
-            animationType="slide"
-            onRequestClose={() => setOpen(false)}
-          >
-            <View style={styles.modalBackdrop}>
-              <View style={styles.modalContent}>
-                <Text style={styles.modalTitle}>{label}</Text>
-                {picker}
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => setOpen(false)}
-                  style={styles.done}
-                >
-                  <Text style={styles.doneText}>Done</Text>
-                </Pressable>
-              </View>
-            </View>
-          </Modal>
-        </>
-      ) : (
-        <View style={styles.pickerBorder}>{picker}</View>
-      )}
+      <View style={styles.pickerBorder}>{picker}</View>
     </View>
   );
 }
@@ -193,30 +157,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  picker: { color: c.ink, height: Platform.OS === 'ios' ? 210 : 48, width: '100%' },
-  iosButton: {
-    borderColor: c.control,
-    borderWidth: 1,
-    borderRadius: 8,
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-  },
-  iosButtonText: { color: c.ink, fontSize: 15 },
-  modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
-  modalContent: {
-    backgroundColor: c.surface,
-    padding: 20,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-  },
-  modalTitle: { color: c.ink, fontWeight: '700', fontSize: 16 },
-  done: {
-    backgroundColor: c.primary,
-    borderRadius: 8,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  doneText: { color: '#fff', fontWeight: '700' },
+  picker: { color: c.ink, height: 48, width: '100%' },
 });

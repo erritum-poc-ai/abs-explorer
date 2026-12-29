@@ -1,30 +1,40 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 import {
   axisFontSize,
   chartAxisLegend,
   chartHeight,
   chartModel,
   combinedChartModel,
-  displayHeight,
+  formatChange,
+  formatChartNumber,
   formatPointSummary,
   nativeTargetSize,
+  nearestPointIndex,
   nextSelectedPointIndex,
   periodLabelY,
   type ChartNavKey,
   type ChartProps,
   type PlottedPoint,
 } from './chart-model';
-import { colours } from './tokens';
+import { colours, focusRing } from './tokens';
 
-// Draw at the measured width so axis text keeps a readable size on narrow screens.
-const scale = displayHeight / chartHeight;
+const navKeys = new Set<ChartNavKey>(['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Escape']);
+const plotTop = 30;
+const plotBottom = 236;
+// Match react-native-web's Text font so axis labels are not drawn in the browser serif default.
+const svgFont =
+  '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
+type WebPressableState = PressableStateCallbackType & { focused?: boolean };
 
 export function Chart(props: ChartProps) {
   const mode = props.mode ?? 'line';
-  const [width, setWidth] = useState(0);
+  const [measuredWidth, setMeasuredWidth] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const layoutProps = { ...props, width: width ? width / scale : undefined };
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const [focusVisible, setFocusVisible] = useState(false);
+  const layoutProps = { ...props, width: measuredWidth || undefined };
   const combined = mode === 'combined' ? combinedChartModel(layoutProps) : null;
   const chart = combined ?? chartModel(layoutProps);
 
@@ -32,52 +42,72 @@ export function Chart(props: ChartProps) {
 
   useEffect(() => {
     setSelectedIndex((current) => (current !== null && current >= points.length ? null : current));
+    setHoverIndex(null);
   }, [points.length, mode]);
 
   if (!chart) return <Text>No observations in this range.</Text>;
 
-  const fontSize = axisFontSize * scale;
-  const stroke = 3 * scale;
-  const dot = 6 * scale;
-  const { plotLeft, plotRight } = chart;
-  const axisText = (y: number, label: string, side: 'left' | 'right') => (
-    <Text
-      key={`${side}-${label}`}
-      numberOfLines={1}
-      style={{
-        position: 'absolute',
-        top: y * scale - fontSize / 2 - 1,
-        color: colours.muted,
-        fontSize,
-        ...(side === 'left'
-          ? { left: 0, width: (plotLeft - 8) * scale, textAlign: 'right' as const }
-          : { left: (plotRight + 8) * scale, width: (chart.width - plotRight - 8) * scale }),
-      }}
-    >
-      {label}
-    </Text>
-  );
   const activeIndex =
     selectedIndex !== null && selectedIndex >= 0 && selectedIndex < points.length
       ? selectedIndex
       : null;
   const selected = activeIndex === null ? null : (points.at(activeIndex) ?? null);
+  // Hover previews a point without moving the pinned (keyboard or clicked) selection.
+  const highlighted =
+    hoverIndex !== null && hoverIndex < points.length ? points[hoverIndex] : selected;
   const legend = chartAxisLegend(props.unit, mode);
+  const { plotLeft, plotRight, width } = chart;
 
   function step(key: ChartNavKey) {
+    setHoverIndex(null);
     setSelectedIndex((current) => nextSelectedPointIndex(current, points.length, key));
   }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (!navKeys.has(event.key as ChartNavKey)) return;
+    event.preventDefault();
+    step(event.key as ChartNavKey);
+  }
+
+  function pointerIndex(event: React.MouseEvent<SVGRectElement>) {
+    const svg = event.currentTarget.ownerSVGElement;
+    const bounds = svg?.getBoundingClientRect();
+    if (!bounds?.width) return null;
+    return nearestPointIndex(points, ((event.clientX - bounds.left) * width) / bounds.width);
+  }
+
+  const tooltip = highlighted
+    ? [
+        highlighted.period,
+        `${formatChartNumber(highlighted.value, props.decimals)} ${props.unit}`,
+        ...(combined && highlighted.percent !== undefined
+          ? [`${formatChange(highlighted.percent)} vs previous`]
+          : []),
+      ].join(' · ')
+    : '';
+  const tooltipWidth = Math.min(width - 8, tooltip.length * 7 + 20);
+  const tooltipX = highlighted
+    ? Math.min(Math.max(highlighted.x - tooltipWidth / 2, 4), width - tooltipWidth - 4)
+    : 0;
 
   return (
     <View style={styles.container}>
       <View style={styles.axisHeader}>
         <View style={styles.legendItem}>
-          <View style={combined ? styles.barSwatch : styles.lineSwatch} />
+          {combined ? (
+            <View style={styles.barSwatch} />
+          ) : (
+            <View style={styles.lineSwatch}>
+              <View style={styles.lineSwatchDot} />
+            </View>
+          )}
           <Text style={styles.axisLabel}>{legend.leftAxis}</Text>
         </View>
         {legend.rightAxis ? (
           <View style={styles.legendItem}>
-            <View style={styles.lineSwatch} />
+            <View style={styles.lineSwatch}>
+              <View style={styles.lineSwatchDot} />
+            </View>
             <Text style={styles.axisLabel}>{legend.rightAxis}</Text>
           </View>
         ) : null}
@@ -85,173 +115,208 @@ export function Chart(props: ChartProps) {
       <View
         accessible
         accessibilityLabel={chart.label}
-        onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
-        style={styles.plotOuter}
+        onLayout={({ nativeEvent }) => setMeasuredWidth(Math.round(nativeEvent.layout.width))}
       >
-        {width > 0 && (
-          <View style={{ width: chart.width * scale, height: chartHeight * scale }}>
-            <View
-              importantForAccessibility="no-hide-descendants"
-              accessibilityElementsHidden
-              style={StyleSheet.absoluteFill}
-            >
-              {chart.ticks.map(({ y, label }) => (
-                <React.Fragment key={y}>
-                  <View
-                    style={{
-                      position: 'absolute',
-                      left: plotLeft * scale,
-                      top: y * scale,
-                      width: (plotRight - plotLeft) * scale,
-                      height: 1,
-                      backgroundColor: colours.border,
-                    }}
+        <div
+          role="region"
+          tabIndex={0}
+          aria-label={`${legend.modeDescription} Use Left, Right, Home, End, and Escape keys to inspect ${points.length} plotted points.`}
+          onKeyDown={handleKeyDown}
+          onFocus={(event) => setFocusVisible(event.currentTarget.matches(':focus-visible'))}
+          onBlur={() => setFocusVisible(false)}
+          style={{
+            borderRadius: 8,
+            outline: focusVisible ? `3px solid ${colours.focus}` : 'none',
+            outlineOffset: 4,
+          }}
+        >
+          <svg
+            aria-hidden="true"
+            width="100%"
+            height={chartHeight}
+            viewBox={`0 0 ${width} ${chartHeight}`}
+            style={{ display: 'block', overflow: 'visible', fontFamily: svgFont }}
+          >
+            {chart.ticks.map(({ y, label }) => (
+              <React.Fragment key={y}>
+                <line x1={plotLeft} y1={y} x2={plotRight} y2={y} stroke={colours.border} />
+                <text
+                  x={combined ? plotRight + 8 : plotLeft - 10}
+                  y={y + 4}
+                  textAnchor={combined ? 'start' : 'end'}
+                  fill={colours.muted}
+                  fontSize={axisFontSize}
+                >
+                  {label}
+                </text>
+              </React.Fragment>
+            ))}
+            {combined && (
+              <>
+                <line
+                  x1={plotLeft}
+                  y1={combined.zeroY}
+                  x2={plotRight}
+                  y2={combined.zeroY}
+                  stroke={colours.muted}
+                />
+                {combined.changeTicks.map(({ y, label }) => (
+                  <text
+                    key={label}
+                    x={plotLeft - 10}
+                    y={y + 4}
+                    textAnchor="end"
+                    fill={colours.muted}
+                    fontSize={axisFontSize}
+                  >
+                    {label}
+                  </text>
+                ))}
+                {combined.bars.map((bar) => (
+                  <rect
+                    key={bar.period}
+                    x={bar.x - bar.width / 2}
+                    y={bar.y}
+                    width={bar.width}
+                    height={bar.height}
+                    fill={bar.period === highlighted?.period ? colours.barSelected : colours.bar}
                   />
-                  {axisText(y, label, combined ? 'right' : 'left')}
+                ))}
+              </>
+            )}
+            {chart.segments.map((segment) =>
+              segment.length === 1 ? (
+                <circle
+                  key={segment[0].period}
+                  cx={segment[0].x}
+                  cy={segment[0].y}
+                  r={3.5}
+                  fill={colours.primary}
+                  stroke={colours.surface}
+                  strokeWidth={1.5}
+                />
+              ) : (
+                <React.Fragment key={segment[0].period}>
+                  {combined && (
+                    // A light halo keeps the line distinct where it crosses bars.
+                    <polyline
+                      points={segment.map(({ x, y }) => `${x},${y}`).join(' ')}
+                      fill="none"
+                      stroke={colours.surface}
+                      strokeWidth={6}
+                      strokeLinejoin="round"
+                    />
+                  )}
+                  <polyline
+                    points={segment.map(({ x, y }) => `${x},${y}`).join(' ')}
+                    fill="none"
+                    stroke={colours.primary}
+                    strokeWidth={3}
+                    strokeLinejoin="round"
+                  />
                 </React.Fragment>
-              ))}
-              {combined && (
-                <>
-                  <View
-                    style={{
-                      position: 'absolute',
-                      left: plotLeft * scale,
-                      top: combined.zeroY * scale,
-                      width: (plotRight - plotLeft) * scale,
-                      height: 1,
-                      backgroundColor: colours.muted,
-                    }}
-                  />
-                  {combined.changeTicks.map(({ y, label }) => axisText(y, label, 'left'))}
-                  {combined.bars.map((bar) => (
-                    <View
-                      key={bar.period}
-                      style={{
-                        position: 'absolute',
-                        left: (bar.x - bar.width / 2) * scale,
-                        top: bar.y * scale,
-                        width: Math.max(bar.width * scale, 1),
-                        height: Math.max(bar.height * scale, 1),
-                        backgroundColor:
-                          bar.period === selected?.period ? colours.barSelected : colours.bar,
-                      }}
-                    />
-                  ))}
-                </>
-              )}
-              {chart.segments.flatMap((segment) =>
-                segment.map((point, index) => {
-                  const previous = segment[index - 1];
-                  if (!previous) {
-                    return segment.length === 1 ? (
-                      <View
-                        key={point.period}
-                        style={{
-                          position: 'absolute',
-                          left: point.x * scale - dot / 2,
-                          top: point.y * scale - dot / 2,
-                          width: dot,
-                          height: dot,
-                          borderRadius: dot / 2,
-                          backgroundColor: colours.primary,
-                        }}
-                      />
-                    ) : null;
-                  }
-                  const length = Math.hypot(point.x - previous.x, point.y - previous.y) * scale;
-                  const angle = Math.atan2(point.y - previous.y, point.x - previous.x);
-                  return (
-                    <View
-                      key={point.period}
-                      style={{
-                        position: 'absolute',
-                        left: ((point.x + previous.x) / 2) * scale - (length + stroke) / 2,
-                        top: ((point.y + previous.y) / 2) * scale - stroke / 2,
-                        width: length + stroke,
-                        height: stroke,
-                        borderRadius: stroke / 2,
-                        backgroundColor: colours.primary,
-                        transform: [{ rotate: `${angle}rad` }],
-                      }}
-                    />
-                  );
-                }),
-              )}
-              {selected && (
-                <>
-                  <View
-                    style={{
-                      position: 'absolute',
-                      left: selected.x * scale - 0.75,
-                      top: 30 * scale,
-                      width: 1.5,
-                      height: 206 * scale,
-                      backgroundColor: colours.primaryDark,
-                    }}
-                  />
-                  <View
-                    style={{
-                      position: 'absolute',
-                      left: selected.x * scale - 6,
-                      top: selected.y * scale - 6,
-                      width: 12,
-                      height: 12,
-                      borderRadius: 6,
-                      borderWidth: 2,
-                      borderColor: colours.surface,
-                      backgroundColor: colours.primaryDark,
-                    }}
-                  />
-                </>
-              )}
-              <View
-                style={{
-                  position: 'absolute',
-                  left: plotLeft * scale,
-                  right: (chart.width - plotRight) * scale,
-                  top: periodLabelY * scale - fontSize,
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <Text style={{ color: colours.muted, fontSize }}>{chart.start}</Text>
-                <Text style={{ color: colours.muted, fontSize }}>{chart.end}</Text>
-              </View>
-            </View>
-            {points.map((point, index) => (
-              <Pressable
-                key={point.period}
-                accessibilityRole="button"
-                accessibilityLabel={formatPointSummary(point, props.unit, mode, props.decimals)}
-                accessibilityState={{ selected: activeIndex === index }}
-                onPress={() => setSelectedIndex(index)}
-                style={{
-                  position: 'absolute',
-                  left: point.x * scale - nativeTargetSize / 2,
-                  top: point.y * scale - nativeTargetSize / 2,
-                  width: nativeTargetSize,
-                  height: nativeTargetSize,
+              ),
+            )}
+            {selected && highlighted !== selected && (
+              <circle
+                cx={selected.x}
+                cy={selected.y}
+                r={5}
+                fill={colours.surface}
+                stroke={colours.primaryDark}
+                strokeWidth={2.5}
+                pointerEvents="none"
+              />
+            )}
+            {highlighted && (
+              <g pointerEvents="none">
+                <line
+                  x1={highlighted.x}
+                  y1={plotTop}
+                  x2={highlighted.x}
+                  y2={plotBottom}
+                  stroke={colours.primaryDark}
+                  strokeDasharray="4 4"
+                  strokeWidth={1.5}
+                />
+                <circle
+                  cx={highlighted.x}
+                  cy={highlighted.y}
+                  r={6}
+                  fill={colours.primaryDark}
+                  stroke={colours.surface}
+                  strokeWidth={2}
+                />
+                <rect
+                  x={tooltipX}
+                  y={-2}
+                  width={tooltipWidth}
+                  height={22}
+                  rx={6}
+                  fill={colours.primaryDark}
+                />
+                <text
+                  x={tooltipX + tooltipWidth / 2}
+                  y={13}
+                  textAnchor="middle"
+                  fill={colours.surface}
+                  fontSize={12}
+                  fontWeight={700}
+                >
+                  {tooltip}
+                </text>
+              </g>
+            )}
+            <text x={plotLeft} y={periodLabelY} fill={colours.muted} fontSize={axisFontSize}>
+              {chart.start}
+            </text>
+            <text
+              x={plotRight}
+              y={periodLabelY}
+              textAnchor="end"
+              fill={colours.muted}
+              fontSize={axisFontSize}
+            >
+              {chart.end}
+            </text>
+            {points.length > 0 && (
+              // One plot-wide target snaps to the nearest point instead of tiny per-point circles.
+              <rect
+                x={plotLeft - 8}
+                y={0}
+                width={plotRight - plotLeft + 16}
+                height={plotBottom}
+                fill="transparent"
+                style={{ cursor: 'crosshair', touchAction: 'pan-y' }}
+                onPointerMove={(event) => setHoverIndex(pointerIndex(event))}
+                onPointerLeave={() => setHoverIndex(null)}
+                onClick={(event) => {
+                  const index = pointerIndex(event);
+                  setHoverIndex(null);
+                  if (index !== null) setSelectedIndex(index);
                 }}
               />
-            ))}
-          </View>
-        )}
+            )}
+          </svg>
+        </div>
       </View>
       <View style={styles.summaryPanel}>
         <Text accessibilityLiveRegion="polite" style={styles.summaryText}>
           {selected && activeIndex !== null
             ? `Selected point (${activeIndex + 1} of ${points.length}): ${formatPointSummary(selected, props.unit, mode, props.decimals)}`
-            : `No point selected. Tap a plotted point or use Previous/Next point to inspect ${points.length} observations.`}
+            : `No point selected. Hover or click the chart, or focus it and use the Left and Right arrow keys (Home, End and Escape also work), or Previous/Next point to inspect ${points.length} plotted observations.`}
         </Text>
         {points.length > 0 && (
           <View style={styles.controls}>
             <StepButton
               label="Previous point"
+              text="← Previous point"
               disabled={activeIndex === 0}
               onPress={() => step('ArrowLeft')}
             />
             <StepButton
               label="Next point"
+              text="Next point →"
               disabled={activeIndex === points.length - 1}
               onPress={() => step('ArrowRight')}
             />
@@ -270,12 +335,12 @@ export function Chart(props: ChartProps) {
 
 function StepButton({
   label,
-  text = label,
+  text,
   disabled,
   onPress,
 }: {
   label: string;
-  text?: string;
+  text: string;
   disabled: boolean;
   onPress: () => void;
 }) {
@@ -287,7 +352,11 @@ function StepButton({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={[styles.stepButton, disabled && styles.stepButtonDisabled]}
+      style={(state) => [
+        styles.stepButton,
+        (state as WebPressableState).focused && focusRing,
+        disabled && styles.stepButtonDisabled,
+      ]}
     >
       <Text style={[styles.stepButtonText, disabled && styles.stepButtonTextDisabled]}>{text}</Text>
     </Pressable>
@@ -295,7 +364,7 @@ function StepButton({
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 8 },
+  container: { gap: 10 },
   axisHeader: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -304,9 +373,16 @@ const styles = StyleSheet.create({
   },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   barSwatch: { width: 12, height: 14, backgroundColor: colours.bar, borderRadius: 2 },
-  lineSwatch: { width: 22, height: 3, borderRadius: 2, backgroundColor: colours.primary },
+  lineSwatch: {
+    width: 22,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: colours.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lineSwatchDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colours.primary },
   axisLabel: { color: colours.ink, fontSize: 13, fontWeight: '600' },
-  plotOuter: { height: displayHeight, alignItems: 'center', justifyContent: 'center' },
   summaryPanel: {
     backgroundColor: colours.pale,
     borderColor: colours.border,
@@ -315,7 +391,7 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 10,
   },
-  summaryText: { color: colours.ink, fontSize: 13, lineHeight: 20, fontWeight: '600' },
+  summaryText: { color: colours.ink, fontSize: 14, lineHeight: 21, fontWeight: '600' },
   controls: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   stepButton: {
     minHeight: nativeTargetSize,
@@ -330,6 +406,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stepButtonDisabled: { borderColor: colours.border, backgroundColor: colours.pale },
-  stepButtonText: { color: colours.primaryDark, fontSize: 13, fontWeight: '700' },
+  stepButtonText: { color: colours.primaryDark, fontSize: 14, fontWeight: '700' },
   stepButtonTextDisabled: { color: colours.muted },
 });

@@ -32,13 +32,6 @@ pnpm install --frozen-lockfile
 pnpm web
 ```
 
-To run with Expo Go on a device or emulator:
-
-```sh
-pnpm android
-pnpm ios       # iOS simulator requires macOS
-```
-
 Reviewed series use snapshots bundled with the app and do not need a live ABS connection. Exploring other series requires access to the ABS Data API. No database or paid service is required.
 
 ## Data and coverage
@@ -96,7 +89,7 @@ Open the PR’s **Checks** tab and select the latest **verify** run for its test
 
 ## Current limitations
 
-Live series are not reviewed and have no saved copy if the ABS Data API is unavailable. Cross-dataset comparisons, rebasing series to a common index, saved charts, native sharing and native CSV export are not yet supported. The app has no accounts or database, and native accessibility and device verification are incomplete.
+Live series are not reviewed and have no saved copy if the ABS Data API is unavailable. Cross-dataset comparisons, rebasing series to a common index, saved charts are not yet supported. The app has no accounts or database.
 
 ## Documentation
 

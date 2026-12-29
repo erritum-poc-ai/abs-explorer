@@ -4,11 +4,9 @@ import { expect, it } from 'vitest';
 it('keeps owner-specific jobs restricted to the canonical repository', () => {
   const workflows = [
     'abs-releases.yml',
-    'android-verification.yml',
     'ci.yml',
     'credential-expiry.yml',
     'dependency-updates.yml',
-    'ios-verification.yml',
     'production-monitor.yml',
     'production-rollback.yml',
     'production.yml',

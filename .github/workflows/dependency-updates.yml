@@ -40,7 +40,11 @@ jobs:
       - name: Install pinned root tooling
         run: pnpm --filter abs-statistics-explorer install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
       - name: Update dependencies, Expo packages, and lockfile
-        run: pnpm update -r --include-workspace-root --latest --lockfile-only --ignore-scripts --ignore-pnpmfile
+        run: |
+          # Expo 58 checks Babel separately from bundledNativeModules.json.
+          # Update it within the compatible manifest range when refreshing the SDK.
+          pnpm update -r --include-workspace-root '!@babel/core' --latest --lockfile-only --ignore-scripts --ignore-pnpmfile
+          pnpm --filter explorer update @babel/core --lockfile-only --ignore-scripts --ignore-pnpmfile
       - name: Align Expo-managed dependencies
         run: |
           node tools/align-expo-dependencies.mjs
@@ -56,7 +60,7 @@ jobs:
           permission-pull-requests: write
       # This fixed branch is reserved for the bot. Do not auto-approve or merge.
       - name: Propose dependency update PR
-        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
         with:
           token: ${{ steps.pr_app.outputs.token }}
           branch: chore/13-automated-dependency-updates
