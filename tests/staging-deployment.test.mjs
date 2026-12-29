@@ -46,7 +46,9 @@ it('keeps deployment credentials out of verify and pins deploy actions', () => {
     const cloudflare = deploy.steps.find(({ id }) => id === `deploy_cloudflare${suffix}`);
     const ref = '${{ secrets.' + secret + ' }}';
     expect(cloudflare.if).toBe('${{ ' + condition + ' }}');
-    expect(cloudflare.with.apiToken).toBe(ref);
+    expect(cloudflare.env.CLOUDFLARE_API_TOKEN).toBe(ref);
+    expect(cloudflare.env.WRANGLER).toBe('${{ steps.wrangler.outputs.cli }}');
+    expect(cloudflare.run).toBe('"$WRANGLER" deploy --config wrangler.staging.json');
     const validation = deploy.steps.find((step) => step.env?.API_TOKEN === ref);
     expect(validation.if).toBe(cloudflare.if);
   }
@@ -66,11 +68,12 @@ it('keeps deployment credentials out of verify and pins deploy actions', () => {
 it('isolates attestation write permissions and verifies provenance before unpacking', () => {
   expect(attest.permissions).toEqual({
     contents: 'read',
+    actions: 'read',
     'id-token': 'write',
     attestations: 'write',
   });
   expect(JSON.stringify(attest)).not.toContain('CLOUDFLARE_API_TOKEN');
-  expect(deploy.permissions).toEqual({ contents: 'read', attestations: 'read' });
+  expect(deploy.permissions).toEqual({ contents: 'read', actions: 'read', attestations: 'read' });
   const verification = deploy.steps.find(
     ({ name }) => name === 'Verify artifact provenance and unpack',
   );
@@ -95,4 +98,23 @@ describe('signed-out staging probe', () => {
     expect(isStagingAccessRedirect(302, '/cdn-cgi/access/login/staging')).toBe(false);
     expect(isStagingAccessRedirect(302, null)).toBe(false);
   });
+});
+
+it('binds both downloads to the verified upload and checks the ZIP before extraction', () => {
+  expect(verify.outputs.artifact_id).toBe('${{ steps.upload_export.outputs.artifact-id }}');
+  expect(verify.outputs.artifact_digest).toBe('${{ steps.upload_export.outputs.artifact-digest }}');
+  for (const job of [attest, deploy]) {
+    const download = job.steps.find((step) => step.env?.ARTIFACT_ID);
+    expect(download.env.ARTIFACT_ID).toBe('${{ needs.verify.outputs.artifact_id }}');
+    expect(download.env.DIGEST).toBe('${{ needs.verify.outputs.artifact_digest }}');
+    expect(download.run).toContain('actions/artifacts/$ARTIFACT_ID/zip');
+    expect(download.run).toContain('sha256sum --check');
+    expect(download.run.indexOf('unzip -q')).toBeGreaterThan(
+      download.run.indexOf('sha256sum --check'),
+    );
+  }
+  const setup = deploy.steps.find((step) => step.id === 'wrangler');
+  expect(setup.run).toContain('--allow-build=esbuild,workerd');
+  expect(setup.run).toContain('wrangler@$wranglerVersion');
+  expect(JSON.stringify(setup)).not.toContain('secrets.');
 });
