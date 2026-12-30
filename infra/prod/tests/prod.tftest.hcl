@@ -66,7 +66,7 @@ run "enabled_by_default_creates_free_static_site_with_all_seven_tags" {
       azapi_resource.static_site[0].tags["managed-by"] == "terraform" &&
       output.default_hostname == "example-prod.azurestaticapps.net"
     )
-    error_message = "Enabled prod root must create Free stapp-abs-explorer-prod in eastasia with all 7 baseline tags."
+    error_message = "Enabled prod root must create Free stapp-abs-explorer-prod in eastasia with the SwaCli provider and all 7 baseline tags."
   }
 }
 
