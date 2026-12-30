@@ -56,6 +56,7 @@ run "enabled_by_default_creates_free_static_site_with_all_seven_tags" {
       azapi_resource.static_site[0].location == "eastasia" &&
       azapi_resource.static_site[0].body.sku.name == "Free" &&
       azapi_resource.static_site[0].body.sku.tier == "Free" &&
+      azapi_resource.static_site[0].body.properties.provider == "SwaCli" &&
       azapi_resource.static_site[0].tags["owner"] == "platform" &&
       azapi_resource.static_site[0].tags["environment"] == "staging" &&
       azapi_resource.static_site[0].tags["cost-centre"] == "cc-abs-explorer" &&
@@ -65,7 +66,7 @@ run "enabled_by_default_creates_free_static_site_with_all_seven_tags" {
       azapi_resource.static_site[0].tags["managed-by"] == "terraform" &&
       output.default_hostname == "example.azurestaticapps.net"
     )
-    error_message = "Enabled staging root must create Free stapp-abs-explorer-staging in eastasia with all 7 baseline tags."
+    error_message = "Enabled staging root must create Free stapp-abs-explorer-staging in eastasia with the SwaCli provider and all 7 baseline tags."
   }
 }
 
