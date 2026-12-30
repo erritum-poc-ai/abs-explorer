@@ -73,6 +73,19 @@ it('keeps upgrade previews offline through PR creation and closure', async () =>
   const validate = build.jobs.validate;
   expect(validate.steps.at(-1).if).toBe('!' + guard);
 
+  expect(validate.steps.at(-1).with.path.trim().split('\n')).toEqual([
+    'apps/explorer/dist/',
+    '!apps/explorer/dist/_headers',
+  ]);
+  const gate = jobs.preview.steps.find((step: { name?: string }) =>
+    step.name?.startsWith('Accept only static files'),
+  ).run;
+  const reject = gate.indexOf("-name '_headers'");
+  expect(reject).toBeGreaterThan(-1);
+  expect(
+    gate.indexOf('install -m 0644 apps/explorer/public/_headers "$dir/_headers"'),
+  ).toBeGreaterThan(reject);
+
   expect(validate.if).toContain('head.repo.full_name == github.repository');
   expect(validate.environment).toBeUndefined();
   expect(validate.permissions).toEqual({ contents: 'read' });

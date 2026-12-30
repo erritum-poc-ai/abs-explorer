@@ -88,6 +88,9 @@ jobs:
           test -s "$dir/index.html"
           test -z "$(find "$dir" ! -type f ! -type d -print -quit)"
           test -z "$(find "$dir" -name '_worker.js' -o -name '_redirects' -o -name '_headers')"
+          # Keep rejecting PR-supplied control files before adding the trusted policy.
+          test -s apps/explorer/public/_headers
+          install -m 0644 apps/explorer/public/_headers "$dir/_headers"
           jq --arg dir "$dir" '.assets.directory = $dir' wrangler.preview.json > "$RUNNER_TEMP/preview-config.json"
           mv "$RUNNER_TEMP/preview-config.json" wrangler.preview.json
       - name: Deploy the branch preview
