@@ -56,6 +56,7 @@ run "enabled_by_default_creates_free_static_site_with_all_seven_tags" {
       azapi_resource.static_site[0].location == "eastasia" &&
       azapi_resource.static_site[0].body.sku.name == "Free" &&
       azapi_resource.static_site[0].body.sku.tier == "Free" &&
+      azapi_resource.static_site[0].body.properties.provider == "SwaCli" &&
       azapi_resource.static_site[0].tags["owner"] == "platform" &&
       azapi_resource.static_site[0].tags["environment"] == "prod" &&
       azapi_resource.static_site[0].tags["cost-centre"] == "cc-abs-explorer" &&

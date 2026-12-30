@@ -141,7 +141,8 @@ resource "azapi_resource" "static_site" {
       stagingEnvironmentPolicy = "Enabled"
       publicNetworkAccess      = "Enabled"
       enterpriseGradeCdnStatus = "Disabled"
-      provider                 = "None"
+      # Azure records the deployment client here after the first release.
+      provider = "SwaCli"
     }
   }
 
