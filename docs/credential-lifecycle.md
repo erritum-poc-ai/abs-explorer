@@ -57,3 +57,12 @@ The current one-off rotation reminder for the Cloudflare staging credentials is 
 - **Monitoring:** Cloudflare documents [service-token rotation with overlap and a one-week provider expiry alert](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/#set-a-token-expiration-alert). The alert could supplement the 14-day reminder, but does not rotate the secret or cover the deployment token. API-driven rotation would require a separate permission to manage Access service tokens and a safe handoff to GitHub. Keep the current monitor scoped to authentication and use the supervised rotation procedure.
 
 Do not grant CI permission to mint Cloudflare credentials or rewrite GitHub secrets without separately reviewing the required bootstrap privileges and recovery procedure. No provider configuration has been changed as part of this evaluation.
+
+### Scheduled rotation tracker
+
+When the opt-in daily check flags a date, a separate job with issue access
+only posts the affected credential labels and run link on #84. It skips
+unchanged reminders for seven days. No secrets, account details or recorded
+expiry values are sent. Manual checks and notification drills do not post.
+Keep #84 open while it is the tracker. Replace its number before retiring
+it. Verify delivery independently and follow the supervised steps above.
