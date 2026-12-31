@@ -27,29 +27,27 @@ export function checkCredentialExpiries(env, now = Date.now()) {
   const securityAlerts = expiryStatus(env.SECURITY_ALERTS_TOKEN_EXPIRES_ON, now);
   const appKey = expiryStatus(env.AUTOMATED_PR_APP_KEY_ROTATE_BY, now);
 
-  const requiredOk = [
-    deployment,
-    monitoring,
-    preview,
-    production,
-    accessDriftRead,
-    securityAlerts,
-    appKey,
-  ].every((value) => value === 'Outside rotation window');
-  const ok = requiredOk;
+  const rows = [
+    ['Cloudflare staging deploy', deployment],
+    ['Cloudflare Access monitor', monitoring],
+    ['Cloudflare preview deploy', preview],
+    ['Cloudflare production deploy', production],
+    ['Cloudflare Access drift read', accessDriftRead],
+    ['GitHub security alerts PAT', securityAlerts],
+    ['GitHub App PR signing key', appKey],
+  ];
+  const reminder = rows
+    .filter(([, status]) => status !== 'Outside rotation window')
+    .map(([name]) => name)
+    .join(', ');
+  const ok = !reminder;
 
   const summary = [
     '### Credential expiry check',
     '',
     '| Credential | Status |',
     '| --- | --- |',
-    `| Cloudflare staging deploy | ${deployment} |`,
-    `| Cloudflare Access monitor | ${monitoring} |`,
-    `| Cloudflare preview deploy | ${preview} |`,
-    `| Cloudflare production deploy | ${production} |`,
-    `| Cloudflare Access drift read | ${accessDriftRead} |`,
-    `| GitHub security alerts PAT | ${securityAlerts} |`,
-    `| GitHub App PR signing key | ${appKey} |`,
+    ...rows.map(([name, status]) => `| ${name} | ${status} |`),
     '',
     'This checks recorded expiry/rotation dates, not whether credentials are valid or rotated.',
     ...(ok
@@ -59,12 +57,15 @@ export function checkCredentialExpiries(env, now = Date.now()) {
           'See the [credential lifecycle runbook](https://github.com/erritum-poc-ai/abs-explorer/blob/main/docs/credential-lifecycle.md) for checking missing metadata or arranging supervised rotation.',
         ]),
   ].join('\n');
-  return { ok, summary };
+  return { ok, summary, reminder };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const inventory = validateSecretInventory();
-  const { ok, summary } = checkCredentialExpiries(process.env);
+  const { ok, summary, reminder } = checkCredentialExpiries(process.env);
+  if (process.env.GITHUB_OUTPUT && reminder) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `reminder=${reminder}\n`);
+  }
   console.log(summary);
   if (!inventory.ok) {
     console.error('Secret inventory check failed:', inventory.errors.join('; '));
