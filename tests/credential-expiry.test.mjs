@@ -122,3 +122,16 @@ it('keeps the scheduled check opt-in, read-only and outside secret-bearing envir
   expect(alertTest).not.toHaveProperty('environment');
   expect(JSON.stringify(alertTest)).not.toContain('secrets.');
 });
+
+it('only shares fixed labels with the isolated scheduled tracker job', () => {
+  const workflow = parse(readFileSync('.github/workflows/credential-expiry.yml', 'utf8'));
+  const job = workflow.jobs.rotation_reminder;
+  expect(job.permissions).toEqual({ issues: 'write' });
+  expect(job.if).toContain("github.event_name == 'schedule'");
+  expect(job.if).toContain("needs.check.result == 'failure'");
+  expect(job).not.toHaveProperty('environment');
+  expect(JSON.stringify(job)).not.toMatch(/secrets\.|checkout/);
+  const result = checkCredentialExpiries({ SECURITY_ALERTS_TOKEN_EXPIRES_ON: 'private' });
+  expect(result.reminder).toContain('GitHub security alerts PAT');
+  expect(result.reminder).not.toMatch(/private|Credential|Status/);
+});
