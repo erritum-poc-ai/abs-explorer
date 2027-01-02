@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   discoverAbsStatistics,
   validateInventory,
-  verifyPilotCandidate,
+  verifySeriesCandidate,
 } from '../tools/abs-discovery';
 
 const lf = { agencyID: 'ABS' as const, id: 'LF', version: '1.0.0' };
@@ -119,7 +119,7 @@ describe('ABS statistics discovery', () => {
 
   it('deduplicates against a configured series even if the catalogue pins a different version', async () => {
     const { fetcher } = mock();
-    const verified = await verifyPilotCandidate('labour', candidate, fetcher);
+    const verified = await verifySeriesCandidate('labour', candidate, fetcher);
     expect(verified.definition.cardDefinition).toBeUndefined();
     const existing = [{ ...verified.definition, dataflow: 'ABS:LF(0.9.0)', id: 'already-present' }];
     const report = await discoverAbsStatistics({
@@ -158,13 +158,13 @@ describe('ABS statistics discovery', () => {
 
   it('refuses mismatched exact results and keys outside the reviewed slice', async () => {
     await expect(
-      verifyPilotCandidate('labour', candidate, mock({ exact: csv(row('M13')) }).fetcher),
+      verifySeriesCandidate('labour', candidate, mock({ exact: csv(row('M13')) }).fetcher),
     ).rejects.toThrow('did not confirm');
     const { fetcher, requests } = mock();
-    await expect(verifyPilotCandidate('labour', 'M15.1.1599.20.AUS.M', fetcher)).rejects.toThrow(
-      'outside the pilot',
+    await expect(verifySeriesCandidate('labour', 'M15.1.1599.20.AUS.M', fetcher)).rejects.toThrow(
+      'outside the selected slice',
     );
-    await expect(verifyPilotCandidate('labour', '../outside', fetcher)).rejects.toThrow();
+    await expect(verifySeriesCandidate('labour', '../outside', fetcher)).rejects.toThrow();
     expect(requests).toEqual(['/rest/dataflow/ABS/LF/1.0.0', '/rest/dataflow/ABS/LF/1.0.0']);
   });
 });

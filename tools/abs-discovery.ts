@@ -50,12 +50,12 @@ const profiles = {
 const maxProbes = 4;
 const maxSliceRows = 1000;
 
-function pilot(topic: Topic) {
+function seriesConfig(topic: Topic) {
   const profile = profiles[topic];
   const seed = seriesDefinitions.find(({ id }) => id === profile.seed);
-  if (!seed) throw new Error('Missing pilot seed');
+  if (!seed) throw new Error('Missing series seed');
   const match = /^ABS:([A-Z_]+)\((\d+\.\d+\.\d+)\)$/.exec(seed.dataflow);
-  if (!match) throw new Error('Invalid pilot dataflow');
+  if (!match) throw new Error('Invalid series dataflow');
   return {
     ...profile,
     seed,
@@ -125,8 +125,8 @@ function flowRef(flow: Flow) {
   return `${flow.agencyID},${flow.id},${flow.version}`;
 }
 
-async function pilotDimensions(topic: Topic, fetcher: typeof fetch) {
-  const { flow, seed } = pilot(topic);
+async function seriesDimensions(topic: Topic, fetcher: typeof fetch) {
+  const { flow, seed } = seriesConfig(topic);
   const url = `${api}/dataflow/ABS/${flow.id}/${flow.version}?references=children&detail=referencestubs`;
   const { data } = structureSchema.parse(
     JSON.parse((await fetchAbsMetadata(url, fetcher)).toString('utf8')),
@@ -144,7 +144,7 @@ async function pilotDimensions(topic: Topic, fetcher: typeof fetch) {
     dimensions.some(({ type }) => type === 'TimeDimension') ||
     dimensions.map(({ id }) => id).join('.') !== Object.keys(seed.dimensions).join('.')
   )
-    throw new Error('Unexpected pilot data structure');
+    throw new Error('Unexpected series data structure');
   return dimensions.map(({ id }) => id);
 }
 
@@ -196,13 +196,13 @@ function isKnown(definition: SeriesDefinition, existing: SeriesDefinition[]) {
 }
 
 async function verifyKey(topic: Topic, key: string, dimensions: string[], fetcher: typeof fetch) {
-  const { flow, seed, open, prefix, unit } = pilot(topic);
+  const { flow, seed, open, prefix, unit } = seriesConfig(topic);
   const parts = keySchema.parse(key).split('.');
   if (
     parts.length !== dimensions.length ||
     dimensions.some((name, i) => name !== open && parts[i] !== seed.dimensions[name])
   )
-    throw new Error('Candidate is outside the pilot slice');
+    throw new Error('Candidate is outside the selected slice');
   const {
     url,
     text,
@@ -250,12 +250,12 @@ async function verifyKey(topic: Topic, key: string, dimensions: string[], fetche
   };
 }
 
-export async function verifyPilotCandidate(
+export async function verifySeriesCandidate(
   topic: Topic,
   key: string,
   fetcher: typeof fetch = fetch,
 ) {
-  const dimensions = await pilotDimensions(topic, fetcher);
+  const dimensions = await seriesDimensions(topic, fetcher);
   const candidate = await verifyKey(topic, key, dimensions, fetcher);
   if (isKnown(candidate.definition, seriesDefinitions))
     throw new Error('Candidate is already in the catalogue');
@@ -269,7 +269,7 @@ async function scanTopic(
   pause: () => Promise<void>,
   existing: SeriesDefinition[],
 ) {
-  const { flow, seed, open, unit } = pilot(topic);
+  const { flow, seed, open, unit } = seriesConfig(topic);
   const current = inventory.find(({ id }) => id === flow.id);
   const candidates: Awaited<ReturnType<typeof verifyKey>>[] = [];
   const counts = { known: 0, unsupported: 0, ambiguous: 0, unavailable: 0, deferred: 0 };
@@ -277,7 +277,7 @@ async function scanTopic(
     return { topic, status: 'pinned-flow-not-current', candidates, counts } as const;
   try {
     await pause();
-    const dimensions = await pilotDimensions(topic, fetcher);
+    const dimensions = await seriesDimensions(topic, fetcher);
     const wildcard = dimensions
       .map((name) => (name === open ? '' : seed.dimensions[name]))
       .join('.');
