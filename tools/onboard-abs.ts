@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { extraSeriesDefinitions } from '../packages/core/src/catalog';
-import { topics, verifyPilotCandidate } from './abs-discovery';
+import { topics, verifySeriesCandidate } from './abs-discovery';
 import { ingestSeries } from './ingest-series';
 import { renderGeneratedSnapshots } from './sync-releases';
 
@@ -17,7 +17,7 @@ async function main() {
   });
   const topic = topics.find((item) => item === values.topic);
   if (!topic || !values.key) throw new Error('Select a topic and exact key');
-  const { definition } = await verifyPilotCandidate(topic, values.key);
+  const { definition } = await verifySeriesCandidate(topic, values.key);
   const definitions = [...extraSeriesDefinitions, definition].sort((a, b) =>
     a.id.localeCompare(b.id),
   );
@@ -50,7 +50,7 @@ async function main() {
 
 main().catch(() => {
   console.error(
-    'Onboarding failed. Verify the exact series is new, in the selected pilot slice and available from ABS. No PR was published; check the worktree before retrying.',
+    'Onboarding failed. Verify the exact series is new, in the selected series slice and available from ABS. No PR was published; check the worktree before retrying.',
   );
   process.exitCode = 1;
 });

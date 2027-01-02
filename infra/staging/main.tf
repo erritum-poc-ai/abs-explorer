@@ -22,7 +22,7 @@ variable "tenant_id" {
 }
 
 variable "subscription_id" {
-  description = "Target Azure subscription UUID (shared non-production lz-pilot). Supply only as a sensitive HCP Terraform variable."
+  description = "Target Azure subscription UUID (shared non-production). Supply only as a sensitive HCP Terraform variable."
   type        = string
   sensitive   = true
   nullable    = false

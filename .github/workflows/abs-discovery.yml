@@ -42,7 +42,7 @@ jobs:
               fi
             done
           fi
-      - name: Discover dataflows and verify pilot candidates
+      - name: Discover dataflows and verify series candidates
         run: |
           args=()
           if [[ -f "$RUNNER_TEMP/baseline/abs-discovery.json" ]]; then
