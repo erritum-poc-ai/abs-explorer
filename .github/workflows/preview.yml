@@ -42,6 +42,10 @@ jobs:
           gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f "head=$GITHUB_REPOSITORY_OWNER:$HEAD_REF" |
             jq -e --arg repo "$GITHUB_REPOSITORY" --arg ref "$HEAD_REF" --arg sha "$HEAD_SHA" 'any(.[]; .head.repo.full_name == $repo and .head.ref == $ref and .head.sha == $sha)'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: init.defaultBranch
+          GIT_CONFIG_VALUE_0: main
         if: github.event_name == 'workflow_run'
         with:
           persist-credentials: false
